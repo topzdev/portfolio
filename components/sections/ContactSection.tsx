@@ -1,22 +1,17 @@
 "use client";
 
-import { FormEvent, useRef, useState } from "react";
-import { Button } from "@/components/ui/Button";
-import { SectionHeading } from "@/components/ui/SectionHeading";
-import { useStaggerReveal } from "@/lib/animations/useStaggerReveal";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { profile } from "@/lib/data/profile";
-import { contactSection } from "@/lib/data/socials";
-import { cn } from "@/lib/utils";
+import { contactLinks, contactSection } from "@/lib/data/socials";
+import { cn, onContactPrefill } from "@/lib/utils";
 
-const inputClassName =
-  "w-full rounded-xl border border-border bg-surface px-4 py-3 text-ink outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20";
+const inputClassName = "field";
 
-const inputErrorClassName =
-  "border-red-400 focus:border-red-500 focus:ring-red-500/20 dark:border-red-500/70";
+const inputErrorClassName = "border-red-600 dark:border-red-400";
 
 const fileInputClassName = cn(
   inputClassName,
-  "cursor-pointer file:mr-4 file:cursor-pointer file:rounded-lg file:border-0 file:bg-primary/10 file:px-4 file:py-2 file:text-sm file:font-medium file:text-primary hover:file:bg-primary/15",
+  "cursor-pointer file:mr-4 file:cursor-pointer file:rounded-lg file:border-0 file:bg-sky file:px-4 file:py-1.5 file:font-semibold file:text-link",
 );
 
 type FieldErrors = {
@@ -32,30 +27,42 @@ function validateContactForm(form: HTMLFormElement): FieldErrors {
   const message = (form.elements.namedItem("message") as HTMLTextAreaElement).value.trim();
 
   if (!name) {
-    errors.name = "Please enter your name.";
+    errors.name = "Enter your name.";
   }
 
   if (!email) {
-    errors.email = "Please enter your email address.";
+    errors.email = "Enter your email so I can reply.";
   } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    errors.email = "Please enter a valid email address.";
+    errors.email = "That email doesn’t look right. Check it for typos.";
   }
 
   if (!message) {
-    errors.message = "Please tell me about your project.";
+    errors.message = "Write a message first.";
   }
 
   return errors;
 }
 
 export function ContactSection() {
-  const sectionRef = useRef<HTMLDivElement>(null);
-  useStaggerReveal(sectionRef, { selector: "[data-reveal-item]" });
+  const messageRef = useRef<HTMLTextAreaElement>(null);
 
   const [submitted, setSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+
+  useEffect(
+    () =>
+      onContactPrefill((message) => {
+        const field = messageRef.current;
+        if (!field) return;
+        // Never overwrite something the visitor already wrote.
+        if (!field.value.trim()) field.value = message;
+        field.focus({ preventScroll: true });
+        field.setSelectionRange(field.value.length, field.value.length);
+      }),
+    [],
+  );
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -66,6 +73,8 @@ export function ContactSection() {
     if (Object.keys(validationErrors).length > 0) {
       setFieldErrors(validationErrors);
       setError(null);
+      const [first] = Object.keys(validationErrors);
+      (form.elements.namedItem(first) as HTMLElement).focus();
       return;
     }
 
@@ -95,31 +104,26 @@ export function ContactSection() {
   };
 
   return (
-    <section id="contact" className="section-padding bg-surface-elevated">
-      <div className="container-narrow">
-        <div
-          ref={sectionRef}
-          className="grid gap-12 lg:grid-cols-2 lg:gap-16"
-        >
-          <div data-reveal-item>
-            <SectionHeading
-              title={contactSection.title}
-              subtitle={contactSection.subtitle}
-            />
+    <section id="contact" className="section">
+      <div className="wrap">
+        <div className="grid gap-12 lg:grid-cols-2 lg:gap-16">
+          <div>
+            <h2 className="section-title">{contactSection.title}</h2>
+            <p className="mt-4 max-w-[30rem] text-lg text-ink-muted">{contactSection.subtitle}</p>
+            <ul className="mt-8 space-y-2 text-lg">
+              {contactLinks.map((link) => (
+                <li key={link.url}>
+                  <a href={link.url} className="link">{link.label}</a>
+                </li>
+              ))}
+            </ul>
           </div>
 
           <div>
-            <h3
-              data-reveal-item
-              className="mb-6 text-xl font-semibold text-ink"
-            >
-              {contactSection.formTitle}
-            </h3>
-
-            {submitted ? (
+                        {submitted ? (
               <p
-                data-reveal-item
-                className="rounded-2xl border border-primary/20 bg-primary/5 p-6 text-ink-muted"
+               
+                role="status" className="rounded-2xl bg-sky p-6 text-lg font-semibold"
               >
                 {contactSection.successMessage}
               </p>
@@ -147,12 +151,12 @@ export function ContactSection() {
                   </label>
                 </p>
 
-                <div data-reveal-item>
+                <div>
                   <label
                     htmlFor="name"
-                    className="mb-2 block text-sm font-medium text-ink"
+                    className="mb-2 block font-semibold"
                   >
-                    What&apos;s your name?
+                    Your name
                   </label>
                   <input
                     id="name"
@@ -172,23 +176,24 @@ export function ContactSection() {
                     )}
                   />
                   {fieldErrors.name ? (
-                    <p id="name-error" role="alert" className="mt-2 text-sm text-red-600 dark:text-red-400">
+                    <p id="name-error" role="alert" className="mt-2 text-red-700 dark:text-red-300">
                       {fieldErrors.name}
                     </p>
                   ) : null}
                 </div>
 
-                <div data-reveal-item>
+                <div>
                   <label
                     htmlFor="email"
-                    className="mb-2 block text-sm font-medium text-ink"
+                    className="mb-2 block font-semibold"
                   >
-                    Your email address
+                    Your email
                   </label>
                   <input
                     id="email"
                     name="email"
                     type="email"
+                    spellCheck={false}
                     required
                     autoComplete="email"
                     disabled={isSubmitting}
@@ -203,20 +208,21 @@ export function ContactSection() {
                     )}
                   />
                   {fieldErrors.email ? (
-                    <p id="email-error" role="alert" className="mt-2 text-sm text-red-600 dark:text-red-400">
+                    <p id="email-error" role="alert" className="mt-2 text-red-700 dark:text-red-300">
                       {fieldErrors.email}
                     </p>
                   ) : null}
                 </div>
 
-                <div data-reveal-item>
+                <div>
                   <label
                     htmlFor="message"
-                    className="mb-2 block text-sm font-medium text-ink"
+                    className="mb-2 block font-semibold"
                   >
-                    Tell me about your project
+                    Your message
                   </label>
                   <textarea
+                    ref={messageRef}
                     id="message"
                     name="message"
                     required
@@ -234,18 +240,18 @@ export function ContactSection() {
                     )}
                   />
                   {fieldErrors.message ? (
-                    <p id="message-error" role="alert" className="mt-2 text-sm text-red-600 dark:text-red-400">
+                    <p id="message-error" role="alert" className="mt-2 text-red-700 dark:text-red-300">
                       {fieldErrors.message}
                     </p>
                   ) : null}
                 </div>
 
-                <div data-reveal-item>
+                <div>
                   <label
                     htmlFor="attachment"
-                    className="mb-2 block text-sm font-medium text-ink"
+                    className="mb-2 block font-semibold"
                   >
-                    {contactSection.fileLabel}
+                    Attach a file (optional)
                   </label>
                   <input
                     id="attachment"
@@ -255,7 +261,7 @@ export function ContactSection() {
                     disabled={isSubmitting}
                     className={fileInputClassName}
                   />
-                  <p className="mt-2 text-sm text-ink-muted">
+                  <p className="mt-2 text-ink-muted">
                     {contactSection.fileHint}
                   </p>
                 </div>
@@ -275,14 +281,10 @@ export function ContactSection() {
                   </p>
                 )}
 
-                <div data-reveal-item>
-                  <Button
-                    type="submit"
-                    className="w-full sm:w-auto"
-                    disabled={isSubmitting}
-                  >
-                    {isSubmitting ? "Sending..." : "Send it!"}
-                  </Button>
+                <div>
+                  <button type="submit" className="btn btn-primary w-full sm:w-auto" disabled={isSubmitting}>
+                    {isSubmitting ? "Sending…" : "Send message"}
+                  </button>
                 </div>
               </form>
             )}

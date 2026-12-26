@@ -1,19 +1,5 @@
 import { scrollToSection } from "@/lib/utils";
-import type { WebsiteSectionId } from "@/lib/data/websiteContext";
-
-const VALID_SECTION_IDS = new Set<string>([
-  "hero",
-  "about",
-  "skills",
-  "projects",
-  "testimonials",
-  "contact",
-  "footer",
-]);
-
-export function isWebsiteSectionId(id: string): id is WebsiteSectionId {
-  return VALID_SECTION_IDS.has(id);
-}
+import { isSectionId } from "@/lib/data/sections";
 
 export function navigateToWebsiteSection(
   sectionId: string,
@@ -22,7 +8,7 @@ export function navigateToWebsiteSection(
     closeChat?: () => void;
   },
 ): void {
-  if (!isWebsiteSectionId(sectionId)) return;
+  if (!isSectionId(sectionId)) return;
 
   options?.closeChat?.();
 
@@ -37,12 +23,12 @@ export function navigateToWebsiteSection(
 }
 
 /** Parse #section-id or /#section-id into a section id, if valid. */
-export function parseSectionHref(href: string): WebsiteSectionId | null {
+export function parseSectionHref(href: string): string | null {
   const trimmed = href.trim();
   const match = /^(?:\/#|#)([a-z-]+)$/.exec(trimmed);
   if (!match) return null;
   const id = match[1];
-  return isWebsiteSectionId(id) ? id : null;
+  return isSectionId(id) ? id : null;
 }
 
 export function isExternalHref(href: string): boolean {

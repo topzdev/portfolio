@@ -29,7 +29,7 @@ export async function POST(request: Request) {
     }
 
     const body = (await request.json()) as ChatRequestBody;
-    const message = body.message?.trim();
+    const message = typeof body.message === "string" ? body.message.trim() : "";
 
     if (!message) {
       return Response.json(
@@ -46,12 +46,15 @@ export async function POST(request: Request) {
     }
 
     const history = Array.isArray(body.history)
-      ? body.history.filter(
+      ? body.history
+          .slice(-6)
+          .filter(
           (entry) =>
             entry &&
             (entry.role === "user" || entry.role === "assistant") &&
             typeof entry.content === "string",
         )
+          .map(({ role, content }) => ({ role, content: content.slice(0, 2000) }))
       : [];
 
     const reply = await getPortfolioChatReply(message, history);

@@ -1,5 +1,7 @@
 # Design Notes
 
+> History: this describes the 2026 rebuild. See the README for how the site works now.
+
 Visual and layout reference extracted from the old portfolio SCSS and components.
 
 ## Current Visual Style

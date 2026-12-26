@@ -1,5 +1,7 @@
 # Animation Notes
 
+> History: this describes the 2026 rebuild. See the README for how the site works now.
+
 Reference for animation behavior in the old portfolio and recommendations for the rebuild.
 
 ## Animation Libraries

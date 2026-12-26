@@ -1,106 +1,83 @@
 "use client";
 
-import { useEffect } from "react";
+import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { useChat } from "@/components/providers/ChatProvider";
-import { ChatAssistantIcon } from "@/components/chat/ChatAssistantIcon";
 import { PortfolioChat } from "@/components/chat/PortfolioChat";
+import { useChat } from "@/components/providers/ChatProvider";
 import { cn } from "@/lib/utils";
 
 export function ChatWidget() {
   const pathname = usePathname();
   const { isOpen, toggleChat, closeChat } = useChat();
+  const [mounted, setMounted] = useState(false);
+  const [askBarVisible, setAskBarVisible] = useState(false);
+  const launcherRef = useRef<HTMLButtonElement>(null);
+  const wasOpen = useRef(false);
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (isOpen) {
+      setMounted(true);
+      wasOpen.current = true;
+      const onKey = (event: KeyboardEvent) => {
+        if (event.key === "Escape" && !document.querySelector("dialog[open]")) closeChat();
+      };
+      window.addEventListener("keydown", onKey);
+      return () => window.removeEventListener("keydown", onKey);
+    }
+    if (wasOpen.current) launcherRef.current?.focus({ preventScroll: true });
+  }, [isOpen, closeChat]);
 
-    const isMobile = window.matchMedia("(max-width: 767px)").matches;
-    if (!isMobile) return;
+  // The hero has its own question bar, so the launcher waits until that's off screen.
+  useEffect(() => {
+    const bar = document.getElementById("hero-question");
+    if (!bar) {
+      setAskBarVisible(false);
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => setAskBarVisible(entry.isIntersecting));
+    observer.observe(bar);
+    return () => observer.disconnect();
+  }, [pathname]);
 
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+  const showLauncher = isOpen || !askBarVisible;
 
+  // On phones the chat covers the page, so the page behind it shouldn't scroll.
+  useEffect(() => {
+    if (!isOpen || !window.matchMedia("(max-width: 639px)").matches) return;
+    document.documentElement.style.overflow = "hidden";
     return () => {
-      document.body.style.overflow = previousOverflow;
+      document.documentElement.style.overflow = "";
     };
   }, [isOpen]);
 
-  if (pathname === "/chat") {
-    return null;
-  }
+  if (pathname === "/chat") return null;
 
   return (
     <>
-      {/* Mobile fullscreen chat */}
       <div
+        inert={!isOpen}
+        role="dialog"
+        aria-label="AI assistant"
         className={cn(
-          "fixed inset-0 z-[70] md:hidden",
-          isOpen ? "pointer-events-auto" : "pointer-events-none",
-        )}
-        aria-hidden={!isOpen}
-      >
-        <div
-          className={cn(
-            "absolute inset-0 bg-ink/40 transition-opacity duration-300",
-            isOpen ? "opacity-100" : "opacity-0",
-          )}
-          onClick={closeChat}
-          aria-hidden
-        />
-        <div
-          className={cn(
-            "relative flex h-full flex-col bg-surface-elevated transition-transform duration-300 ease-out",
-            isOpen ? "translate-y-0" : "translate-y-full",
-          )}
-        >
-          <PortfolioChat variant="widget" fullscreen onClose={closeChat} />
-        </div>
-      </div>
-
-      {/* Desktop floating panel */}
-      <div
-        className={cn(
-          "fixed bottom-20 right-4 z-[55] hidden sm:bottom-20 sm:right-6 md:block",
-          isOpen ? "pointer-events-auto" : "pointer-events-none",
+          "fixed inset-0 z-50 transition-[opacity,transform,visibility] duration-300 ease-out-soft sm:inset-auto sm:bottom-24 sm:right-6 sm:h-[min(72dvh,36rem)] sm:w-[25rem]",
+          isOpen ? "visible opacity-100" : "invisible translate-y-6 opacity-0",
         )}
       >
-        <div
-          className={cn(
-            "mb-3 origin-bottom-right transition-all duration-300 ease-out",
-            isOpen
-              ? "pointer-events-auto scale-100 opacity-100"
-              : "pointer-events-none scale-95 opacity-0",
-          )}
-          aria-hidden={!isOpen}
-        >
-          <div className="h-[min(70vh,520px)] w-[min(calc(100vw-2rem),380px)]">
-            <PortfolioChat variant="widget" onClose={closeChat} />
-          </div>
-        </div>
+        {mounted ? <PortfolioChat onClose={closeChat} className="h-full sm:rounded-3xl sm:border sm:border-border sm:shadow-2xl" /> : null}
       </div>
-
       <button
+        ref={launcherRef}
         type="button"
         onClick={toggleChat}
-        className={cn(
-          "fixed bottom-5 right-4 z-[35] ml-auto flex h-14 w-14 items-center justify-center rounded-full border border-border bg-surface-elevated text-primary shadow-[0_8px_32px_rgba(9,147,229,0.25)] transition-all hover:scale-105 hover:bg-primary hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:bottom-6 sm:right-6",
-          isOpen && "bg-primary dark:text-white md:bg-primary",
-        )}
         aria-expanded={isOpen}
-        aria-label={isOpen ? "Close portfolio assistant" : "Open portfolio assistant"}
-      >
-        {isOpen ? (
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
-            <path
-              d="M6 6l12 12M18 6L6 18"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-            />
-          </svg>
-        ) : (
-          <ChatAssistantIcon className="h-6 w-6" />
+        aria-label={isOpen ? "Close AI assistant" : "Open AI assistant"}
+        className={cn(
+          "fixed bottom-4 right-4 z-40 h-16 w-16 overflow-hidden rounded-full border-2 border-action bg-sky shadow-lg transition-[transform,opacity,visibility] hover:scale-105 sm:bottom-6 sm:right-6",
+          !showLauncher && "invisible scale-75 opacity-0",
         )}
+      >
+        <Image src="/memoji/face.webp" alt="" width={64} height={64} unoptimized className="translate-y-1.5" />
       </button>
     </>
   );

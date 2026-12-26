@@ -1,188 +1,164 @@
-export type ProjectImage = {
-  src: string;
-  alt: string;
-};
-
-export type ProjectLogo = {
-  src: string;
-  width: number;
-  height: number;
-};
-
-export type Project = {
+export type WorkProject = {
   id: string;
   title: string;
+  kind: string;
+  role: string;
   description: string;
-  techStack: string[];
-  liveUrl?: string;
-  githubUrl?: string;
-  logo: ProjectLogo;
-  image: ProjectImage;
-  featured: boolean;
-  /** Whether the old Nuxt UI rendered this project (only 5 of 7 were shown) */
-  displayedInOldUi: boolean;
+  stack: string[];
+  url?: string;
 };
 
-/**
- * Extracted from components/list/ProjectList.vue
- * Descriptions and tech stacks are placeholders — confirm before publish.
- */
-export const projects: Project[] = [
+export type SideProject = {
+  id: string;
+  title: string;
+  kind: string;
+  description: string;
+  stack: string[];
+  /** Cloudinary path under /portfolio */
+  image?: string;
+  /** Backdrop taken from the project's own colours */
+  backdrop: string;
+  sourceUrl?: string;
+  /** Only set this when the demo is really online. */
+  liveUrl?: string;
+};
+
+/** Facts here come from the resume. Add outcomes and numbers when you can share them. */
+export const workProjects: WorkProject[] = [
   {
-    id: "project-2",
-    title: "Linktree Clone",
-    description: "[TODO] Add project description.",
-    techStack: [],
-    liveUrl: "https://linktree-clone-topzdev.vercel.app/",
-    logo: {
-      src: "/logo/linktree_gwkwvu",
-      width: 353,
-      height: 142,
-    },
-    image: {
-      src: "/projects/all/linktree-clone_ktfxzc",
-      alt: "Linktree Clone project screenshot",
-    },
-    featured: true,
-    displayedInOldUi: true,
-  },
-  {
-    id: "project-3",
-    title: "Shareitineray",
+    id: "gonurse",
+    title: "GoNurse",
+    kind: "Web and mobile app",
+    role: "Full-stack web and mobile developer",
     description:
-      "[TODO] Add project description — travel itinerary sharing platform.",
-    techStack: [],
-    liveUrl: "https://shareitinerary.com/",
-    logo: {
-      src: "/logo/shareitinerary_logo_m4zqlq",
-      width: 213,
-      height: 50,
-    },
-    image: {
-      src: "/projects/all/proj_sharetinerary_x0cqjn",
-      alt: "Shareitineray project screenshot",
-    },
-    featured: true,
-    displayedInOldUi: true,
+      "An AI assistant for doctors and nurses, on the web and on their phones.",
+    stack: ["NestJS", "LLMs", "React", "React Native", "Expo", "Next.js", "Tailwind CSS"],
   },
   {
-    id: "project-1",
-    title: "HomeOfDevs",
-    description: "[TODO] Add project description.",
-    techStack: [],
-    liveUrl: "https://homeofdevs.com/",
-    logo: {
-      src: "/logo/homeofdevs_qpa2gr",
-      width: 572,
-      height: 100,
-    },
-    image: {
-      src: "/projects/all/homeofdevs_qqgfbk",
-      alt: "HomeOfDevs project screenshot",
-    },
-    featured: true,
-    displayedInOldUi: true,
+    id: "vdoworks",
+    title: "VDOWorks",
+    kind: "Job portal",
+    role: "Project manager and full-stack developer",
+    description: "A job portal where the interviews happen on video.",
+    stack: ["Laravel", "PHP", "PostgreSQL", "React", "Next.js", "Tailwind CSS"],
   },
   {
-    id: "project-4",
-    title: "Knovie",
-    description: "[TODO] Add project description.",
-    techStack: [],
-    liveUrl: "https://knovieapp.topz.dev/",
-    logo: {
-      src: "/logo/knowvie_logo_v1wb6a",
-      width: 47,
-      height: 50,
-    },
-    image: {
-      src: "/projects/all/proj_knowvie_hi2qyh",
-      alt: "Knovie project screenshot",
-    },
-    featured: true,
-    displayedInOldUi: true,
+    id: "bulkapparel",
+    title: "BulkApparel",
+    kind: "E-commerce",
+    role: "Full-stack developer",
+    description: "A US store selling blank clothing in bulk.",
+    stack: ["PHP", "Laravel", "CodeIgniter", "MySQL", "jQuery", "HTML", "CSS"],
+    url: "https://bulkapparel.com",
   },
   {
-    id: "project-5",
-    title: "PC Master Shop",
-    description: "[TODO] Add project description — e-commerce project.",
-    techStack: [],
-    liveUrl: "https://pcmastershop.vercel.app/",
-    logo: {
-      src: "/logo/pcmaster_logo_ud6tcm",
-      width: 175,
-      height: 50,
-    },
-    image: {
-      src: "/projects/all/proj_pcmaster_f0xrlx",
-      alt: "PC Master Shop project screenshot",
-    },
-    featured: true,
-    displayedInOldUi: true,
-  },
-  {
-    id: "project-6",
-    title: "Brocode",
-    description: "[TODO] Add project description. No live URL in old portfolio.",
-    techStack: [],
-    logo: {
-      src: "/logo/brocode_logo_x3wynw",
-      width: 259,
-      height: 50,
-    },
-    image: {
-      src: "/projects/all/proj_brocode_q6fknk",
-      alt: "Brocode project screenshot",
-    },
-    featured: false,
-    displayedInOldUi: false,
-  },
-  {
-    id: "project-7",
-    title: "Luzon TSC",
-    description: "[TODO] Add project description.",
-    techStack: [],
-    liveUrl: "https://luzontsc.com/",
-    logo: {
-      src: "/logo/tsc_logo_t2o9pc",
-      width: 53,
-      height: 50,
-    },
-    image: {
-      src: "/projects/all/proj_tsc_ggaleu",
-      alt: "Luzon TSC project screenshot",
-    },
-    featured: false,
-    displayedInOldUi: false,
+    id: "hris",
+    title: "HRIS",
+    kind: "Internal tool",
+    role: "Full-stack developer",
+    description: "Employee management tools for WebDev200.",
+    stack: ["Laravel", "PHP", "PostgreSQL", "Vue", "Nuxt", "Tailwind CSS"],
   },
 ];
 
-export const projectsSection = {
-  overline: "Projects",
-  tagline: "Believes in perfection by design and performance by default",
-  githubUrl: "https://github.com/topzdev",
-  githubLabel: "Visit my github",
-  /** Old site calculated years from 2018 */
-  startYear: 2018,
-  headingTemplate: (years: number) =>
-    `Here are some of my work for the past ${years} years`,
-};
+/** Stacks were read from each repository's package files. */
+export const sideProjects: SideProject[] = [
+  {
+    id: "homeofdevs",
+    title: "HomeOfDevs",
+    kind: "Community site",
+    description:
+      "A place for developers to post their portfolios, get featured, and find ideas in other people’s.",
+    stack: ["React", "Next.js", "PostgreSQL", "Tailwind CSS"],
+    image: "/projects/all/homeofdevs_qqgfbk",
+    backdrop: "#101a33",
+  },
+  {
+    id: "linktree-clone",
+    title: "Linktree Clone",
+    kind: "Full-stack practice",
+    description:
+      "One page for all your links, with custom themes, social icons and a live phone preview.",
+    stack: ["Next.js", "React", "TypeScript", "Laravel", "PHP", "Tailwind CSS"],
+    image: "/projects/all/linktree-clone_ktfxzc",
+    backdrop: "#f7a14b",
+    sourceUrl: "https://github.com/topzdev/linktree-clone",
+  },
+  {
+    id: "knovie",
+    title: "Knovie",
+    kind: "Movie browser",
+    description:
+      "Look up movies and shows, browse seasons, and keep a list of the ones you like. Uses the MovieDB API.",
+    stack: ["Vue", "Nuxt", "JavaScript"],
+    image: "/projects/all/proj_knowvie_hi2qyh",
+    backdrop: "#12363d",
+    sourceUrl: "https://github.com/topzdev/knovie",
+  },
+  {
+    id: "pc-master",
+    title: "PC Master",
+    kind: "University project",
+    description:
+      "An online store for PC parts, from browsing components to cart and wishlist. Built for a human-computer interaction class.",
+    stack: ["React", "Node.js", "MongoDB", "JavaScript"],
+    image: "/projects/all/proj_pcmaster_f0xrlx",
+    backdrop: "#f5b81f",
+    sourceUrl: "https://github.com/topzdev/pcmaster-eccommerce",
+  },
+  {
+    id: "tup-voting",
+    title: "TUP Voting System",
+    kind: "Capstone project",
+    description:
+      "Online elections for student organizations at the Technological University of the Philippines Manila.",
+    stack: ["Vue", "Nuxt", "Node.js", "TypeScript", "PostgreSQL"],
+    backdrop: "#8e1f2f",
+    sourceUrl: "https://github.com/topzdev/tup-voting-sytem",
+  },
+  {
+    id: "viewport-grid",
+    title: "Viewport Grid",
+    kind: "Chrome extension",
+    description:
+      "Shows one website at several screen sizes, side by side, in a single workspace.",
+    stack: ["React", "TypeScript"],
+    backdrop: "#0570b5",
+    sourceUrl: "https://github.com/topzdev/device-grid",
+  },
+  {
+    id: "shareitinerary",
+    title: "Shareitinerary",
+    kind: "Travel site",
+    description: "Travel stories and itineraries, shared by the people who took the trip.",
+    stack: [],
+    image: "/projects/all/proj_sharetinerary_x0cqjn",
+    backdrop: "#c98a3d",
+  },
+  {
+    id: "luzon-tsc",
+    title: "Luzon TSC",
+    kind: "Organization site",
+    description: "A website for a transport cooperative in Luzon, with accounts and a route map.",
+    stack: [],
+    image: "/projects/all/proj_tsc_ggaleu",
+    backdrop: "#26415f",
+  },
+  {
+    id: "brocode",
+    title: "Brocode",
+    kind: "Front-end build",
+    description: "The front end of a men’s clothing store, from collections to checkout.",
+    stack: ["HTML", "CSS", "JavaScript"],
+    image: "/projects/all/proj_brocode_q6fknk",
+    backdrop: "#6d6a68",
+    sourceUrl: "https://github.com/topzdev/brocode-ecommerce",
+  },
+];
 
-export function projectsHeadingYears(
-  startYear: number = projectsSection.startYear,
-  now: Date = new Date(),
-): number {
-  return now.getFullYear() - startYear;
-}
-
-export const displayedProjects = (): Project[] =>
-  projects.filter((p) => p.displayedInOldUi);
-
-/** Alternating split: left = even indices, right = odd indices */
-export function splitProjectsTwoColumns(projectList: Project[] = projects): {
-  left: Project[];
-  right: Project[];
-} {
-  const left = projectList.filter((_, i) => i % 2 === 1);
-  const right = projectList.filter((_, i) => i % 2 === 0);
-  return { left, right };
+export function projectsUsing(skill: string) {
+  return {
+    work: workProjects.filter((project) => project.stack.includes(skill)),
+    side: sideProjects.filter((project) => project.stack.includes(skill)),
+  };
 }

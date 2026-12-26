@@ -1,8 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { SVGProps, useEffect, useMemo, useState } from "react";
-import { Button } from "../ui/Button";
+import { useEffect, useMemo, useState } from "react";
+import { Icon } from "@/components/icons/Icons";
 
 type ContributionDay = {
   date: string;
@@ -91,12 +90,6 @@ function formatDate(date: string): string {
 }
 
 
-export function IcTwotoneOpenInNew(props: SVGProps<SVGSVGElement>) {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" {...props}>{/* Icon from Google Material Icons by Material Design Authors - https://github.com/material-icons/material-icons/blob/master/LICENSE */}<path fill="currentColor" d="M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2v-7h-2zM14 3v2h3.59l-9.83 9.83l1.41 1.41L19 6.41V10h2V3z" /></svg>
-  )
-}
-
 export function GithubContributions({ username }: { username: string }) {
   const [state, setState] = useState<CalendarState>({ status: "loading" });
 
@@ -146,18 +139,21 @@ export function GithubContributions({ username }: { username: string }) {
   return (
     <section
       aria-label="GitHub contributions in the last year"
-      className=""
     >
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-semibold tracking-wide text-[#dddddd]">GitHub</h2>
-        <Link href="https://github.com/topzdev" target="_blank">
-          <Button variant="ghost" className="!gap-1">
-            @topzdev <IcTwotoneOpenInNew className="w-4 h-4" />
-          </Button>
-        </Link>
+        <h2 className="text-2xl">On GitHub</h2>
+        <a
+          href="https://github.com/topzdev"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex min-h-11 items-center gap-1 font-semibold hover:text-spark"
+        >
+          @topzdev
+          <Icon name="external" className="h-4 w-4" />
+        </a>
       </div>
 
-      <div className="pb-1">
+      <div className="mt-4 pb-1">
         <div className="inline-flex flex-col justify-between w-full">
           <div className="flex justify-between w-full">
             {weeks.map((week, weekIndex) => (
@@ -192,7 +188,7 @@ export function GithubContributions({ username }: { username: string }) {
       </div>
 
       <div className="mt-4 flex flex-wrap items-baseline justify-between gap-2">
-        <p className="text-sm font-light text-[#bdbdbd]">
+        <p className="text-white/70">
           {state.status === "ready" ? (
             <>
               <span className="font-semibold text-white">

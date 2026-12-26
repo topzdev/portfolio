@@ -1,42 +1,21 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { PortfolioChat } from "@/components/chat/PortfolioChat";
-import { Navigation } from "@/components/layout/Navigation";
-import { CHAT_PAGE_HEADING } from "@/lib/data/chatbot";
-import { profile } from "@/lib/data/profile";
+import { Header } from "@/components/layout/Header";
 
 export const metadata: Metadata = {
-  title: "AI Assistant",
-  description: `Ask ${profile.name}'s portfolio assistant about skills, projects, experience, and contact information.`,
+  title: "Ask my AI assistant",
+  description: "Ask about Christian Lugod’s projects, skills, experience and hobbies.",
+  alternates: { canonical: "/chat" },
 };
 
 export default function ChatPage() {
   return (
     <>
-      <Navigation />
-      <main
-        id="main-content"
-        className="section-padding min-h-screen bg-surface pt-28 sm:pt-32"
-      >
-        <div className="container-narrow mx-auto max-w-3xl">
-          <Link
-            href="/#about"
-            className="mb-6 inline-flex text-sm font-medium text-primary transition-colors hover:text-primary-light"
-          >
-            ← Back to portfolio
-          </Link>
-
-          <h1 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
-            {CHAT_PAGE_HEADING}
-          </h1>
-          <p className="mt-3 max-w-2xl text-ink-muted">
-            Chat with my portfolio assistant to learn about my resume, skills,
-            projects, work experience, education, awards, and how to reach me.
-          </p>
-
-          <div className="mt-8">
-            <PortfolioChat variant="page" />
-          </div>
+      <Header />
+      <main id="main-content" className="bg-sky">
+        <div className="mx-auto flex h-dvh max-w-3xl flex-col gap-6 px-5 pb-6 pt-24">
+          <h1 className="text-4xl">Ask my AI about me</h1>
+          <PortfolioChat className="min-h-0 flex-1 rounded-3xl border border-border" />
         </div>
       </main>
     </>

@@ -1,15 +1,17 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Figtree } from "next/font/google";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { ChatProvider } from "@/components/providers/ChatProvider";
+import { MusicDock } from "@/components/music/MusicDock";
+import { MusicProvider } from "@/components/providers/MusicProvider";
 import { ChatWidget } from "@/components/chat/ChatWidget";
 import { profile } from "@/lib/data/profile";
 import { themeInitScript } from "@/lib/theme";
 import "./globals.css";
 
-const inter = Inter({
+const figtree = Figtree({
   subsets: ["latin"],
-  variable: "--font-inter",
+  variable: "--font-figtree",
   display: "swap",
 });
 
@@ -24,19 +26,19 @@ export const metadata: Metadata = {
   },
   description: profile.seo.description,
   openGraph: {
-    title: profile.seo.ogTitle,
+    title: profile.seo.title,
     description: profile.seo.description,
     url: siteUrl,
-    siteName: profile.seo.title,
+    siteName: "topz.dev",
     images: [
-      { url: ogImage, width: 1200, height: 630, alt: profile.seo.ogTitle },
+      { url: ogImage, width: 1200, height: 630, alt: profile.seo.title },
     ],
     locale: "en_US",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: profile.seo.ogTitle,
+    title: profile.seo.title,
     description: profile.seo.description,
     creator: `@${profile.seo.twitterHandle}`,
     images: [ogImage],
@@ -47,7 +49,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: profile.seo.themeColor,
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#e6f3fc" },
+    { media: "(prefers-color-scheme: dark)", color: "#15222f" },
+  ],
 };
 
 export default function RootLayout({
@@ -56,12 +61,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={inter.variable} suppressHydrationWarning>
+    <html lang="en" className={figtree.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body>
         <ThemeProvider>
+          <MusicProvider>
           <ChatProvider>
             <a
               href="#main-content"
@@ -70,8 +76,10 @@ export default function RootLayout({
               Skip to content
             </a>
             {children}
+            <MusicDock />
             <ChatWidget />
           </ChatProvider>
+          </MusicProvider>
         </ThemeProvider>
       </body>
     </html>

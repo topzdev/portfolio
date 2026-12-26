@@ -8,7 +8,7 @@ type ChatMessage = {
 type GeminiResponse = {
   candidates?: Array<{
     content?: {
-      parts?: Array<{ text?: string }>;
+      parts?: Array<{ text?: string; thought?: boolean }>;
     };
   }>;
 };
@@ -20,7 +20,7 @@ export async function getGeminiChatReply(
   apiKey: string,
 ): Promise<string | null> {
   const model = getChatModelName("gemini");
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 
   const contents = [
     ...history.slice(-6).map((entry) => ({
@@ -35,7 +35,8 @@ export async function getGeminiChatReply(
 
   const response = await fetch(url, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+    signal: AbortSignal.timeout(15_000),
     body: JSON.stringify({
       systemInstruction: {
         parts: [{ text: systemPrompt }],
@@ -43,7 +44,7 @@ export async function getGeminiChatReply(
       contents,
       generationConfig: {
         temperature: 0.2,
-        maxOutputTokens: 500,
+        maxOutputTokens: 1500,
       },
     }),
   });
@@ -54,6 +55,10 @@ export async function getGeminiChatReply(
   }
 
   const data = (await response.json()) as GeminiResponse;
-  const reply = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+  const reply = data.candidates?.[0]?.content?.parts
+    ?.filter((part) => !part.thought)
+    .map((part) => part.text ?? "")
+    .join("")
+    .trim();
   return reply || null;
 }

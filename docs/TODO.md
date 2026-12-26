@@ -1,5 +1,7 @@
 # Rebuild TODO
 
+> History: this describes the 2026 rebuild. See the README for how the site works now.
+
 Tasks tracked after Next.js rebuild on branch `2026`.
 
 ## Missing Content to Confirm
