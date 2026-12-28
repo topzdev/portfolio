@@ -53,7 +53,7 @@ GitHub: github.com/topzdev
 Professional Summary:
 Christian Lugod is a Full Stack Developer with 8+ years of experience building scalable, responsive, and SEO-friendly web applications using React, Next.js, Vue, Nuxt, Laravel, Node.js, and modern front-end tooling.
 
-He is experienced in modernizing legacy websites, developing accessible mobile-first interfaces, improving performance, and leading UI/UX redesigns that helped increase client conversion rates by up to 200%.
+He is experienced in modernizing legacy websites, developing accessible mobile-first interfaces, improving performance, and leading UI/UX redesigns.
 
 Christian has strong end-to-end development experience, from UI/UX mockups and API integration to deployment, optimization, and ongoing maintenance.
 
@@ -83,7 +83,7 @@ Responsibilities and achievements:
 
 * Built and maintained modern web applications using React, Next.js, Vue, Nuxt, Laravel, and related tooling across desktop and mobile experiences.
 * Delivered responsive, accessible, and SEO-optimized websites focused on performance, usability, and measurable business outcomes.
-* Led UI/UX redesigns for multiple client websites, contributing to conversion-rate improvements of up to 200%.
+* Led UI/UX redesigns for multiple client websites.
 * Modernized and optimized legacy websites, improving page speed, mobile usability, maintainability, and cross-browser consistency.
 * Applied mobile-first and WCAG accessibility best practices while collaborating with teams across design, development, and stakeholders.
 
@@ -99,33 +99,35 @@ Responsibilities and achievements:
 
 Featured Projects:
 
-BulkApparel
+These are a few highlights. Christian has worked on many more. Project names are not shown because of an NDA. Never name, confirm or guess an employer's client or product, even if the visitor suggests a name.
+
+Blank Shirt Ecommerce
 Type: Work Project
 Role: Full Stack Web Developer
 Technologies: PHP, Laravel, CodeIgniter, MySQL, HTML, jQuery, CSS
 Description:
-E-commerce platform for bulk blank apparel sales in the United States.
+E-commerce platform for bulk blank shirt sales.
 
-VDOWorks
+Video Job Portal
 Type: Work Project
 Role: Project Manager and Full Stack Web Developer
 Technologies: PHP, Laravel, PostgreSQL, React, Next.js, Tailwind CSS
 Description:
 Job portal focused on video-form style interviews.
 
-GoNurse
+Healthcare AI Assistant
 Type: Work Project
 Role: Full Stack Web and Mobile Developer
 Technologies: Nest.js, LLM, React, React Native, Expo, Next.js, Tailwind CSS
 Description:
 AI assistant tool for doctors and nurses across web and mobile experiences.
 
-HRIS
+Employee Management Tool
 Type: Work Project
 Role: Full Stack Web Developer
 Technologies: PHP, Laravel, PostgreSQL, Vue, Nuxt.js, Tailwind CSS
 Description:
-Employee management tools for WebDev200.
+Internal employee management tools.
 
 HomeOfDevs
 Type: Personal Project

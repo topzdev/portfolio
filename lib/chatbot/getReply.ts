@@ -89,7 +89,7 @@ function getFallbackReply(message: string): string {
   }
 
   if (/project/.test(lower)) {
-    return "Featured projects include BulkApparel (e-commerce), VDOWorks (job portal), GoNurse (AI health assistant), HRIS (employee management), HomeOfDevs (portfolio platform), and a TUP Manila capstone voting system. Ask about a specific project for more detail.\n\n[View projects](#projects)";
+    return "Featured projects include Blank Shirt Ecommerce, a Video Job Portal, a Healthcare AI Assistant, an Employee Management Tool, HomeOfDevs (portfolio platform), and a TUP Manila capstone voting system. These are a few highlights; he has worked on many more. Project names are not shown because of an NDA. Ask about a specific project for more detail.\n\n[View projects](#projects)";
   }
 
   if (/experience|work|job|career|webdev200|freelance/.test(lower)) {
