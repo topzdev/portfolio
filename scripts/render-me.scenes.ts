@@ -1,5 +1,5 @@
 // How he moves in the scenes of components/fx/scenes.ts, for scripts/render-me.page.ts.
-import { BoxGeometry, DirectionalLight, Mesh, MeshBasicMaterial, Quaternion, Vector3 } from "three";
+import { BoxGeometry, DirectionalLight, Mesh, MeshBasicMaterial, Quaternion, Vector3, type Object3D } from "three";
 import { FIST, pose, type Pose } from "../components/draft/buildMe";
 import type { Portrait } from "../components/draft/createPortrait";
 import { FRAME, GAZE, LIFT, SCENES } from "../components/fx/scenes";
@@ -21,9 +21,37 @@ type Drawn = {
   begin?: () => void;
 };
 
+const FLAT = [0, 5, 8, -2, 4, 7, 0, 5, 8, 3, 8, 12, -8, -5, 0, 20];
+
+/** What puts his arms where a scene wants them. Also for the video of scripts/render-covers.page.ts. */
+export function createArms(me: Object3D) {
+  const where = (bone: string) => me.getObjectByName(bone)!.getWorldPosition(new Vector3());
+  /** One arm with its wrist at `at` in the room, whatever way he is turned himself. `side` is 1 for the visitor's right. */
+  const arm = (side: 1 | -1, at: Spot, fingers: Spot, palm: Spot, elbow: Spot, curl: number | number[], drop = 0, standing = true): Pose => {
+    me.updateMatrixWorld(true);
+    const back = me.quaternion.clone().invert();
+    const local = (way: Spot): Spot => { const v = new Vector3(...way).applyQuaternion(back); return [v.x * side, v.y, v.z]; };
+    const spot = me.worldToLocal(new Vector3(...at));
+    return pose([spot.x * side, spot.y - (standing ? RISE : 0), spot.z], local(fingers), local(palm), local(elbow), curl, drop);
+  };
+  /** His right arm in a wave: the elbow stays where `upper` points from his shoulder, and only his forearm swings, `tilt` radians to the visitor's right of upright.
+   * `lifted` is how far it has come up from his side: it comes up in front of him, so it never sticks out of the picture. */
+  const waving = (upper: Spot, tilt: number, lifted = 1, standing = true): Pose => {
+    me.updateMatrixWorld(true);
+    const [shoulder, elbow, wrist] = ["upperArmR", "foreArmR", "handR"].map(where);
+    const turn = (1 - lifted) * Math.PI;
+    const out = new Vector3(-0.12, -1, 0).lerp(new Vector3(...upper).normalize(), lifted).normalize();
+    const way = new Vector3(Math.sin(tilt), Math.cos(tilt) * Math.cos(turn), Math.sin(turn)).normalize();
+    const at = shoulder.clone().addScaledVector(out, shoulder.distanceTo(elbow)).addScaledVector(way, elbow.distanceTo(wrist));
+    return arm(-1, at.toArray(), way.toArray(), [0, -Math.sin(turn), Math.cos(turn)], out.toArray(), FLAT, 6, standing);
+  };
+  return { where, arm, waving };
+}
+
 export function createScenes({ stage, look }: Portrait) {
   const { renderer, scene, camera, rig, swing } = stage;
   const { me } = rig;
+  const { where, arm, waving } = createArms(me);
   // What he is behind: it hides him, and is not in the picture itself.
   const ledge = new Mesh(new BoxGeometry(6, 6, 1), new MeshBasicMaterial({ colorWrite: false }));
   ledge.renderOrder = -1;
@@ -35,19 +63,9 @@ export function createScenes({ stage, look }: Portrait) {
   const ANKLE = me.getObjectByName("footL")!.getWorldPosition(new Vector3()).y;
   const SOLES = { L: me.getObjectByName("footL")!.getWorldQuaternion(new Quaternion()), R: me.getObjectByName("footR")!.getWorldQuaternion(new Quaternion()) };
 
-  /** One arm with its wrist at `at` in the room, whatever way he is turned himself. `side` is 1 for the visitor's right. */
-  const arm = (side: 1 | -1, at: Spot, fingers: Spot, palm: Spot, elbow: Spot, curl: number | number[], drop = 0, standing = true): Pose => {
-    me.updateMatrixWorld(true);
-    const back = me.quaternion.clone().invert();
-    const local = (way: Spot): Spot => { const v = new Vector3(...way).applyQuaternion(back); return [v.x * side, v.y, v.z]; };
-    const spot = me.worldToLocal(new Vector3(...at));
-    return pose([spot.x * side, spot.y - (standing ? RISE : 0), spot.z], local(fingers), local(palm), local(elbow), curl, drop);
-  };
   /** Fingers over an edge: they go on and then bend down round it. */
   const GRIP = [30, 70, 95, 28, 70, 95, 28, 70, 95, 30, 70, 95, 5, 15, 25, 10];
-  const FLAT = [0, 5, 8, -2, 4, 7, 0, 5, 8, 3, 8, 12, -8, -5, 0, 20];
 
-  const where = (bone: string) => me.getObjectByName(bone)!.getWorldPosition(new Vector3());
   /** Turns a bone so that the way from it to `next` goes `share` of the way to `target`. */
   const aim = (bone: string, next: string, target: Spot, share: number) => {
     const from = where(next).sub(where(bone)).normalize();
@@ -74,18 +92,6 @@ export function createScenes({ stage, look }: Portrait) {
       foot.quaternion.copy(foot.parent!.getWorldQuaternion(new Quaternion()).invert()).multiply(new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), side * 0.3)).multiply(SOLES[end]);
     }
   };
-  /** His right arm in a wave: the elbow stays where `upper` points from his shoulder, and only his forearm swings, `tilt` radians to the visitor's right of upright.
-   * `lifted` is how far it has come up from his side: it comes up in front of him, so it never sticks out of the picture. */
-  const waving = (upper: Spot, tilt: number, lifted = 1): Pose => {
-    me.updateMatrixWorld(true);
-    const [shoulder, elbow, wrist] = ["upperArmR", "foreArmR", "handR"].map(where);
-    const turn = (1 - lifted) * Math.PI;
-    const out = new Vector3(-0.12, -1, 0).lerp(new Vector3(...upper).normalize(), lifted).normalize();
-    const way = new Vector3(Math.sin(tilt), Math.cos(tilt) * Math.cos(turn), Math.sin(turn)).normalize();
-    const at = shoulder.clone().addScaledVector(out, shoulder.distanceTo(elbow)).addScaledVector(way, elbow.distanceTo(wrist));
-    return arm(-1, at.toArray(), way.toArray(), [0, -Math.sin(turn), Math.cos(turn)], out.toArray(), FLAT, 6);
-  };
-
   /** He stands behind the bottom of the screen. `firm` keeps his arms from coming through his shirt where they hang next to it, but hides a hand in front of it. */
   const inCorner = (firm: boolean) => {
     me.traverse((part) => {

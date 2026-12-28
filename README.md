@@ -47,6 +47,7 @@ Each post is one plain text file in `content/blog`:
    and in `lib/blog.ts` a few words that say what it shows: `cover: "…"`. The list, the post and shared
    links all use it. The covers now there are drawn from the 3D desk by `bun scripts/render-covers.mjs`:
    change the camera places at the top of `scripts/render-covers.page.ts` and run it again.
+   `bun scripts/render-covers.mjs share-video` draws the tall video for sharing, `public/share-video.mp4` (needs ffmpeg).
    `bun scripts/render-covers.mjs home` draws the pictures that show while the home page loads its 3D: run it again
    whenever the desk or the view looks different.
 6. `bun scripts/check-blog.ts` says if a picture, a cover or its words are missing.

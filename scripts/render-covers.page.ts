@@ -1,6 +1,6 @@
 // The page that scripts/render-covers.mjs opens.
-import { Color, MeshStandardMaterial, PerspectiveCamera, PointLight, Scene, WebGLRenderer } from "three";
-import { buildMe, type Action } from "../components/draft/buildMe";
+import { BufferAttribute, Color, MathUtils, Mesh, MeshStandardMaterial, PerspectiveCamera, PointLight, Quaternion, Scene, WebGLRenderer, type Object3D } from "three";
+import { buildMe, LAP, type Action, type Me } from "../components/draft/buildMe";
 import { createHome } from "../components/draft/setup/home";
 import { profile } from "../lib/data/profile";
 import { furnish } from "../components/draft/setup/furnish";
@@ -8,6 +8,7 @@ import { picture } from "../components/draft/setup/kit";
 import { lightRoom } from "../components/draft/setup/light";
 import { setLight } from "../components/draft/setup/rgb";
 import { STILLS } from "../components/draft/stills";
+import { createArms } from "./render-me.scenes";
 
 type Spot = [x: number, y: number, z: number];
 type Pen = CanvasRenderingContext2D;
@@ -198,9 +199,121 @@ async function drawStills() {
     }
 }
 
+/* The video for sharing: he codes, turns round, waves and goes back to his code. Its end runs on into its start. */
+const FPS = 30, SECONDS = 7;
+/** When he turns to the visitor, waves and turns back: from and to, in seconds. */
+const TURN = [0.9, 2.1], WAVE = [1.9, 4.6], BACK = [4.7, 5.9];
+const during = ([from, to]: number[], time: number) => MathUtils.smootherstep(time, from, to);
+
+/** The words over the tall picture, 1080 x 1920. Apps put their own buttons over the top 250 and the bottom 340. */
+function tallWords(pen: OffscreenCanvasRenderingContext2D) {
+  const shade = pen.createLinearGradient(0, 0, 0, 1000);
+  shade.addColorStop(0, "rgba(9,15,22,.95)");
+  shade.addColorStop(0.7, "rgba(9,15,22,.75)");
+  shade.addColorStop(1, "rgba(9,15,22,0)");
+  pen.fillStyle = shade;
+  pen.fillRect(0, 0, 1080, 1000);
+  const line = (text: string, y: number, size: number, weight: number, color: string) => {
+    pen.fillStyle = color;
+    pen.font = `${weight} ${size}px Figtree`;
+    pen.fillText(text, 84, y);
+  };
+  const [first, ...rest] = profile.name.split(" ");
+  line(first, 400, 168, 800, "#ffffff");
+  line(rest.join(" "), 565, 168, 800, "#ffffff");
+  line(profile.title, 668, 66, 600, "#dbe7f2");
+  line("topz.dev", 780, 84, 800, "#62bff6");
+}
+
+/** A smile, next to the frown of buildMe.ts: his mouth gets wider, its corners go up and his brows with them. Call what this returns after each update, with 0 to 1. */
+function createSmile(me: Object3D) {
+  const [mouth, brows] = ["mouth", "brows"].map((name) => me.getObjectByName(name) as Mesh);
+  const spots = mouth.geometry.attributes.position;
+  const { scale } = mouth;
+  const moved = new Float32Array(spots.count * 3);
+  for (let i = 0; i < spots.count; i++) {
+    const x = spots.getX(i) * scale.x;
+    // Back along the curve of his face as it gets wider.
+    moved.set([(x * 0.12) / scale.x, (1.5 * x * x - 0.09) / scale.y, (0.02 - 0.1 * x * x) / scale.z], i * 3);
+  }
+  mouth.geometry.morphAttributes.position!.push(new BufferAttribute(moved, 3));
+  mouth.updateMorphTargets();
+  return (much: number) => {
+    mouth.morphTargetInfluences![1] = much;
+    brows.position.y += much * 0.035;
+  };
+}
+
+async function drawVideo(scene: Scene, renderer: WebGLRenderer, light: ReturnType<typeof lightRoom>, front: PointLight, items: Awaited<ReturnType<typeof furnish>>, rig: Me) {
+  const { me } = rig;
+  const count = FPS * SECONDS, join = FPS / 2;
+  renderer.setSize(2160, 3840, false); // twice the size, so shrinking it smooths the edges
+  const camera = new PerspectiveCamera(50, 1080 / 1920, 0.02, 30);
+  camera.position.set(-1.4, 1.6, 2.75);
+  camera.lookAt(-0.02, 1.27, 0.2);
+  const sheet = new OffscreenCanvas(1080, 1920);
+  const pen = sheet.getContext("2d")!;
+  pen.imageSmoothingQuality = "high";
+  await Promise.all([800, 600].map((weight) => document.fonts.load(`${weight} 100px Figtree`)));
+
+  items.sign.visible = items.pc.getObjectByName("pet")!.visible = false; // the pet is a lookalike of someone else's mascot
+  items.chair.traverse((part) => { part.castShadow = false; }); // it moves, and the shadows are drawn once
+  light.night(true);
+  front.intensity = 2.3;
+  items.window.userData.night(true);
+  scene.background = new Color("#0e151d");
+  for (const item of Object.values(items)) item.userData.update?.(3);
+  Math.random = () => 0.5; // when he blinks: the same in every run
+
+  // His raised arm comes a little through his sleeve, as in the corner of the page: his shirt wins.
+  me.traverse((part) => {
+    if (part instanceof Mesh && part.material.name === "cloth_black") Object.assign(part.material, { polygonOffset: true, polygonOffsetUnits: -6000 });
+  });
+  const { waving } = createArms(me);
+  const smile = createSmile(me);
+  const parts: Object3D[] = [];
+  me.traverse((part) => { if (part !== me) parts.push(part); }); // his own turn is set above, by its angles
+  const lead: Quaternion[][] = [];
+  // He starts before the first picture. Over the last ones he goes from how he is to how he was then, so the first picture follows the last.
+  for (let i = -2 * join; i < count; i++) {
+    const time = i / FPS;
+    const turned = during(TURN, time) - during(BACK, time);
+    const rolled = during([TURN[0] - 0.2, TURN[1] - 0.4], time) - during([BACK[0] + 0.4, BACK[1] + 0.2], time); // his knees leave the desk first and come back last
+    const [x, z, turn] = [MathUtils.lerp(-0.05, -0.36, rolled), MathUtils.lerp(0.56, 0.98, rolled), 2.45 * turned];
+    me.position.set(x, 0, z);
+    items.chair.position.set(x + Math.sin(turn) * 0.05, 0, z + Math.cos(turn) * 0.05);
+    items.chair.rotation.y = turn;
+    const waves = time > WAVE[0] && time < WAVE[1];
+    if (waves) {
+      // As in the corner of the page, whatever way he faces: seen from the visitor.
+      me.rotation.y = Math.PI + turn - Math.atan2(camera.position.x - x, camera.position.z - z);
+      const lifted = MathUtils.smoothstep(time, WAVE[0], WAVE[0] + 0.5);
+      const swing = Math.sin((time - WAVE[0] - 0.4) * 8.6) * MathUtils.smoothstep(time, WAVE[0] + 0.4, WAVE[0] + 0.7);
+      rig.strike([waving([-0.5, -0.7, 0.35], -0.04 + swing * 0.5, lifted, false), LAP]);
+    } else rig.strike(null);
+    me.rotation.y = Math.PI + turn;
+    me.updateMatrixWorld(true);
+    rig.act(time > TURN[0] - 0.2 && time < BACK[1] ? "rest" : "type");
+    rig.watch(camera.position);
+    rig.update(10 + time, false);
+    smile(during([TURN[0] + 0.6, TURN[1] + 0.2], time) - during([BACK[0] + 0.2, BACK[1]], time));
+    if (i < 0) {
+      lead[i + count] = parts.map(({ quaternion }) => quaternion.clone());
+      continue;
+    }
+    if (i >= count - join) parts.forEach((part, n) => part.quaternion.slerp(lead[i][n], (i - count + join) / join));
+    light.update(i / count / 0.07); // the rainbow goes round once
+    renderer.render(scene, camera);
+    pen.drawImage(renderer.domElement, 0, 0, 1080, 1920);
+    tallWords(pen);
+    await fetch("/share-video", { method: "POST", body: await sheet.convertToBlob() });
+  }
+}
+
 async function draw() {
   await drawStills();
-  if (!SHOTS.some(({ file }) => wanted(file))) return;
+  const video = only.includes("share-video");
+  if (!video && !SHOTS.some(({ file }) => wanted(file))) return;
   const canvas = document.createElement("canvas");
   const renderer = new WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(1);
@@ -217,6 +330,8 @@ async function draw() {
   items.figures.visible = items.laptop.visible = false;
   me.me.rotation.y = Math.PI;
   scene.add(me.me);
+  if (video) await drawVideo(scene, renderer, light, front, items, me);
+  if (video && !SHOTS.some(({ file }) => wanted(file))) return;
   const camera = new PerspectiveCamera(34, 2400 / 1260, 0.02, 30);
   const sheet = new OffscreenCanvas(canvas.width, canvas.height);
   const pen = sheet.getContext("2d")!;
