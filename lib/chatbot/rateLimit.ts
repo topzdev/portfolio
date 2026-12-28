@@ -53,6 +53,10 @@ export function checkServerRateLimit(clientId: string): ServerRateLimitResult {
 }
 
 export function getClientIdFromRequest(request: Request): string {
+  // Netlify sets this itself; the headers below can be sent by the client.
+  const netlifyIp = request.headers.get("x-nf-client-connection-ip");
+  if (netlifyIp) return netlifyIp;
+
   const forwarded = request.headers.get("x-forwarded-for");
   if (forwarded) {
     return forwarded.split(",")[0]?.trim() ?? "unknown";

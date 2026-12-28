@@ -2,9 +2,9 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { usePathname } from "next/navigation";
 import { FormattedMessage } from "@/components/chat/FormattedMessage";
 import { Icon } from "@/components/icons/Icons";
+import { useRouter } from "next/navigation";
 import { useChat } from "@/components/providers/ChatProvider";
 import { checkClientRateLimit } from "@/lib/chat/clientRateLimit";
 import { navigateToWebsiteSection } from "@/lib/chat/navigateToSection";
@@ -45,19 +45,22 @@ export function PortfolioChat({ onClose, className }: { onClose?: () => void; cl
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const recentSends = useRef<number[]>([]);
+  // Follow new text only while the visitor is at the bottom, so they can scroll up and read.
+  const follow = useRef(true);
+  const lastTop = useRef(0);
 
-  const pathname = usePathname();
   const { closeChat, isOpen, queued, takeQueued } = useChat();
+  const router = useRouter();
   const isBusy = isLoading || pending !== null;
 
   const goToSection = useCallback(
     (id: string) =>
       navigateToWebsiteSection(id, {
-        pathname: pathname ?? "/",
         // The desktop panel can stay open beside the section it links to.
-        closeChat: window.matchMedia("(max-width: 639px)").matches ? closeChat : undefined,
+        closeChat: window.matchMedia("(max-width: 639px), (max-height: 500px)").matches ? closeChat : undefined,
+        push: router.push,
       }),
-    [closeChat, pathname],
+    [closeChat, router],
   );
 
   useEffect(() => setMessages(loadStoredChatMessages() ?? [WELCOME]), []);
@@ -71,7 +74,9 @@ export function PortfolioChat({ onClose, className }: { onClose?: () => void; cl
   }, [ready, isOpen]);
 
   useEffect(() => {
-    const scroll = () => scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight });
+    const scroll = () => {
+      if (follow.current) scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight });
+    };
     scroll();
     if (!pending) return;
     const timer = window.setInterval(scroll, 80);
@@ -109,11 +114,14 @@ export function PortfolioChat({ onClose, className }: { onClose?: () => void; cl
       const now = Date.now();
       recentSends.current = [...recentSends.current, now].filter((sent) => now - sent < 60_000);
 
-      const history = messages
+      follow.current = true;
+      // A question that never got an answer is replaced, so sending it again doesn't show it twice.
+      const answered = messages.at(-1)?.role === "user" ? messages.slice(0, -1) : messages;
+      const history = answered
         .filter((message) => message.id !== WELCOME.id)
         .slice(-6)
         .map(({ role, content }) => ({ role, content }));
-      const next: ChatMessage[] = [...messages, { id: createId(), role: "user", content: trimmed }];
+      const next: ChatMessage[] = [...answered, { id: createId(), role: "user", content: trimmed }];
       setMessages(next);
       saveStoredChatMessages(next);
       setIsLoading(true);
@@ -128,7 +136,9 @@ export function PortfolioChat({ onClose, className }: { onClose?: () => void; cl
         if (!response.ok || !data.reply) {
           throw new Error(data.error ?? "The assistant didn’t answer. Try again in a moment.");
         }
-        setPending({ id: createId(), role: "assistant", content: data.reply });
+        const reply: ChatMessage = { id: createId(), role: "assistant", content: data.reply };
+        saveStoredChatMessages([...next, reply]); // or a reload while it types loses it
+        setPending(reply);
       } catch (reason) {
         setInput(trimmed);
         setError(
@@ -155,15 +165,24 @@ export function PortfolioChat({ onClose, className }: { onClose?: () => void; cl
   };
 
   const onlyWelcome = messages?.length === 1 && messages[0].id === WELCOME.id;
+  // Six to start with, which fit under the welcome, then two not asked yet under each answer, a new pair each time.
+  const asked = messages?.filter((message) => message.role === "user").map((message) => message.content) ?? [];
+  const notAsked = CHAT_SUGGESTED_QUESTIONS.filter((question) => !asked.includes(question));
+  const turn = (asked.length * 2) % (notAsked.length || 1);
+  const suggestions = onlyWelcome
+    ? CHAT_SUGGESTED_QUESTIONS.slice(0, 6)
+    : messages?.at(-1)?.role === "assistant"
+      ? [...notAsked.slice(turn), ...notAsked.slice(0, turn)].slice(0, 2)
+      : [];
 
   return (
     <div className={cn("flex flex-col overflow-hidden bg-surface text-base", className)}>
-      <header className="flex shrink-0 items-center gap-3 border-b border-border px-4 py-3">
+      <header className="flex shrink-0 items-center gap-3 border-b border-border px-4 py-3 sm:px-5 sm:py-4 [@media(max-height:500px)]:py-1.5">
         <span className="h-11 w-11 shrink-0 overflow-hidden rounded-full bg-sky">
-          <Image src="/memoji/face.webp" alt="" width={44} height={44} unoptimized className="translate-y-1" />
+          <Image src="/desk/face.webp" alt="" width={44} height={44} unoptimized />
         </span>
         <p className="min-w-0 flex-1 leading-tight">
-          <span className="block font-bold">Ask about Christian</span>
+          <span className="block font-extrabold tracking-tight">Ask about Christian</span>
           <span className="block text-sm text-ink-muted">AI assistant, so it can make mistakes</span>
         </p>
         {messages && !onlyWelcome && !isBusy ? (
@@ -186,11 +205,20 @@ export function PortfolioChat({ onClose, className }: { onClose?: () => void; cl
         ) : null}
       </header>
 
-      <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto overscroll-contain p-4">
+      <div
+        ref={scrollRef}
+        onScroll={({ currentTarget: box }) => {
+          // Text growing below fires no scroll event, and our own scrolling only goes down.
+          if (box.scrollHeight - box.scrollTop - box.clientHeight < 8) follow.current = true;
+          else if (box.scrollTop < lastTop.current) follow.current = false;
+          lastTop.current = box.scrollTop;
+        }}
+        className="flex-1 space-y-3 overflow-y-auto overscroll-contain p-4 sm:p-5"
+      >
         <div role="log" aria-live="polite" className="space-y-3">
           {messages?.map((message) =>
             message.role === "user" ? (
-              <p key={message.id} className="ml-auto w-fit max-w-[88%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-action px-4 py-3 text-white">
+              <p key={message.id} className="ml-auto w-fit max-w-[88%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-action px-4 py-3 text-on-action">
                 {message.content}
               </p>
             ) : (
@@ -206,11 +234,11 @@ export function PortfolioChat({ onClose, className }: { onClose?: () => void; cl
         ) : null}
         {pending ? <TypingReply key={pending.id} text={pending.content} onComplete={finishTyping} onSectionNavigate={goToSection} /> : null}
 
-        {onlyWelcome && !isBusy ? (
-          <ul className="space-y-2 pt-2">
-            {CHAT_SUGGESTED_QUESTIONS.map((question) => (
+        {suggestions.length && !isBusy ? (
+          <ul aria-label="Suggested questions" className="flex flex-wrap gap-2 pt-1">
+            {suggestions.map((question) => (
               <li key={question}>
-                <button type="button" onClick={() => void sendMessage(question)} className="rounded-xl border border-border px-4 py-2.5 text-left hover:border-action hover:text-link">
+                <button type="button" onClick={() => void sendMessage(question)} className="rounded-xl border border-border px-3 py-2 text-left text-sm transition-[border-color,color,translate] hover:border-action hover:text-link">
                   {question}
                 </button>
               </li>
@@ -236,7 +264,7 @@ export function PortfolioChat({ onClose, className }: { onClose?: () => void; cl
           type="submit"
           disabled={isBusy || !input.trim()}
           aria-label="Send"
-          className="absolute right-4.5 top-4.5 flex h-10 w-10 items-center justify-center rounded-lg bg-action text-white hover:bg-action-hover disabled:opacity-40"
+          className="absolute right-4.5 top-4.5 flex h-10 w-10 items-center justify-center rounded-lg bg-action text-on-action hover:bg-action-hover disabled:opacity-40"
         >
           <Icon name="send" />
         </button>

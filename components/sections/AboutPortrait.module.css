@@ -1,0 +1,60 @@
+.sheet {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 220%;
+  pointer-events: none;
+  display: none;
+  background: url("/desk/walk.webp") 0 0 / 1600% 100% no-repeat;
+}
+
+/* More than half of both is under the line, for his legs. That part is out of sight, but for what is right
+   of --edge, where the line ends (set while he walks in beside it). This element never moves. */
+.place {
+  clip-path: polygon(-100vw -50%, 200vw -50%, 200vw 250%, var(--edge, 200vw) 250%, var(--edge, 200vw) 100%, -100vw 100%);
+}
+
+/* His head stays level as he grows. */
+.me {
+  transform-origin: 50% 0;
+}
+
+.me[data-state="walking"] {
+  position: relative;
+  pointer-events: none;
+}
+
+.me[data-state="walking"] .touch {
+  pointer-events: auto;
+}
+
+/* Until his 3D model is there, the pictures on the sheet do the walking. */
+.me[data-state="walking"]:not(:has([data-live])) .sheet {
+  display: block;
+}
+
+.me[data-state="walking"] img {
+  opacity: 0;
+}
+
+/* Only his own shape takes clicks. The whole box shows where the keyboard is. */
+.touch {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+}
+
+.touch:focus-visible {
+  outline-offset: -3px; /* outside, its lower edge would be under the line */
+}
+
+.touch:not(:focus-visible) {
+  clip-path: var(--outline);
+}
+
+/* Out of sight until he walks in. On paper, without scripts and with less motion he is just there. */
+@media screen and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .me[data-state="away"] {
+    opacity: 0;
+    pointer-events: none;
+  }
+}

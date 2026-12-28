@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Figtree } from "next/font/google";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { ChatProvider } from "@/components/providers/ChatProvider";
+import { Favourites } from "@/components/music/Favourites";
 import { MusicDock } from "@/components/music/MusicDock";
 import { MusicProvider } from "@/components/providers/MusicProvider";
 import { ChatWidget } from "@/components/chat/ChatWidget";
@@ -15,37 +16,23 @@ const figtree = Figtree({
   display: "swap",
 });
 
-const siteUrl = profile.seo.url;
-const ogImage = `${siteUrl}${profile.seo.ogImage}`;
-
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: new URL(profile.seo.url),
   title: {
     default: profile.seo.title,
     template: `%s | ${profile.alias}`,
   },
   description: profile.seo.description,
-  openGraph: {
-    title: profile.seo.title,
-    description: profile.seo.description,
-    url: siteUrl,
-    siteName: "topz.dev",
-    images: [
-      { url: ogImage, width: 1200, height: 630, alt: profile.seo.title },
+  icons: {
+    icon: [
+      { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+      { url: "/topzdev-logo.svg", sizes: "any", type: "image/svg+xml" },
     ],
-    locale: "en_US",
-    type: "website",
+    apple: "/apple-touch-icon.png",
   },
-  twitter: {
-    card: "summary_large_image",
-    title: profile.seo.title,
-    description: profile.seo.description,
-    creator: `@${profile.seo.twitterHandle}`,
-    images: [ogImage],
-  },
-  alternates: {
-    canonical: siteUrl,
-  },
+  manifest: "/site.webmanifest",
+  // Netlify sets CONTEXT at build time; only production should be indexed.
+  ...(process.env.CONTEXT && process.env.CONTEXT !== "production" && { robots: { index: false, follow: false } }),
 };
 
 export const viewport: Viewport = {
@@ -76,6 +63,7 @@ export default function RootLayout({
               Skip to content
             </a>
             {children}
+            <Favourites />
             <MusicDock />
             <ChatWidget />
           </ChatProvider>

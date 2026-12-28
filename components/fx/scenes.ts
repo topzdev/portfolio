@@ -1,0 +1,70 @@
+/** His little scenes at the section edges. The pictures in public/desk/peek-*.webp are drawn from his 3D model by scripts/render-me.mjs, which also says how he moves in them. */
+export type Scene = {
+  /** What a picture shows, in metres: its width, and how far it goes above and below the edge he is at. */
+  size: { width: number; above: number; below: number };
+  /** How many pictures there are. */
+  count: number;
+  /** The pictures in the order they are shown, 11 a second. */
+  play: number[];
+  /** The one for visitors who want less motion. */
+  still: number;
+};
+
+const run = (from: number, to: number) => Array.from({ length: Math.abs(to - from) + 1 }, (_, i) => from + Math.sign(to - from) * i);
+const times = (count: number, frames: number[]) => Array.from({ length: count }, () => frames).flat();
+const hold = (frame: number, count: number) => Array.from({ length: count }, () => frame);
+/** Pictures 0 to 6 bring him in, and the other way round they take him away. 7 is a blink and 8 to 13 are what he does there. */
+export const [COME, GO] = [run(0, 6), run(5, 0)];
+const DO = run(8, 13);
+/** A pull-up: up fast, every other picture, a moment with his chin over the line, and down slowly. */
+const PULL = [15, 17, 19, 21, ...hold(23, 4), ...run(22, 14), 6, 6, 6];
+const visit = (...middle: number[]) => [...COME, ...hold(6, 5), 7, 7, ...middle, 7, 7, ...hold(6, 4), ...GO];
+
+export const SCENES = {
+  projects: { size: { width: 1, above: 0, below: 0.86 }, count: 14, play: visit(6, 6, ...times(5, DO)), still: 9 },
+  skills: { size: { width: 1.2, above: 0.2, below: 1.06 }, count: 14, play: visit(6, 6, ...times(4, DO)), still: 6 },
+  music: { size: { width: 1.1, above: 1.2, below: 0.62 }, count: 14, play: visit(...times(6, DO)), still: 6 },
+  testimonials: { size: { width: 1.2, above: 0.96, below: 0.14 }, count: 14, play: visit(6, 6, ...times(3, DO)), still: 6 },
+  /** 14 to 23 pull him up. */
+  contact: { size: { width: 1.3, above: 0.46, below: 2.28 }, count: 24, play: visit(6, ...times(3, PULL), ...DO), still: 6 },
+  /** Not at a section but at the bottom of the screen, as the button of the chat: his arm comes up (8 to 10) and swings from side to side (11 to 15). REACTIONS has what he does there. */
+  corner: { size: { width: 1.16, above: 0.98, below: 0 }, count: 16, play: [], still: 6 },
+  /** In the footer: he lifts the section above it like a barbell, out of a squat. Scrolling shows the pictures (Footer.module.css), so it has no `play`. The edge here is where the door ends, and he starts with it `LIFT` metres lower. */
+  lift: { size: { width: 1.24, above: 0.12, below: 2.06 }, count: 28, play: [], still: 27 },
+  /** The corner again, while he looks around: a picture for every way in GAZE, each with his eyes open and shut. */
+  gaze: { size: { width: 1.16, above: 0.98, below: 0 }, count: 42, play: [], still: 34 },
+  /** The corner again: two flexes of nine pictures each and a yawn of ten. */
+  antics: { size: { width: 1.16, above: 0.98, below: 0 }, count: 28, play: [], still: 5 },
+  /** Flies up the screen, fist first, when the page goes back to the top. */
+  fly: { size: { width: 1.72, above: 1.88, below: 0 }, count: 8, play: run(0, 7), still: 0 },
+} satisfies Record<string, Scene>;
+
+/** Where he looks in the pictures of `gaze`: from the visitor's left to right, and from up to level. The middle of the bottom row is how he stands in the corner. */
+export const GAZE = { x: [-2, -1.4, -0.8, -0.25, 0.4, 1.05, 1.7], y: [-2.2, -1.1, 0] };
+export const gazeAt = (column: number, row: number, shut = false) => (row * GAZE.x.length + column) * 2 + Number(shut);
+
+/** What he does in the corner now and then, and what his bubble says meanwhile. A line has 11 letters at most: it has to fit next to the edge of a phone. */
+export type Reaction = { scene: keyof typeof SCENES; play: number[]; line: string };
+export const REACTIONS = {
+  wave: { scene: "corner", play: [8, 9, 10, ...times(3, [11, 12, 13, 12, 11, 14, 15, 14]), 11, 10, 9, 8], line: "Hey there!" },
+  biceps: { scene: "antics", play: [...run(0, 8), ...times(3, [7, 6, 5, 6, 7, 8]), ...run(7, 0)], line: "Too strong!" },
+  chest: { scene: "antics", play: [...run(9, 17), ...hold(17, 14), ...run(16, 9)], line: "Gym day!" },
+  yawn: { scene: "antics", play: [...run(18, 27), ...hold(27, 11), ...run(26, 18)], line: "So sleepy" },
+  /** Comes up again on the other side, after he was in the way. */
+  aside: { scene: "corner", play: [...COME, ...hold(6, 10)], line: "Oops!" },
+  /** Comes up again after his flight. */
+  landing: { scene: "corner", play: [...COME, ...hold(6, 14)], line: "Ta-da!" },
+  fly: { scene: "fly", play: SCENES.fly.play, line: "Up we go!" },
+} satisfies Record<string, Reaction>;
+
+export const LIFT = 1.5;
+
+export const FRAME = 1000 / 11;
+
+export const pictureAt = ({ count }: Scene, frame: number) => `${(frame / (count - 1)) * 100}%`;
+
+/** Shows the pictures `frames` of a scene one after the other on an element that has its sheet as background. */
+export function playScene(element: HTMLElement, scene: Scene, frames: number[], options?: KeyframeAnimationOptions): Animation {
+  const shown = [...frames, frames[frames.length - 1]].map((frame) => ({ backgroundPositionX: pictureAt(scene, frame), easing: "step-end" }));
+  return element.animate(shown, { duration: frames.length * FRAME, fill: "both", ...options });
+}

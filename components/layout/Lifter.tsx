@@ -1,0 +1,42 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { setOnStage } from "@/components/fx/onStage";
+import outlines from "@/components/fx/outlines.json";
+import { useChat } from "@/components/providers/ChatProvider";
+import styles from "./Footer.module.css";
+
+/** Christian in the footer, who pushes the section above it up while the visitor scrolls (Footer.module.css). A click on him opens the chat too. */
+export function Lifter() {
+  const me = useRef<HTMLDivElement>(null);
+  const { openChat } = useChat();
+
+  useEffect(() => {
+    const actor = me.current!;
+    const seen = new IntersectionObserver((entries) => setOnStage(actor, entries.at(-1)!.isIntersecting), { rootMargin: "-64px 0px" });
+    seen.observe(actor);
+    return () => {
+      seen.disconnect();
+      setOnStage(actor, false);
+    };
+  }, []);
+
+  return (
+    <div aria-hidden>
+      <div className={styles.window}><div className={styles.door} /></div>
+      <div className={styles.stage}>
+        <div className="wrap">
+          <div className="relative">
+            <div ref={me} className={styles.me}>
+              {/* Decoded with the rest, or Safari can leave him out while it does. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/desk/peek-lift.webp" alt="" loading="lazy" decoding="sync" className={styles.sheet} />
+              {/* Only for pointers, like in Peek.tsx. */}
+              <button type="button" tabIndex={-1} onMouseDown={(event) => event.preventDefault()} onClick={openChat} className={styles.touch} style={{ clipPath: outlines.lift }} />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

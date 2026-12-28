@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/icons/Icons";
+import { tileGrid } from "./tileGrid";
 
 type ContributionDay = {
   date: string;
@@ -20,78 +21,26 @@ type CalendarState =
   | { status: "ready"; days: ContributionDay[]; total: number };
 
 const LEVEL_CLASS: Record<ContributionDay["level"], string> = {
-  0: "bg-white/[0.06]",
-  1: "bg-[#0993e5]/30",
-  2: "bg-[#0993e5]/55",
-  3: "bg-[#0993e5]/80",
-  4: "bg-[#3db4ff]",
+  0: "fill-white/20",
+  1: "fill-[#0993e5]/45",
+  2: "fill-[#0993e5]/65",
+  3: "fill-[#0993e5]/85",
+  4: "fill-[#3db4ff]",
 };
 
-function buildWeeks(days: ContributionDay[]): (ContributionDay | null)[][] {
-  const weeks: (ContributionDay | null)[][] = [];
-  let current: (ContributionDay | null)[] = [];
+const PLACEHOLDER = Array<ContributionDay>(371).fill({ date: "", count: 0, level: 0 });
 
-  days.forEach((day, index) => {
-    const weekday = new Date(day.date).getUTCDay();
-
-    if (index === 0 && weekday !== 0) {
-      for (let pad = 0; pad < weekday; pad += 1) {
-        current.push(null);
-      }
-    }
-
-    current.push(day);
-
-    if (weekday === 6) {
-      weeks.push(current);
-      current = [];
-    }
-  });
-
-  if (current.length > 0) {
-    while (current.length < 7) {
-      current.push(null);
-    }
-    weeks.push(current);
-  }
-
-  return weeks;
-}
-
-function buildPlaceholderDays(): ContributionDay[] {
-  const end = new Date();
-  end.setUTCHours(0, 0, 0, 0);
-
-  const start = new Date(end);
-  start.setUTCDate(start.getUTCDate() - 364);
-
-  const days: ContributionDay[] = [];
-
-  for (const cursor = new Date(start); cursor <= end; cursor.setUTCDate(cursor.getUTCDate() + 1)) {
-    days.push({
-      date: cursor.toISOString().slice(0, 10),
-      count: 0,
-      level: 0,
-    });
-  }
-
-  return days;
-}
-
-const PLACEHOLDER_WEEKS = buildWeeks(buildPlaceholderDays());
-
-function formatDate(date: string): string {
-  return new Date(date).toLocaleDateString("en-US", {
-    timeZone: "UTC",
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-}
-
-
-export function GithubContributions({ username }: { username: string }) {
+/** The number, and the days themselves as the background of whatever this is in. */
+export function GithubContributions({ username, className }: { username: string; className?: string }) {
   const [state, setState] = useState<CalendarState>({ status: "loading" });
+  const tiles = useRef<SVGSVGElement>(null);
+  const [ratio, setRatio] = useState(2.5);
+
+  useEffect(() => {
+    const observer = new ResizeObserver(([{ contentRect }]) => setRatio(contentRect.width / contentRect.height || 2.5));
+    observer.observe(tiles.current!);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -124,81 +73,41 @@ export function GithubContributions({ username }: { username: string }) {
     return () => controller.abort();
   }, [username]);
 
-  const weeks = useMemo(
-    () =>
-      state.status === "ready" ? buildWeeks(state.days) : PLACEHOLDER_WEEKS,
-    [state],
-  );
-
+  const days = state.status === "ready" ? state.days : PLACEHOLDER;
+  const { rows, columns } = tileGrid(ratio, days.length);
+  const oldest = rows * columns - days.length; // the newest day is in the last tile
   const isLoading = state.status === "loading";
 
-  if (state.status === "error") {
-    return null;
-  }
-
   return (
-    <section
-      aria-label="GitHub contributions in the last year"
-    >
-      <div className="flex items-center justify-between">
-        <h2 className="text-2xl">On GitHub</h2>
+    <section aria-label="GitHub contributions in the last year" className={className}>
+      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
+        <div>
+          <h2 className="text-xl">On GitHub</h2>
+          {state.status !== "error" ? (
+            <p className={`mt-3 flex flex-wrap items-baseline gap-x-3 ${isLoading ? "invisible" : ""}`}>
+              <span className="display tabular-nums">
+                {state.status === "ready" ? state.total.toLocaleString("en-US") : 0}
+              </span>
+              <span className="text-lg text-white/70">contributions in the last year</span>
+            </p>
+          ) : null}
+        </div>
         <a
-          href="https://github.com/topzdev"
+          href={`https://github.com/${username}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex min-h-11 items-center gap-1 font-semibold hover:text-spark"
+          className="flex min-h-11 items-center gap-1.5 rounded-full border border-white/20 px-5 font-semibold hover:border-spark hover:text-spark"
         >
-          @topzdev
+          @{username}
           <Icon name="external" className="h-4 w-4" />
         </a>
       </div>
 
-      <div className="mt-4 pb-1">
-        <div className="inline-flex flex-col justify-between w-full">
-          <div className="flex justify-between w-full">
-            {weeks.map((week, weekIndex) => (
-              <div
-                key={weekIndex}
-                className="flex flex-col justify-between w-full gap-2 sm:gap-3"
-              >
-                {week.map((day, dayIndex) =>
-                  day ? (
-                    <span
-                      key={day.date}
-                      className={`sm:h-2 sm:w-2 h-1 w-1 rounded-lg ${LEVEL_CLASS[day.level]}`}
-                      title={
-                        isLoading
-                          ? undefined
-                          : `${day.count} contribution${day.count === 1 ? "" : "s"} on ${formatDate(day.date)}`
-                      }
-                      aria-hidden={isLoading}
-                    />
-                  ) : (
-                    <span
-                      key={`empty-${weekIndex}-${dayIndex}`}
-                      className="sm:h-2 sm:w-2 h-1 w-1 rounded-lg bg-transparent"
-                      aria-hidden
-                    />
-                  ),
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      <div className="mt-4 flex flex-wrap items-baseline justify-between gap-2">
-        <p className="text-white/70">
-          {state.status === "ready" ? (
-            <>
-              <span className="font-semibold text-white">
-                {state.total.toLocaleString()}
-              </span>{" "}
-              contributions in the last year
-            </>
-          ) : <>&nbsp;</>}
-        </p>
-      </div>
+      <svg ref={tiles} aria-hidden viewBox={`0 0 ${columns} ${rows}`} preserveAspectRatio="xMaxYMid slice" className="pointer-events-none absolute inset-0 -z-10 h-full w-full opacity-20">
+        {Array.from({ length: columns * rows }, (_, index) => (
+          <rect key={index} x={Math.floor(index / rows) + 0.06} y={(index % rows) + 0.06} width={0.88} height={0.88} rx={0.2} className={LEVEL_CLASS[days[index - oldest]?.level ?? 0]} />
+        ))}
+      </svg>
     </section>
   );
 }

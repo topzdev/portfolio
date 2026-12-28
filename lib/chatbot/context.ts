@@ -1,7 +1,7 @@
 import { awards, education, jobs } from "@/lib/data/career";
 import { hobbies } from "@/lib/data/hobbies";
 import { profile } from "@/lib/data/profile";
-import { sideProjects, workProjects } from "@/lib/data/projects";
+import { NDA_NOTE, sideProjects, workProjects } from "@/lib/data/projects";
 import { SECTIONS } from "@/lib/data/sections";
 import { skillGroups } from "@/lib/data/skills";
 import { contactLinks, socialLinks, testimonials } from "@/lib/data/socials";
@@ -24,10 +24,10 @@ ${profile.bio.join("\n")}
 JOBS:
 ${jobs.map((job) => `${job.title}, ${job.company}, ${job.period}\n${list(job.points)}`).join("\n\n")}
 
-WORK PROJECTS:
-${list(workProjects.map((p) => `${p.title} (${p.kind}). ${p.description} Role: ${p.role}.${stack(p.stack)}${p.url ? ` Site: ${p.url}` : ""}`))}
+WORK PROJECTS (a few highlights, Christian has worked on many more. ${NDA_NOTE}):
+${list(workProjects.map((p) => `${p.title} (${p.kind}). ${p.description} Role: ${p.role}.${stack(p.stack)}`))}
 
-SIDE PROJECTS:
+HOBBY PROJECTS (also called side projects):
 ${list(sideProjects.map((p) => `${p.title} (${p.kind}). ${p.description}${stack(p.stack)}${p.sourceUrl ? ` Source: ${p.sourceUrl}` : ""}${p.liveUrl ? ` Demo: ${p.liveUrl}` : ""}`))}
 
 SKILLS:

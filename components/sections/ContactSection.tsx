@@ -18,6 +18,7 @@ type FieldErrors = {
   name?: string;
   email?: string;
   message?: string;
+  attachment?: string;
 };
 
 function validateContactForm(form: HTMLFormElement): FieldErrors {
@@ -40,10 +41,15 @@ function validateContactForm(form: HTMLFormElement): FieldErrors {
     errors.message = "Write a message first.";
   }
 
+  const file = (form.elements.namedItem("attachment") as HTMLInputElement).files?.[0];
+  if (file && file.size > contactSection.fileMaxBytes) {
+    errors.attachment = "That file is over 7 MB. Pick a smaller one.";
+  }
+
   return errors;
 }
 
-export function ContactSection() {
+export function ContactSection({ title = contactSection.title, subtitle = contactSection.subtitle }) {
   const messageRef = useRef<HTMLTextAreaElement>(null);
 
   const [submitted, setSubmitted] = useState(false);
@@ -107,9 +113,9 @@ export function ContactSection() {
     <section id="contact" className="section">
       <div className="wrap">
         <div className="grid gap-12 lg:grid-cols-2 lg:gap-16">
-          <div>
-            <h2 className="section-title">{contactSection.title}</h2>
-            <p className="mt-4 max-w-[30rem] text-lg text-ink-muted">{contactSection.subtitle}</p>
+          <div className="reveal">
+            <h2 className="section-title">{title}</h2>
+            <p className="mt-4 max-w-[30rem] text-lg text-ink-muted">{subtitle}</p>
             <ul className="mt-8 space-y-2 text-lg">
               {contactLinks.map((link) => (
                 <li key={link.url}>
@@ -119,7 +125,7 @@ export function ContactSection() {
             </ul>
           </div>
 
-          <div>
+          <div className="reveal">
                         {submitted ? (
               <p
                
@@ -259,11 +265,21 @@ export function ContactSection() {
                     type="file"
                     accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.gif,.webp,.zip"
                     disabled={isSubmitting}
-                    className={fileInputClassName}
+                    aria-invalid={Boolean(fieldErrors.attachment)}
+                    aria-describedby={fieldErrors.attachment ? "attachment-error attachment-hint" : "attachment-hint"}
+                    onChange={() =>
+                      setFieldErrors((current) => ({ ...current, attachment: undefined }))
+                    }
+                    className={cn(fileInputClassName, fieldErrors.attachment && inputErrorClassName)}
                   />
-                  <p className="mt-2 text-ink-muted">
+                  <p id="attachment-hint" className="mt-2 text-ink-muted">
                     {contactSection.fileHint}
                   </p>
+                  {fieldErrors.attachment ? (
+                    <p id="attachment-error" role="alert" className="mt-2 text-red-700 dark:text-red-300">
+                      {fieldErrors.attachment}
+                    </p>
+                  ) : null}
                 </div>
 
                 {error && (

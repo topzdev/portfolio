@@ -1,0 +1,40 @@
+/* --m is a metre of his in pixels: as much as the empty space at that edge can hold, so that he never covers text. --edge is where he is, from the start of the section. */
+.place {
+  position: absolute;
+  top: calc(var(--edge, 0rem) - var(--above) * var(--m));
+  width: calc(var(--width) * var(--m));
+  height: calc((var(--above) + var(--below)) * var(--m));
+  pointer-events: none;
+}
+
+.projects { right: 0; --m: 6.9rem; }
+.skills { right: 6%; --m: 5.5rem; }
+.music { right: 10%; --m: 4.9rem; }
+.testimonials { left: 8%; --m: 6.1rem; }
+/* He holds on to the line under the blog posts, which is as far up as the space under them. */
+.contact { right: 8%; --m: 5.2rem; --edge: -6rem; }
+
+@media (width >= 48rem) {
+  .projects { --m: 10.3rem; }
+  .skills { right: 14%; --m: 8.3rem; }
+  .music { right: 14%; --m: 7.3rem; }
+  .testimonials { left: 14%; --m: 9.2rem; }
+  .contact { right: max(12%, calc((100vw - 72rem) / 2 + 6rem)); --m: 7.8rem; --edge: -9rem; }
+}
+
+/* Nothing is next to the title of Skills here. */
+@media (width >= 64rem) {
+  .skills { --m: 13rem; }
+}
+
+.me {
+  position: absolute;
+  inset: 0;
+  background-repeat: no-repeat;
+}
+
+.touch {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+}

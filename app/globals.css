@@ -7,6 +7,7 @@
   --color-primary: #0993e5;
   --color-action: #0570b5;
   --color-action-hover: #045a93;
+  --color-on-action: #ffffff;
   --color-link: #0570b5;
   /* Yellow from the first topz.dev, kept for things that are switched on. */
   --color-spark: #ffd600;
@@ -36,11 +37,35 @@ html.dark {
   --color-night: #0a1016;
 }
 
+/* Paper is white, whatever the theme on screen. */
+@media print {
+  html,
+  html.dark {
+    --color-link: #0570b5;
+    --color-surface: #ffffff;
+    --color-ink: #1d1d1f;
+    --color-ink-muted: #55606b;
+    --color-border: #d3dee7;
+    color-scheme: light;
+  }
+
+  @page {
+    margin: 14mm;
+  }
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
     color-scheme: light;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  /* What gets the focus stops above the "Ask me" character (ChatGuy.module.css). */
+  @media (width < 80rem) {
+    html {
+      scroll-padding-bottom: 4rem;
+    }
   }
 
   html.dark {
@@ -101,11 +126,24 @@ html.dark {
   }
 
   .section {
-    @apply py-20 md:py-28;
+    @apply py-24 md:py-36;
   }
 
   .section-title {
-    font-size: clamp(2rem, 1.5rem + 2.2vw, 3.25rem);
+    font-size: clamp(2.25rem, 1.5rem + 3vw, 4rem);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+  }
+
+  .display {
+    font-size: clamp(2.5rem, 1.6rem + 4vw, 4.5rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1.02;
+  }
+
+  .block-title {
+    font-size: 1.5rem;
   }
 
   .btn {
@@ -117,7 +155,7 @@ html.dark {
   }
 
   .btn-primary {
-    @apply bg-action text-white;
+    @apply bg-action text-on-action;
   }
 
   .btn-primary:hover:not(:disabled) {
@@ -145,6 +183,162 @@ html.dark {
   }
 }
 
+/* Sections rise in as they are scrolled to. Browsers without scroll timelines, print and reduced motion show them as they are. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal {
+      --rise: 16px;
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 12rem;
+    }
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    translate: 0 var(--rise);
+  }
+}
+
+@media screen {
+  .split-letter {
+    display: inline-block;
+    --rise: 0.25em;
+    animation: reveal 0.6s var(--ease-out-soft) both;
+  }
+}
+
+/* A hobby card's screens: on hover they tip over and the two columns slide past each other. */
+.card-screens {
+  display: block;
+  position: relative;
+  transition: transform 0.7s var(--ease-out-soft);
+}
+
+.card-screens img {
+  transition: transform 2.4s var(--ease-out-soft);
+}
+
+.card-screens img:first-child {
+  clip-path: inset(0 50% 0 0);
+}
+
+.card-screens img:last-child {
+  clip-path: inset(0 0 0 50%);
+}
+
+/* Only where there is a mouse: a tapped card would stay tipped over. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .morph-card:is(:hover, :focus-visible) .card-screens {
+    transform: rotate(-5deg) scale(1.18);
+  }
+
+  .morph-card:is(:hover, :focus-visible) .card-screens img:first-child {
+    transform: translateY(-8%);
+  }
+
+  .morph-card:is(:hover, :focus-visible) .card-screens img:last-child {
+    transform: translateY(8%);
+  }
+}
+
+/* A hobby project card grows into its popup: the card becomes the dialog, its picture the dialog's picture. */
+[data-morph]:not(:has(dialog[open])) .morph-card,
+[data-morph] dialog[open] {
+  view-transition-name: hobby-popup;
+}
+
+[data-morph]:not(:has(dialog[open])) .morph-card .morph-shot,
+[data-morph] dialog[open] .morph-shot {
+  view-transition-name: hobby-shot;
+}
+
+::view-transition-group(hobby-popup),
+::view-transition-group(hobby-shot) {
+  animation-duration: 0.45s;
+  animation-timing-function: var(--ease-out-soft);
+}
+
+/* A solid panel, so the page does not show through while it grows. */
+::view-transition-group(hobby-popup) {
+  overflow: clip;
+  border-radius: 1.5rem;
+  background: var(--color-surface);
+}
+
+/* The two crops of the picture differ, so they swap early instead of ghosting all the way. */
+::view-transition-old(hobby-popup),
+::view-transition-old(hobby-shot),
+::view-transition-new(hobby-shot) {
+  animation-duration: 0.18s;
+}
+
+::view-transition-old(hobby-shot),
+::view-transition-new(hobby-shot) {
+  height: 100%;
+  overflow: clip;
+  object-fit: cover;
+  object-position: 50% 35%;
+}
+
+.tech-window {
+  overflow: hidden;
+  border-block: 1px solid var(--color-border);
+}
+
+.tech-track {
+  display: flex;
+  width: max-content;
+  animation: tech 40s linear infinite;
+}
+
+.tech-track ul {
+  display: flex;
+}
+
+.tech-track li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 1rem 1.5rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.tech-window:hover .tech-track,
+.tech-strip:has(:focus-visible) .tech-track {
+  animation-play-state: paused;
+}
+
+/* Standing still, a single wrapped list shows every logo instead of a cut-off row. */
+@media (prefers-reduced-motion: reduce) {
+  .tech-track {
+    width: auto;
+  }
+
+  .tech-track ul {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .tech-track ul + ul {
+    display: none;
+  }
+
+  .tech-track li {
+    padding: 0.4rem 0.6rem;
+    font-size: 0.9rem;
+  }
+}
+
+@keyframes tech {
+  to {
+    translate: -50% 0;
+  }
+}
+
 .spin {
   transform-box: fill-box;
   transform-origin: center;
@@ -162,20 +356,6 @@ html.dark {
   transform: translateY(-28px);
 }
 
-.memoji-bob {
-  animation: memoji-bob 0.62s ease-in-out infinite alternate;
-}
-
-/* The head only moves down, behind the laptop, so no gap opens at the neck. */
-@keyframes memoji-bob {
-  from {
-    transform: translateY(0);
-  }
-  to {
-    transform: translateY(7px);
-  }
-}
-
 @keyframes spin {
   to {
     transform: rotate(360deg);
@@ -191,6 +371,6 @@ html.dark {
   *::before,
   *::after {
     animation: none !important;
-    transition-duration: 0.01ms !important;
+    transition: none !important;
   }
 }

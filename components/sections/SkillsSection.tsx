@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { cloudinaryUrl } from "@/lib/data/profile";
 import { projectsUsing } from "@/lib/data/projects";
 import { skillGroups } from "@/lib/data/skills";
@@ -11,17 +11,28 @@ export function SkillsSection() {
   const [selected, setSelected] = useState("React");
   const used = projectsUsing(selected);
   const total = used.work.length + used.side.length;
+  const result = useRef<HTMLDivElement>(null);
+
+  const pick = (name: string) => {
+    setSelected(name);
+    // In one column the result sits under all the tools, so bring it into view once it has its new height.
+    if (window.matchMedia("(max-width: 1023px)").matches) {
+      requestAnimationFrame(() => result.current?.scrollIntoView({ block: "nearest" }));
+    }
+  };
 
   return (
     <section id="skills" className="section bg-sky">
       <div className="wrap">
-        <h2 className="section-title">Skills</h2>
-        <p className="mt-4 max-w-[38rem] text-lg text-ink-muted">
-          Pick a tool to see where I’ve used it.
-        </p>
+        <div className="reveal">
+          <h2 className="section-title">Skills</h2>
+          <p className="mt-4 max-w-[38rem] text-lg text-ink-muted">
+            Pick a tool to see where I’ve used it.
+          </p>
+        </div>
 
         <div className="mt-12 grid gap-12 lg:grid-cols-[1.6fr_1fr] lg:gap-16">
-          <div className="space-y-8">
+          <div className="reveal space-y-8">
             {skillGroups.map((group) => (
               <div key={group.label}>
                 <h3 className="text-lg">{group.label}</h3>
@@ -33,11 +44,11 @@ export function SkillsSection() {
                         <button
                           type="button"
                           aria-pressed={active}
-                          onClick={() => setSelected(skill.name)}
+                          onClick={() => pick(skill.name)}
                           className={cn(
                             "flex min-h-11 items-center gap-2 rounded-xl border px-3.5 font-medium transition-colors",
                             active
-                              ? "border-action bg-action text-white"
+                              ? "border-action bg-action text-on-action"
                               : "border-transparent bg-surface hover:border-action",
                           )}
                         >
@@ -56,7 +67,7 @@ export function SkillsSection() {
             ))}
           </div>
 
-          <div aria-live="polite" className="lg:sticky lg:top-28 lg:self-start">
+          <div ref={result} aria-live="polite" className="scroll-mb-24 scroll-mt-20 lg:sticky lg:top-28 lg:self-start">
             <h3 className="text-4xl">{selected}</h3>
             <p className="mt-2 text-ink-muted">
               {total === 0
@@ -67,7 +78,7 @@ export function SkillsSection() {
               {[...used.work, ...used.side].map((project) => (
                 <li key={project.id}>
                   <a
-                    href={used.work.some((p) => p.id === project.id) ? `#project-${project.id}` : "#projects"}
+                    href={used.work.some((p) => p.id === project.id) ? `#project-${project.id}` : "#hobby"}
                     className="link text-lg"
                   >
                     {project.title}

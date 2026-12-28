@@ -6,6 +6,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -29,9 +30,13 @@ const ThemeContext = createContext<ThemeContextValue | null>(null);
 function readStoredTheme(): Theme {
   if (typeof window === "undefined") return "system";
 
-  const stored = localStorage.getItem(THEME_STORAGE_KEY);
-  if (stored === "light" || stored === "dark" || stored === "system") {
-    return stored;
+  try {
+    const stored = localStorage.getItem(THEME_STORAGE_KEY);
+    if (stored === "light" || stored === "dark" || stored === "system") {
+      return stored;
+    }
+  } catch {
+    // Storage can be blocked; follow the system.
   }
 
   return "system";
@@ -41,14 +46,22 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<Theme>("system");
   const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>("light");
 
-  useEffect(() => {
-    setThemeState(readStoredTheme());
-  }, []);
+  const started = useRef(false);
 
   useEffect(() => {
+    // The saved theme first: showing the system's for a moment would download the desk picture of both.
+    if (!started.current) {
+      started.current = true;
+      const stored = readStoredTheme();
+      if (stored !== theme) return setThemeState(stored);
+    }
     const resolved = applyTheme(theme);
     setResolvedTheme(resolved);
-    localStorage.setItem(THEME_STORAGE_KEY, theme);
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // The choice just won't be remembered.
+    }
   }, [theme]);
 
   useEffect(() => {

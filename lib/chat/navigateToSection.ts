@@ -3,23 +3,22 @@ import { isSectionId } from "@/lib/data/sections";
 
 export function navigateToWebsiteSection(
   sectionId: string,
-  options?: {
-    pathname?: string;
+  options: {
     closeChat?: () => void;
+    /** Next's router. A full page load would stop the music. */
+    push: (href: string) => void;
   },
 ): void {
   if (!isSectionId(sectionId)) return;
 
-  options?.closeChat?.();
+  options.closeChat?.();
 
-  const isHome = !options?.pathname || options.pathname === "/";
-
-  if (isHome) {
+  if (document.getElementById(sectionId)) {
     window.requestAnimationFrame(() => scrollToSection(sectionId));
     return;
   }
 
-  window.location.assign(`/#${sectionId}`);
+  options.push(`/#${sectionId}`);
 }
 
 /** Parse #section-id or /#section-id into a section id, if valid. */

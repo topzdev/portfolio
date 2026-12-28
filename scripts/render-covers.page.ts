@@ -1,0 +1,297 @@
+// The page that scripts/render-covers.mjs opens.
+import { Color, MeshStandardMaterial, PerspectiveCamera, PointLight, Scene, WebGLRenderer } from "three";
+import { buildMe, type Action } from "../components/draft/buildMe";
+import { createHome } from "../components/draft/setup/home";
+import { profile } from "../lib/data/profile";
+import { furnish } from "../components/draft/setup/furnish";
+import { picture } from "../components/draft/setup/kit";
+import { lightRoom } from "../components/draft/setup/light";
+import { setLight } from "../components/draft/setup/rgb";
+import { STILLS } from "../components/draft/stills";
+
+type Spot = [x: number, y: number, z: number];
+type Pen = CanvasRenderingContext2D;
+/** Clay is everything in one grey material, and lines are only the edges of the shapes. */
+type Look = "night" | "day" | "clay" | "lines";
+type Shot = {
+  file: string;
+  from: Spot;
+  to: Spot;
+  /** How wide the camera sees, in degrees. */
+  fov: number;
+  /** Without the name on the wall, where it would be cut off. */
+  bare?: boolean;
+  /** How it is drawn, at night when left out. More than one are put side by side, each a strip of the same view. */
+  looks?: Look[];
+  /** Where he sits (x, z and which way he faces) and what he does. Without it he and his chair are out of the picture. */
+  me?: [x: number, z: number, turn: number, act: Action];
+  /** The link preview: the desk moves to the right, and the name, brand and job are written on the left. */
+  words?: boolean;
+  /** An older picture of him for the left half. The 3D view moves to the right half. */
+  then?: string;
+};
+
+const SHOTS: Shot[] = [
+  { file: "then-and-now.jpg", from: [-0.05, 1.5, 2.75], to: [-0.05, 1.36, 1.6], fov: 38, bare: true, me: [-0.05, 1.6, Math.PI, "rest"], then: "/blog/memoji-then.png" },
+  { file: "how-i-made-my-2027-portfolio.jpg", from: [-0.75, 1.55, 1.7], to: [0.0, 1.02, -0.05], fov: 36, bare: true, me: [-0.05, 0.56, 0, "type"] },
+  { file: "real-desk-3d-portfolio.jpg", from: [0.75, 1.6, 2.65], to: [0.08, 1.05, 0], fov: 34, me: [-0.45, 0.95, 2.9, "rest"] },
+  { file: "faster-3d-website-on-phones.jpg", from: [-0.12, 0.98, 0.5], to: [0.1, 0.84, 0.04], fov: 28 },
+  { file: "building-with-ai-coding-tools.jpg", from: [0.72, 1.42, 1.25], to: [-0.12, 1.0, -0.1], fov: 38, bare: true, me: [-0.05, 0.56, 0, "type"] },
+  { file: "my-desk-setup.jpg", from: [0.95, 1.7, 1.55], to: [0.1, 0.87, -0.05], fov: 36, bare: true },
+  { file: "freelance-to-full-time.jpg", from: [1.02, 1.14, 0.72], to: [1.14, 0.95, -0.2], fov: 27 },
+  { file: "desk-steps.jpg", from: [0.3, 1.6, 2.9], to: [0.12, 1.0, 0], fov: 32, looks: ["lines", "clay", "day"] },
+  { file: "desk-day-night.jpg", from: [0.3, 1.6, 2.9], to: [0.12, 1.0, 0], fov: 32, looks: ["day", "night"] },
+  { file: "pc-night.jpg", from: [0.3, 1.2, 0.95], to: [0.66, 0.95, 0], fov: 34 },
+  { file: "seo-cover.jpg", from: [-0.75, 1.48, 2.8], to: [0.34, 0.92, 0], fov: 31, bare: true, words: true, me: [-0.05, 1.17, 2.4, "rest"] },
+];
+
+/** Big enough to read when a chat app shows the picture 300 pixels wide. Drawn at twice 1200 x 630. */
+function words(pen: OffscreenCanvasRenderingContext2D, width: number, height: number) {
+  const shade = pen.createLinearGradient(0, 0, width * 0.62, 0);
+  shade.addColorStop(0, "rgba(9,15,22,.97)");
+  shade.addColorStop(0.65, "rgba(9,15,22,.85)");
+  shade.addColorStop(1, "rgba(9,15,22,0)");
+  pen.fillStyle = shade;
+  pen.fillRect(0, 0, width, height);
+  const line = (text: string, y: number, size: number, weight: number, color: string) => {
+    pen.fillStyle = color;
+    pen.font = `${weight} ${size}px Figtree`;
+    pen.fillText(text, 130, y);
+  };
+  const [first, ...rest] = profile.name.split(" ");
+  line(first, 450, 210, 800, "#ffffff");
+  line(rest.join(" "), 660, 210, 800, "#ffffff");
+  line(profile.title, 830, 84, 600, "#dbe7f2");
+  line("topz.dev", 1020, 96, 800, "#62bff6");
+}
+
+const COLORS = ["#62bff6", "#ffd600", "#9fe3c0", "#f0a6b8", "#b9a5ff"];
+
+/** Lines that look like code, but say nothing. Always the same ones, so a new run gives the same picture. */
+function code(pen: Pen, x: number, y: number, size: number, lines: number) {
+  let seed = 7;
+  const next = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+  let deep = 0;
+  for (let i = 0; i < lines; i++) {
+    deep = Math.max(0, Math.min(4, deep + Math.round(next() * 2.4 - 1.2)));
+    let left = x + deep * size * 2;
+    pen.fillStyle = "#33465a";
+    pen.fillRect(x - size * 3, y, size * 1.1, size * 0.7);
+    if (next() > 0.12)
+      for (let word = 0; word < 2 + next() * 4; word++) {
+        const long = size * (1.5 + next() * 5);
+        pen.fillStyle = next() > 0.45 ? "#c9d6e2" : COLORS[Math.floor(next() * COLORS.length)];
+        pen.beginPath();
+        pen.roundRect(left, y, long, size * 0.7, size * 0.3);
+        pen.fill();
+        left += long + size * 0.8;
+      }
+    y += size * 1.9;
+  }
+}
+
+const wide = () => picture(2560, 1072, (pen, width, height) => {
+  pen.fillStyle = "#0e151d";
+  pen.fillRect(0, 0, width, height);
+  pen.fillStyle = "#15222f";
+  pen.fillRect(0, 0, 360, height);
+  pen.fillRect(0, 0, width, 60);
+  for (let i = 0; i < 14; i++) {
+    pen.fillStyle = i === 3 ? "#0993e5" : "#3b5066";
+    pen.beginPath();
+    pen.roundRect(50 + (i % 4 ? 36 : 0), 110 + i * 58, 130 + ((i * 67) % 110), 18, 9);
+    pen.fill();
+  }
+  code(pen, 480, 120, 25, 20);
+  // Next to the code: a list of checks, all ticked but the last.
+  pen.fillStyle = "#121c27";
+  pen.fillRect(1640, 60, 920, height - 60);
+  for (let i = 0; i < 6; i++) {
+    const y = 180 + i * 138;
+    pen.fillStyle = "#1c2c3c";
+    pen.beginPath();
+    pen.roundRect(1710, y - 48, 780, 104, 24);
+    pen.fill();
+    pen.fillStyle = i < 5 ? "#3fbf8a" : "#ffd600";
+    pen.beginPath();
+    pen.arc(1772, y + 4, 26, 0, Math.PI * 2);
+    pen.fill();
+    if (i < 5) {
+      pen.strokeStyle = "#0e151d";
+      pen.lineWidth = 7;
+      pen.beginPath();
+      pen.moveTo(1760, y + 5);
+      pen.lineTo(1769, y + 14);
+      pen.lineTo(1785, y - 6);
+      pen.stroke();
+    }
+    pen.fillStyle = "#c9d6e2";
+    pen.beginPath();
+    pen.roundRect(1830, y - 7, 300 + ((i * 131) % 260), 22, 11);
+    pen.fill();
+  }
+});
+
+const tall = () => picture(540, 960, (pen, width, height) => {
+  const sky = pen.createLinearGradient(0, 0, width, height);
+  sky.addColorStop(0, "#0570b5");
+  sky.addColorStop(1, "#151e29");
+  pen.fillStyle = sky;
+  pen.fillRect(0, 0, width, height);
+  code(pen, 90, 60, 15, 30);
+});
+
+/** A page that is still loading: a little desk, words and a bar that is part of the way. */
+const phone = () => picture(726, 1536, (pen, width, height) => {
+  const sky = pen.createLinearGradient(0, 0, 0, height);
+  sky.addColorStop(0, "#0993e5");
+  sky.addColorStop(1, "#0b2f4c");
+  pen.fillStyle = sky;
+  pen.fillRect(0, 0, width, height);
+  const bar = (color: string, x: number, y: number, w: number, h: number) => {
+    pen.fillStyle = color;
+    pen.beginPath();
+    pen.roundRect(x, y, w, h, Math.min(w, h) / 2.4);
+    pen.fill();
+  };
+  bar("#ffffff", 90, 230, 480, 62);
+  bar("#ffffff", 90, 322, 330, 62);
+  bar("rgba(255,255,255,.55)", 90, 430, 420, 28);
+  bar("#10202e", 150, 600, 426, 210);
+  bar("#62bff6", 172, 622, 382, 166);
+  bar("#10202e", 345, 805, 36, 70);
+  bar("#c98a5a", 80, 870, 566, 36);
+  bar("#10202e", 130, 900, 26, 190);
+  bar("#10202e", 570, 900, 26, 190);
+  bar("rgba(255,255,255,.25)", 90, 1230, 546, 40);
+  bar("#ffd600", 90, 1230, 400, 40);
+});
+
+const only = new URLSearchParams(location.search).get("only")?.split(",").filter(Boolean) ?? [];
+const named = (file: string) => only.some((name) => file.startsWith(name));
+const wanted = (file: string) => !only.length || named(file);
+
+/** The pictures that show while the home page gets its 3D ready: its first moment, made in the same order as in DeskScene.tsx. */
+async function drawStills() {
+  for (const { name, shape, widths } of STILLS)
+    for (const look of ["day", "night"]) {
+      const file = `home-${look}-${name}`;
+      if (!named(file)) continue;
+      // Drawn bigger than the biggest file, up to the 33 million dots that Chrome draws at most: shrinking it smooths the edges.
+      const width = Math.floor(Math.min(8192, Math.max(...widths) * 2, Math.sqrt(33.18e6 * shape)));
+      const height = Math.round(width / shape);
+      const canvas = document.createElement("canvas");
+      const home = await createHome(canvas, { small: false, onPick() {}, onHover() {}, onProgress() {} });
+      home.complete(); // the page brings the small things in later; a still has them all
+      home.resize(width, height, 1);
+      const gl = home.renderer.getContext();
+      if (gl.drawingBufferWidth !== width || gl.drawingBufferHeight !== height) throw new Error(`${file}: this browser draws at most ${gl.drawingBufferWidth} x ${gl.drawingBufferHeight}`);
+      home.night(look === "night");
+      home.update(0, true);
+      await home.ready();
+      home.render(0);
+      await new Promise((done) => setTimeout(done, 1500)); // the town outside the window is drawn once it has been in a picture
+      home.render(0);
+      const body = await new Promise<Blob | null>((done) => canvas.toBlob(done));
+      await fetch(`/${file}`, { method: "POST", body });
+      home.dispose();
+      home.renderer.forceContextLoss();
+    }
+}
+
+async function draw() {
+  await drawStills();
+  if (!SHOTS.some(({ file }) => wanted(file))) return;
+  const canvas = document.createElement("canvas");
+  const renderer = new WebGLRenderer({ canvas, antialias: true });
+  renderer.setPixelRatio(1);
+  renderer.setSize(2400, 1260, false);
+  const scene = new Scene();
+  const light = lightRoom(scene, renderer);
+  setLight(null);
+  const front = new PointLight("#ffd9b0", 0, 4, 1.4); // his face would be black at night without it
+  front.position.set(0.35, 1.7, 2.3);
+  scene.add(front);
+  const [items, me] = await Promise.all([furnish(scene, { wide: wide(), tall: tall(), laptop: wide(), phone: phone() }), buildMe()]);
+  items.sign.stack(false);
+  // Not in any of these pictures: film characters that belong to others, and a laptop that is only on the wish list.
+  items.figures.visible = items.laptop.visible = false;
+  me.me.rotation.y = Math.PI;
+  scene.add(me.me);
+  const camera = new PerspectiveCamera(34, 2400 / 1260, 0.02, 30);
+  const sheet = new OffscreenCanvas(canvas.width, canvas.height);
+  const pen = sheet.getContext("2d")!;
+  const keys = items.keyboard.position.clone();
+
+  for (const [i, shot] of SHOTS.entries()) {
+    if (!wanted(shot.file)) continue;
+    camera.position.set(...shot.from);
+    camera.fov = shot.fov;
+    camera.lookAt(...shot.to);
+    if (shot.words || shot.then) camera.setViewOffset(2400, 1260, shot.then ? -600 : -520, 0, 2400, 1260);
+    else camera.clearViewOffset();
+    camera.updateProjectionMatrix();
+
+    me.me.visible = items.chair.visible = Boolean(shot.me);
+    items.keyboard.position.copy(keys);
+    items.keyboard.rotation.y = 0;
+    if (shot.me) {
+      const [x, z, turn, act] = shot.me;
+      me.me.position.set(x, 0, z);
+      me.me.rotation.y = Math.PI + turn;
+      items.chair.position.set(x + Math.sin(turn) * 0.05, 0, z + Math.cos(turn) * 0.05);
+      items.chair.rotation.y = turn;
+      me.me.updateMatrixWorld(true);
+      me.act(act);
+      if (act === "rest") me.watch(camera.position);
+    }
+    me.update(i * 10, true);
+
+    items.sign.visible = !shot.bare;
+    items.pc.getObjectByName("pet")!.visible = !shot.then; // a lookalike of someone else's mascot, too readable this close
+    const looks = shot.looks ?? ["night"];
+    for (const [strip, look] of looks.entries()) {
+      const dark = look === "night";
+      light.night(dark);
+      items.window.userData.night(dark);
+      items.sign.night(dark);
+      front.intensity = dark ? 2.3 : 0;
+      scene.background = new Color("#0e151d");
+      scene.overrideMaterial = look === "clay" || look === "lines" ? new MeshStandardMaterial({ color: look === "clay" ? "#8d9aa6" : "#0993e5", roughness: 0.8, wireframe: look === "lines" }) : null;
+      for (const item of Object.values(items)) item.userData.update?.(3);
+      light.update(3);
+      await renderer.compileAsync(scene, camera);
+      renderer.render(scene, camera);
+      const left = (strip / looks.length) * sheet.width;
+      pen.drawImage(canvas, left, 0, sheet.width - left, sheet.height, left, 0, sheet.width - left, sheet.height);
+      pen.fillStyle = "#ffffff";
+      if (strip) pen.fillRect(left - 4, 0, 8, sheet.height);
+    }
+    if (shot.then) {
+      const old = new Image();
+      old.src = shot.then;
+      await old.decode();
+      pen.fillStyle = "#eef2f6";
+      pen.fillRect(0, 0, 1200, 1260);
+      pen.drawImage(old, 100, 110, 1000, 1000);
+      pen.fillStyle = "#ffffff";
+      pen.fillRect(1194, 0, 12, 1260);
+      await document.fonts.load("800 90px Figtree");
+      pen.font = "800 90px Figtree";
+      pen.textAlign = "center";
+      pen.fillStyle = "#1d1d1f";
+      pen.fillText("Then", 600, 1180);
+      pen.fillStyle = "#ffffff";
+      pen.fillText("Now", 1800, 1180);
+      pen.textAlign = "start";
+    }
+    if (shot.words) {
+      await document.fonts.load("800 100px Figtree");
+      await document.fonts.load("600 100px Figtree");
+      words(pen, sheet.width, sheet.height);
+    }
+    await fetch(`/${shot.file}`, { method: "POST", body: await sheet.convertToBlob() });
+  }
+}
+
+draw().then(() => fetch("/finished", { method: "POST" }), (error) => fetch("/failed", { method: "POST", body: String(error?.stack ?? error) }));

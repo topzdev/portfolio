@@ -26,8 +26,10 @@ export function TestimonialsSection() {
     <section id="testimonials" className="section bg-sky">
       <div className="wrap">
         <h2 className="sr-only">What colleagues say</h2>
-        <Quote item={first} large />
-        <div className="mt-14 grid gap-12 md:grid-cols-2 md:gap-16">
+        <div className="reveal">
+          <Quote item={first} large />
+        </div>
+        <div className="reveal mt-14 grid gap-12 md:grid-cols-2 md:gap-16">
           {rest.map((item) => <Quote key={item.name} item={item} />)}
         </div>
       </div>

@@ -11,8 +11,11 @@ function clock(seconds: number): string {
 }
 
 export function MusicSection() {
-  const { tracks, index, playing, time, duration, error, toggle, step, seek } = useMusic();
+  const { tracks, index, playing, time, duration, error, toggle, step, seek, borrowed } = useMusic();
   const track = tracks[index];
+
+  // Borrowed songs play in their own player, which must be in sight: no second set of buttons far from it.
+  if (borrowed) return null;
 
   if (!track) {
     // Visitors never see an empty player. This note only shows on your machine.

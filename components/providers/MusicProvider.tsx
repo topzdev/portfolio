@@ -25,10 +25,23 @@ type MusicContextValue = {
   toggle: (index?: number) => void;
   step: (by: number) => void;
   seek: (seconds: number) => void;
+  /** Stops all music and puts the player away. */
   close: () => void;
+  /** Only the site's own songs, to make way for another player. */
+  closeLocal: () => void;
+  /** My favourites were asked for, and not stopped since. Here, so that they play on from page to page. */
+  musicOn: boolean;
+  setMusicOn: (on: boolean) => void;
+  /** On the speakers, not in his ears. */
+  loud: boolean;
+  setLoud: (loud: boolean) => void;
   /** Fills the array with current frequency levels, 0 to 255. */
   readLevels: (into: Uint8Array<ArrayBuffer>) => void;
+  /** Another player, such as YouTube's, takes over with its own songs and buttons until it gives null. */
+  borrow: (source: MusicSource | null) => void;
+  borrowed: boolean;
 };
+export type MusicSource = Pick<MusicContextValue, "tracks" | "index" | "playing" | "time" | "duration" | "error" | "toggle" | "step" | "seek">;
 
 const MusicContext = createContext<MusicContextValue | null>(null);
 
@@ -41,6 +54,9 @@ export function MusicProvider({ children }: { children: ReactNode }) {
   const [time, setTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const [musicOn, setMusicOn] = useState(false);
+  const [loud, setLoud] = useState(false);
+  const [source, borrow] = useState<MusicSource | null>(null);
 
   const play = useCallback(async (next: number) => {
     const audio = audioRef.current;
@@ -97,10 +113,15 @@ export function MusicProvider({ children }: { children: ReactNode }) {
     setTime(seconds);
   }, []);
 
-  const close = useCallback(() => {
+  const closeLocal = useCallback(() => {
     audioRef.current?.pause();
     setActive(false);
   }, []);
+  const close = useCallback(() => {
+    closeLocal();
+    setMusicOn(false);
+    setLoud(false);
+  }, [closeLocal]);
 
   const readLevels = useCallback((into: Uint8Array<ArrayBuffer>) => {
     graphRef.current?.analyser.getByteFrequencyData(into);
@@ -109,8 +130,8 @@ export function MusicProvider({ children }: { children: ReactNode }) {
   useEffect(() => () => void graphRef.current?.context.close(), []);
 
   const value = useMemo(
-    () => ({ tracks, index, playing, active, time, duration, error, toggle, step, seek, close, readLevels }),
-    [index, playing, active, time, duration, error, toggle, step, seek, close, readLevels],
+    () => ({ tracks, index, playing, active, time, duration, error, toggle, step, seek, close, closeLocal, musicOn, setMusicOn, loud, setLoud, readLevels, borrow, borrowed: source !== null, ...source }),
+    [index, playing, active, time, duration, error, toggle, step, seek, close, closeLocal, musicOn, loud, readLevels, source],
   );
 
   return (

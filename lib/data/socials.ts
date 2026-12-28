@@ -22,7 +22,9 @@ export const contactSection = {
   formName: "contact",
   successMessage: "Message sent. I’ll reply to the email address you gave.",
   errorMessage: "Your message didn’t send. Try again, or email me at",
-  fileHint: "PDF, image or document, up to 10 MB.",
+  // Netlify rejects form requests over 8 MB; the rest is left for the text fields.
+  fileMaxBytes: 7 * 1024 * 1024,
+  fileHint: "PDF, image or document, up to 7 MB.",
 };
 
 export type Testimonial = {

@@ -3,3 +3,35 @@
 
 [[plugins]]
   package = "@netlify/plugin-nextjs"
+
+# Pictures keep their names when they change, so no "immutable": a day fresh, then checked again in the background.
+[[headers]]
+  for = "/desk/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
+
+[[headers]]
+  for = "/projects/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
+
+[[headers]]
+  for = "/icons/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
+
+[[headers]]
+  for = "/kofi-badge.png"
+  [headers.values]
+    Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
+
+# Form stubs stay reachable but out of search results.
+[[headers]]
+  for = "/__forms.html"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+
+[[headers]]
+  for = "/netlify-form.html"
+  [headers.values]
+    X-Robots-Tag = "noindex"

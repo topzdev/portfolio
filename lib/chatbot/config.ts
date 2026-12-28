@@ -1,5 +1,13 @@
 export type ChatModelProvider = "gemini" | "openai";
 
+/**
+ * The one switch for the paid AI. Set CHAT_AI=off and the chat makes no paid request at all:
+ * questions without a ready answer are told so.
+ */
+export function isPaidAiEnabled(): boolean {
+  return process.env.CHAT_AI?.trim().toLowerCase() !== "off";
+}
+
 /** Which provider answers the chat. Set CHAT_PROVIDER=openai to switch. */
 export function getActiveChatProvider(): ChatModelProvider {
   return process.env.CHAT_PROVIDER === "openai" ? "openai" : "gemini";

@@ -1,6 +1,6 @@
 # topz.dev
 
-Christian Lugod's portfolio. Next.js 15, React 19, Tailwind CSS 4 and GSAP, deployed on Netlify.
+Christian Lugod's portfolio. Next.js 15, React 19, Tailwind CSS 4, deployed on Netlify.
 
 ```bash
 bun install
@@ -22,19 +22,62 @@ bun run build
 A skill is linked to a project when its name matches an entry in that project's `stack`.
 The AI assistant reads these same files, so it stays in step with the page.
 
+## Write a blog post
+
+Each post is one plain text file in `content/blog`:
+
+| Post | File to open |
+| --- | --- |
+| How I turned my real desk into a 3D portfolio | `real-desk-3d-portfolio.md` |
+| Making a heavy 3D website load faster on phones | `faster-3d-website-on-phones.md` |
+| How I build with AI coding tools | `building-with-ai-coding-tools.md` |
+| My desk setup | `my-desk-setup.md` |
+| From freelance to full-time developer | `freelance-to-full-time.md` |
+
+1. Open the file in Notepad (or any editor), paste your text and save.
+2. Leave out the title; the page already shows it.
+3. Leave a blank line between paragraphs. Start a line with `## ` for a heading or `- ` for a list
+   item. `**word**` is bold and `[words](https://example.com)` is a link. For a picture, put the file
+   in `public/blog` and write `![what it shows](/blog/name.jpg)` on its own line.
+   A line that starts with `> ` becomes a note box. Lines such as `= 60 fps | On a phone` become big
+   numbers, side by side. The contents list, reading time and next post are made for you.
+4. In `lib/blog.ts`, add the day it goes out and one sentence about it to that post:
+   `date: "2027-01-31", description: "…"`. Search engines and shared links use both.
+5. Every post needs a cover: a 1200 x 630 JPEG named after the post, such as `public/blog/my-desk-setup.jpg`,
+   and in `lib/blog.ts` a few words that say what it shows: `cover: "…"`. The list, the post and shared
+   links all use it. The covers now there are drawn from the 3D desk by `bun scripts/render-covers.mjs`:
+   change the camera places at the top of `scripts/render-covers.page.ts` and run it again.
+   `bun scripts/render-covers.mjs home` draws the pictures that show while the home page loads its 3D: run it again
+   whenever the desk or the view looks different.
+6. `bun scripts/check-blog.ts` says if a picture, a cover or its words are missing.
+
+An empty file shows "Coming soon" and is kept out of search engines. Your text appears on the live
+site after it is rebuilt and published.
+
+## Check search engine data
+
+After a build, `bun scripts/check-seo.ts` checks every page's title, description, address, share picture,
+structured data and place in the sitemap. New pages get theirs from `pageMeta` in `lib/seo.ts`.
+
 ## Add music
 
 Put audio files in `public/music`, named `Artist - Title.mp3`. Start a name with `01 ` to set the
 order, and add `Artist - Title.jpg` beside it for cover art. Restart `bun dev` afterwards.
 
-The music section, the hero's play button and the memoji's headphones appear once there is at
-least one song. Files in `public/` can be downloaded by anyone, so only add music you have the
-right to share.
+The music section appears once there is at least one song. Files in `public/` can be downloaded by
+anyone, so only add music you have the right to share.
 
-## Turn on the AI chat
+## The chat
 
-Copy `.env.example` to `.env.local` and set `GEMINI_API_KEY`. Set the same variable in Netlify.
-Without a key, or if the provider fails, the chat answers from the site's data instead.
+Common questions have ready answers that cost nothing. The answers are in `lib/chatbot/answers.ts` and the
+questions that reach them in `lib/chatbot/ready.ts`. A question is only matched when every word of it is
+known there, so an unusual one is passed on and not answered wrongly. After a change, run
+`bun scripts/check-chat.ts`.
+
+For the other questions, copy `.env.example` to `.env.local` and set `GEMINI_API_KEY`. Set the same variable
+in Netlify. Without a key, or if the provider fails, the chat answers from the site's data instead.
+
+To turn the paid AI off completely, set `CHAT_AI=off` (in Netlify too, then deploy again).
 
 The rate limit in `lib/chatbot/rateLimit.ts` is kept in memory, per server instance. Set a spending
 limit with the AI provider too.
