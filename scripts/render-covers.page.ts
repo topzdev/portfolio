@@ -205,24 +205,24 @@ const FPS = 30, SECONDS = 7;
 const TURN = [0.9, 2.1], WAVE = [1.9, 4.6], BACK = [4.7, 5.9];
 const during = ([from, to]: number[], time: number) => MathUtils.smootherstep(time, from, to);
 
-/** The words over the tall picture, 1080 x 1920. Apps put their own buttons over the top 250 and the bottom 340. */
+/** The words over the tall picture, 1080 x 1920. The name starts close to the top, where the bar of a story app may touch it: lower down left an empty band. */
 function tallWords(pen: OffscreenCanvasRenderingContext2D) {
-  const shade = pen.createLinearGradient(0, 0, 0, 1000);
+  const shade = pen.createLinearGradient(0, 0, 0, 855);
   shade.addColorStop(0, "rgba(9,15,22,.95)");
   shade.addColorStop(0.7, "rgba(9,15,22,.75)");
   shade.addColorStop(1, "rgba(9,15,22,0)");
   pen.fillStyle = shade;
-  pen.fillRect(0, 0, 1080, 1000);
+  pen.fillRect(0, 0, 1080, 855);
   const line = (text: string, y: number, size: number, weight: number, color: string) => {
     pen.fillStyle = color;
     pen.font = `${weight} ${size}px Figtree`;
     pen.fillText(text, 84, y);
   };
   const [first, ...rest] = profile.name.split(" ");
-  line(first, 400, 168, 800, "#ffffff");
-  line(rest.join(" "), 565, 168, 800, "#ffffff");
-  line(profile.title, 668, 66, 600, "#dbe7f2");
-  line("topz.dev", 780, 84, 800, "#62bff6");
+  line(first, 255, 168, 800, "#ffffff");
+  line(rest.join(" "), 420, 168, 800, "#ffffff");
+  line(profile.title, 523, 66, 600, "#dbe7f2");
+  line("topz.dev", 635, 84, 800, "#62bff6");
 }
 
 /** A smile, next to the frown of buildMe.ts: his mouth gets wider, its corners go up and his brows with them. Call what this returns after each update, with 0 to 1. */
@@ -251,6 +251,7 @@ async function drawVideo(scene: Scene, renderer: WebGLRenderer, light: ReturnTyp
   const camera = new PerspectiveCamera(50, 1080 / 1920, 0.02, 30);
   camera.position.set(-1.4, 1.6, 2.75);
   camera.lookAt(-0.02, 1.27, 0.2);
+  camera.setViewOffset(1080, 1920, 0, 145, 1080, 1920); // up, so he stays right under the words
   const sheet = new OffscreenCanvas(1080, 1920);
   const pen = sheet.getContext("2d")!;
   pen.imageSmoothingQuality = "high";

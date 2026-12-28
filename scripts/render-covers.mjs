@@ -24,7 +24,7 @@ const code = await built.outputs[0].text();
 const film = join(mkdtempSync(join(tmpdir(), "share-video-")), "film.mp4");
 const ffmpeg = process.argv.includes("share-video") && Bun.spawn(["ffmpeg", "-v", "error", "-f", "image2pipe", "-framerate", "30", "-c:v", "png", "-i", "-",
   "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
-  "-c:v", "libx264", "-profile:v", "high", "-level:v", "4.0", "-preset", "slow", "-crf", "21", "-aq-mode", "3", "-movflags", "+faststart", film], { stdin: "pipe", stderr: "inherit" });
+  "-c:v", "libx264", "-profile:v", "high", "-level:v", "4.0", "-preset", "slow", "-crf", "22", "-aq-mode", "3", "-movflags", "+faststart", film], { stdin: "pipe", stderr: "inherit" });
 
 const finished = Promise.withResolvers();
 const server = Bun.serve({
