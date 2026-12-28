@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { drawsFast } from "@/lib/graphics";
 import type { createSetup, View } from "./scene";
 import styles from "./setup.module.css";
 
@@ -19,8 +20,7 @@ export function SetupView() {
     import("./scene").then(async ({ createSetup }) => {
       const element = canvas.current;
       if (gone || !element) return;
-      // Asked on a spare canvas, so three.js neither logs nor throws where there is no WebGL.
-      if (!document.createElement("canvas").getContext("webgl2")) return setState("failed");
+      if (!drawsFast()) return setState("failed");
       const made = await createSetup(element);
       if (gone) return made.dispose();
       setup.current = made;

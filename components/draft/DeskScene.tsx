@@ -7,6 +7,7 @@ import type { Home, Pick, Progress } from "@/components/draft/setup/home";
 import type { Song } from "@/components/draft/setup/song";
 import styles from "@/components/draft/draft.module.css";
 import { STILLS, stillFile, stillSet } from "@/components/draft/stills";
+import { drawsFast } from "@/lib/graphics";
 import { prefersReducedMotion } from "@/lib/utils";
 
 type Props = {
@@ -30,7 +31,7 @@ const TALL = STILLS[STILLS.length - 1];
 const PHONE = "(pointer: coarse) and (max-width: 48rem), (pointer: coarse) and (max-height: 32rem)";
 let touched = false; // once is enough: coming back from another page does not wait again
 
-/** The 3D desk. A still picture of it shows until it is ready (on a phone, built only after a touch or scroll), and stays if the browser cannot draw it or the visitor wants less motion. */
+/** The 3D desk. A still picture of it shows until it is ready (on a phone, built only after a touch or scroll), and stays if the browser cannot draw it, has no graphics card to draw it with, or the visitor wants less motion. */
 export function DeskScene({ home, night, listening, loud, song, onLive, onWait, onPick, onProgress }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const latest = useRef({ night, listening, loud, song, onLive, onWait, onPick, onProgress });
@@ -61,6 +62,7 @@ export function DeskScene({ home, night, listening, loud, song, onLive, onWait, 
     const tell: Progress = (...now) => { if (!signal.aborted) latest.current.onProgress(...now); };
     const announce = () => tell("engine", 0, 1, "Getting the 3D tools"); // the loading bar shows from here
     const start = async () => {
+      if (!drawsFast()) throw new Error("No graphics card to draw it with.");
       // Asked for beside the 3D code, not after it. Each has to be asked the way three.js asks, or it comes down twice.
       for (const name of ["wide", "tall", "phone-lock", "phone-start"]) preload(`/desk/${name}.webp`, { as: "image", crossOrigin: "anonymous", fetchPriority: "low" });
       for (const name of ["me", "head"]) preload(`/desk/${name}.glb`, { as: "fetch", crossOrigin: "anonymous", fetchPriority: "low" });
@@ -187,21 +189,22 @@ export function DeskScene({ home, night, listening, loud, song, onLive, onWait, 
         if (!signal.aborted) latest.current.onLive(false);
       });
     };
+    const whenIdle = (then: () => void) => {
+      if ("requestIdleCallback" in window) requestIdleCallback(() => setTimeout(then), { timeout: 2500 }); // out of the idle task, or every breathe() waits as long as idle work
+      else setTimeout(then, 400);
+    };
     const begin = () => {
       if (touched) requestAnimationFrame(() => setTimeout(go)); // the bar is drawn first, so the touch is seen to count
-      else if ("requestIdleCallback" in window) requestIdleCallback(() => setTimeout(go), { timeout: 2500 }); // out of the idle task, or every breathe() waits as long as idle work
-      else setTimeout(go, 400);
+      else whenIdle(go);
     };
-    const whenLoaded = () => {
-      if (document.readyState === "complete") begin();
-      else window.addEventListener("load", begin, { signal, once: true });
+    const whenLoaded = (then: () => void) => {
+      if (document.readyState === "complete") then();
+      else window.addEventListener("load", then, { signal, once: true });
     };
     if (touched || !window.matchMedia(PHONE).matches) {
       announce();
-      whenLoaded();
+      whenLoaded(begin);
     } else {
-      // shortcut: a browser that has WebGL but blocks it still gets the label, until the touch. Opening a context to find out would slow the first load.
-      latest.current.onWait("WebGL2RenderingContext" in window);
       const asked = new AbortController();
       const ask = ({ type, target }: Event) => {
         // A tap on a link that leaves the page is not for the desk. A swipe that starts on one still scrolls.
@@ -210,9 +213,16 @@ export function DeskScene({ home, night, listening, loud, song, onLive, onWait, 
         latest.current.onWait(false);
         touched = true;
         announce();
-        whenLoaded();
+        whenLoaded(begin);
       };
       signal.addEventListener("abort", () => asked.abort());
+      // No label where the touch would bring no 3D. Finding out would slow the first load, so it waits.
+      whenLoaded(() => whenIdle(() => {
+        if (asked.signal.aborted) return;
+        if (drawsFast()) return latest.current.onWait(true);
+        asked.abort();
+        latest.current.onLive(false);
+      }));
       for (const type of ["pointerdown", "touchmove", "scroll", "keydown"]) window.addEventListener(type, ask, { signal: asked.signal, capture: true, passive: true });
     }
 

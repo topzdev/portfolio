@@ -25,6 +25,12 @@
   [headers.values]
     Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
 
+# The type its spec asks for (agenticresourcediscovery.org/spec, 5.1).
+[[headers]]
+  for = "/.well-known/ai-catalog.json"
+  [headers.values]
+    Content-Type = "application/ai-catalog+json"
+
 # Form stubs stay reachable but out of search results.
 [[headers]]
   for = "/__forms.html"

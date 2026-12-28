@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import type { Portrait } from "@/components/draft/createPortrait";
 import type { Pose } from "@/components/draft/walk";
+import { drawsFast } from "@/lib/graphics";
 import { cn, prefersReducedMotion } from "@/lib/utils";
 
 /** Christian in 3D, from the waist up, with a canvas that goes on below the box for his legs (the parent clips it). A still picture of the same scene shows until he is ready, and stays if the browser cannot draw him or the visitor wants less motion. `pose` is how he walks right now, and `greet` makes him nod and think. */
@@ -27,6 +28,7 @@ export function Portrait3D({ className, pose, greet, onLive }: { className?: str
     let seen: IntersectionObserver | undefined;
 
     const start = async () => {
+      if (!drawsFast()) return;
       const { createPortrait, FULL } = await import("@/components/draft/createPortrait");
       if (signal.aborted) return;
       const portrait = await createPortrait(canvas);

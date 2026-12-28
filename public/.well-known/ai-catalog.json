@@ -1,0 +1,17 @@
+{
+  "specVersion": "0.9",
+  "entries": [
+    {
+      "identifier": "urn:air:topz.dev:llms-txt",
+      "displayName": "About Christian Lugod (TopzDev)",
+      "type": "text/markdown",
+      "url": "https://topz.dev/llms.txt",
+      "description": "A short summary of topz.dev, the portfolio of Christian Lugod, a full-stack web developer in Metro Manila, with links to its pages.",
+      "representativeQueries": [
+        "who is Christian Lugod, also known as TopzDev",
+        "find a full-stack web developer in Metro Manila who works with React, Next.js, Vue and Laravel",
+        "where can I see Christian Lugod's projects and work history"
+      ]
+    }
+  ]
+}
