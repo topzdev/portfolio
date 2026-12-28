@@ -177,7 +177,7 @@ export function Desk() {
   const [live, setLive] = useState(false);
   const [still, setStill] = useState(false); // there will be no 3D, only the picture
   const [all, setAll] = useState(false);
-  const [loading, setLoading] = useState<{ step: LoadStep; done: number; total: number; name: string }>({ step: "engine", done: 0, total: 1, name: "Getting the 3D tools" });
+  const [loading, setLoading] = useState<{ step: LoadStep; done: number; total: number; name: string } | null>(null); // null until the 3D is on its way
   const [on, setOn] = useState(true);
   const [view, setView] = useState<View>("home");
   const [light, setLight] = useState<keyof typeof LIGHTS>("RGB");
@@ -522,7 +522,7 @@ export function Desk() {
         {view !== "home" && <button type="button" onClick={back} data-back data-steers className={styles.back}>Back</button>}
         {live && player && <MusicApp key={view} on={view === "tall" ? "tall" : "phone"} box={glass} onStop={stopMusic} />}
       </div>
-      {!live && !still && view === "home" && <Loading {...loading} />}
+      {loading && !live && !still && view === "home" && <Loading {...loading} />}
       <div className={styles.over}>
         {/* With the 3D desk the things themselves are the buttons. These are for the keyboard and screen readers. Without 3D everyone sees the main ones. */}
         <ThingRow still={still} home={view === "home"}>

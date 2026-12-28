@@ -35,3 +35,38 @@
   for = "/netlify-form.html"
   [headers.values]
     X-Robots-Tag = "noindex"
+
+# Every name the résumé has been published under, so old shared links still open it.
+# 302, not 301: browsers keep a 301, and the newest file is renamed each year.
+[[redirects]]
+  from = "/christian_lugod_resume.pdf"
+  to = "/christian-lugod-resume-2026.pdf"
+  status = 302
+[[redirects]]
+  from = "/christian_lugod_resume.docx"
+  to = "/christian-lugod-resume-2026.pdf"
+  status = 302
+[[redirects]]
+  from = "/christian-lugod-resume.pdf"
+  to = "/christian-lugod-resume-2026.pdf"
+  status = 302
+[[redirects]]
+  from = "/christian-lugod-resume.docx"
+  to = "/christian-lugod-resume-2026.pdf"
+  status = 302
+[[redirects]]
+  from = "/christian-lugod-resume_2025.pdf"
+  to = "/christian-lugod-resume-2026.pdf"
+  status = 302
+[[redirects]]
+  from = "/christian-lugod-resume-2025.pdf"
+  to = "/christian-lugod-resume-2026.pdf"
+  status = 302
+[[redirects]]
+  from = "/christian-lugod-resume-2023.pdf"
+  to = "/christian-lugod-resume-2026.pdf"
+  status = 302
+[[redirects]]
+  from = "/christian-lugod-resume-2022.pdf"
+  to = "/christian-lugod-resume-2026.pdf"
+  status = 302
