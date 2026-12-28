@@ -59,7 +59,9 @@ export function join(parts: Object3D[]): Group {
   const byMaterial = new Map<Material, BufferGeometry[]>();
   holder.traverse((part) => {
     if (!(part instanceof Mesh)) return;
-    const shape = (part.geometry.index ? part.geometry.toNonIndexed() : part.geometry.clone()) as BufferGeometry;
+    const shape = (part.geometry.index ? part.geometry.toNonIndexed()
+      // Not clone(): it first builds a whole default shape of the same class, then overwrites it.
+      : new BufferGeometry().copy(part.geometry)) as BufferGeometry;
     for (const name of Object.keys(shape.attributes)) if (!["position", "normal", "uv"].includes(name)) shape.deleteAttribute(name);
     shape.applyMatrix4(part.matrixWorld);
     part.geometry.dispose();

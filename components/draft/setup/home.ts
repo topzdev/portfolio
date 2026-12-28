@@ -282,11 +282,13 @@ export async function createHome(canvas: HTMLCanvasElement, { small, onPick, onH
     count("Desktop wallpaper", load("wide")), count("Second wallpaper", load("tall")), count("Lock screen", load("phone-lock")), count("Home screen", load("phone-start")),
     count("My 3D memoji", buildMe()),
   ]);
+  await breathe(); // here and below: the page can react between the big pieces of work
 
   const renderer = new WebGLRenderer({ canvas, antialias: true });
   renderer.debug.checkShaderErrors = process.env.NODE_ENV !== "production"; // reading each shader's log blocks a phone for seconds
   const scene = new Scene();
   scene.background = new Color("#1a120d");
+  await breathe();
   const light = lightRoom(scene, renderer, small);
   setLight(null);
   const front = new PointLight("#ffd9b0", 0, 4, 1.4); // his face would be black at night without it
@@ -295,7 +297,7 @@ export async function createHome(canvas: HTMLCanvasElement, { small, onPick, onH
   await breathe();
 
   const desktop = createDesktop(ceiling.image as CanvasImageSource);
-  await breathe(); // here and below: the page can react between the big pieces of work
+  await breathe();
   const song = createSongScreens(tall.image as CanvasImageSource);
   const lockScreen = drawLock(lockPaper.image as CanvasImageSource);
   await breathe();

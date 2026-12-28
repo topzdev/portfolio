@@ -426,6 +426,7 @@ export async function buildMe() {
   me.add(thought);
 
   /* The headset from the PC and the earbuds from the desk, in the size of his head. */
+  await breathe();
   const wearables = { headset: createHeadset(0.122, 0.279, 0.187, [0.04, -0.075, 0.155], 0.156), earbuds: createWornEarbuds(EAR, 1.5) };
   for (const thing of Object.values(wearables)) {
     thing.position.set(0, 1.69, 0.02);

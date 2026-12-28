@@ -8,10 +8,21 @@ import { at, block, join, paint, picture, type Item } from "./kit";
 type Point = [number, number];
 type Surface = (x: number, y: number) => number;
 
+/** The surfaces ask a curve for the same places thousands of times, so each is worked out once. Never change a point it returns. */
+function remember(curve: CatmullRomCurve3) {
+  const [seen, work] = [new Map<number, Vector3>(), curve.getPoint.bind(curve)];
+  curve.getPoint = (t: number, target?: Vector3) => {
+    let spot = seen.get(t);
+    if (!spot) seen.set(t, (spot = work(t)));
+    return target ? target.copy(spot) : spot;
+  };
+  return curve;
+}
+
 /** A curved surface from a formula, always turned the right way out. */
 function solid(shape: (u: number, v: number, target: Vector3) => void, across: number, along: number, material: Material) {
   const build = (flip: boolean) => new ParametricGeometry((u, v, target) => shape(flip ? 1 - u : u, v, target), across, along);
-  const made = build(false);
+  const made = build(true); // nearly every surface here needs the flip, so that one is tried first
   const [spots, order] = [made.attributes.position, made.index!];
   const [a, b, c] = [new Vector3(), new Vector3(), new Vector3()];
   let volume = 0;
@@ -21,13 +32,13 @@ function solid(shape: (u: number, v: number, target: Vector3) => void, across: n
     c.fromBufferAttribute(spots, order.getX(i + 2));
     volume += a.dot(b.cross(c));
   }
-  return new Mesh(volume < 0 ? build(true) : made, material);
+  return new Mesh(volume < 0 ? build(false) : made, material);
 }
 
 /** A smooth closed outline from its right half, listed from top to bottom. The first and last points lie on the middle line. */
 function outline(half: Point[]) {
   const left = half.slice(1, -1).reverse().map(([x, y]): Point => [-x, y]);
-  return new CatmullRomCurve3([...half, ...left].map(([x, y]) => new Vector3(x, y)), true, "catmullrom", 0.5);
+  return remember(new CatmullRomCurve3([...half, ...left].map(([x, y]) => new Vector3(x, y)), true, "catmullrom", 0.5));
 }
 
 /** Going round a rounded box: power 2 is an ellipse, higher is squarer. */
@@ -90,7 +101,7 @@ function cloth(part: Mesh, up: "y" | "z") {
   return part;
 }
 
-const path = (...points: [number, number, number][]) => new CatmullRomCurve3(points.map((point) => new Vector3(...point)));
+const path = (...points: [number, number, number][]) => remember(new CatmullRomCurve3(points.map((point) => new Vector3(...point))));
 const lathe = (points: Point[], material: Material, segments = 32) =>
   new Mesh(new LatheGeometry(points.map(([x, y]) => new Vector2(x, y)), segments), material);
 
