@@ -52,12 +52,12 @@ export function Header({ links = LINKS, home = "/", action }: { links?: typeof L
   return (
     <header
       className={cn(
-        "fixed inset-x-0 top-0 z-30 border-b transition-colors print:hidden",
+        "fixed inset-x-0 top-0 z-30 border-b pt-[env(safe-area-inset-top)] transition-colors print:hidden",
         scrolled || open ? "border-border bg-surface" : "border-transparent",
       )}
     >
       <div className={cn(
-        "wrap flex h-16 items-center gap-2 md:max-[52rem]:gap-1",
+        "wrap flex h-16 items-center gap-2 md:max-[54rem]:gap-1",
         hasAction && "max-[26rem]:gap-0 max-[26rem]:px-2 max-[22rem]:px-1",
       )}>
         <SiteLogo href={home} compact={hasAction} />
@@ -65,7 +65,7 @@ export function Header({ links = LINKS, home = "/", action }: { links?: typeof L
           <ul className="flex">
             {links.map((link) => (
               <li key={link.href}>
-                <Link href={link.href} className="block rounded-lg px-3 py-2 font-medium hover:text-link md:max-[52rem]:px-1.5">{link.label}</Link>
+                <Link href={link.href} className="block rounded-lg px-3 py-2 font-medium hover:text-link md:max-[54rem]:px-1.5">{link.label}</Link>
               </li>
             ))}
           </ul>

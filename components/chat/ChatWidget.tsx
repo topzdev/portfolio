@@ -68,8 +68,8 @@ export function ChatWidget() {
         role="dialog"
         aria-label="AI assistant"
         className={cn(
-          "fixed inset-0 z-50 print:hidden origin-bottom-right duration-300 ease-out-soft sm:inset-auto sm:bottom-6 sm:right-6 sm:h-[min(72dvh,36rem)] sm:w-[25rem] [@media(max-height:500px)]:sm:bottom-2 [@media(max-height:500px)]:sm:right-2 [@media(max-height:500px)]:sm:top-2 [@media(max-height:500px)]:sm:h-auto",
-          isOpen ? "visible opacity-100 transition-[opacity,translate,scale]" : "invisible transition-[opacity,translate,scale,visibility] translate-y-6 opacity-0",
+          "fixed inset-0 z-50 max-sm:pt-[env(safe-area-inset-top)] max-sm:pb-[env(safe-area-inset-bottom)] sm:mr-[env(safe-area-inset-right)] sm:mb-[env(safe-area-inset-bottom)] print:hidden origin-bottom-right duration-300 ease-out-soft sm:inset-auto sm:bottom-6 sm:right-6 sm:h-[min(72dvh,36rem)] sm:w-[25rem] [@media(max-height:500px)]:sm:bottom-2 [@media(max-height:500px)]:sm:right-2 [@media(max-height:500px)]:sm:top-2 [@media(max-height:500px)]:sm:h-auto",
+          isOpen ? "max-sm:bg-surface visible opacity-100 transition-[opacity,translate,scale]" : "invisible transition-[opacity,translate,scale,visibility] translate-y-6 opacity-0",
         )}
       >
         {mounted ? <PortfolioChat onClose={closeChat} className="h-full sm:rounded-3xl sm:border sm:border-border sm:shadow-2xl" /> : null}

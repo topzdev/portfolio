@@ -91,8 +91,21 @@
 .wall {
   position: relative;
   isolation: isolate;
-  height: 100svh;
-  min-height: 36rem;
+  height: calc(100svh + var(--under));
+  min-height: calc(36rem + var(--under));
+  --under: 0px;
+  --foot: env(safe-area-inset-bottom);
+}
+
+/* On an iPhone the picture goes on under Safari's see-through toolbar. What floats over it stays above the toolbar. */
+@supports (-webkit-touch-callout: none) {
+  @media (max-width: 47.99rem) and (orientation: portrait) {
+    .wall {
+      --under: max(100lvh - 100svh + env(safe-area-inset-bottom), 7rem);
+      --foot: 0px; /* --under is already clear of it */
+      min-height: calc(34.5rem + var(--under)); /* the smallest iPhones have 553px above the toolbar */
+    }
+  }
 }
 
 .stage {
@@ -146,24 +159,24 @@
   }
 }
 
-/* Keeps the header readable over whatever the camera looks at. */
+/* Keeps the header readable over whatever the camera looks at. Solid at the very top: iPhones paint the strip behind the clock in that colour (themeColor in page.tsx is the same). */
 .stage::after {
   content: "";
   position: absolute;
   inset: 0 0 auto;
   height: 7rem;
-  background: linear-gradient(rgb(236 232 224 / 0.92) 35%, transparent);
+  background: linear-gradient(rgb(236 232 224), rgb(236 232 224 / 0.92) 35%, transparent);
   pointer-events: none;
 }
 
 :global(html.dark) .stage::after {
-  background: linear-gradient(rgb(20 13 9 / 0.85) 35%, transparent);
+  background: linear-gradient(rgb(20 13 9), rgb(20 13 9 / 0.85) 35%, transparent);
 }
 
 .back {
   position: absolute;
   top: 5rem;
-  left: 1.25rem;
+  left: max(1.25rem, env(safe-area-inset-left));
   z-index: 2;
   min-height: 2.75rem;
   padding: 0 1.25rem;
@@ -177,7 +190,7 @@
 .screenBar {
   position: absolute;
   top: 5rem;
-  right: 1.25rem;
+  right: max(1.25rem, env(safe-area-inset-right));
   z-index: 2;
   display: flex;
   gap: 0.5rem;
@@ -234,11 +247,20 @@
 
 /* Over the whole page. The section keeps its place in the page behind it, so nothing below moves. */
 .wall[data-full="true"] {
+  --foot: env(safe-area-inset-bottom);
   z-index: 60;
 }
 
 .wall[data-full="true"] > :is(.stage, .over) {
   position: fixed;
+}
+
+.wall[data-full="true"] > .stage {
+  bottom: calc(var(--under) * -1);
+}
+
+.wall[data-full="true"] > .over {
+  bottom: 0;
 }
 
 .wall[data-full="true"] .stage::after,
@@ -247,7 +269,7 @@
 }
 
 .wall[data-full="true"] :is(.screenBar, .back) {
-  top: 1.25rem;
+  top: calc(1.25rem + env(safe-area-inset-top));
 }
 
 /* Just above the pointer. It slides from its left end to its right end as the pointer crosses the picture, so it always fits. */
@@ -2026,14 +2048,14 @@
 /* Lets clicks through to the 3D, except on the things in it. */
 .over {
   position: absolute;
-  inset: 0;
+  inset: 0 0 var(--under);
   z-index: 1;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   gap: 0.75rem;
   /* Clears the header and the Back button. What does not fit under it scrolls. */
-  padding: 8.5rem 1.25rem 1.25rem;
+  padding: 8.5rem max(1.25rem, env(safe-area-inset-right)) max(1.25rem, var(--foot)) max(1.25rem, env(safe-area-inset-left));
   color: #fff;
   pointer-events: none;
 }
@@ -2320,9 +2342,33 @@
 
 /* Leaves room for the picture on a phone. */
 @media (max-width: 63.99rem) {
+  .over {
+    padding-bottom: max(0.75rem, var(--foot));
+  }
+
   .overGrid {
     display: flex;
     flex-direction: column;
+  }
+
+  /* Empty, it would count the gap above the question box twice. */
+  .cardSlot:empty {
+    margin-top: -0.75rem;
+  }
+
+  /* Not under 1rem: iPhones zoom in on a field with smaller text. */
+  .ask form input {
+    height: 3.25rem;
+    padding: 0 3.4rem 0 1.1rem;
+    font-size: 1.05rem;
+  }
+
+  .ask form button {
+    top: 0.25rem;
+    right: 0.25rem;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 1rem;
   }
 
   .overGrid > :is(.nearby, .ask),
@@ -2424,18 +2470,18 @@
   }
 
   .back {
-    right: 1.25rem;
+    right: max(1.25rem, env(safe-area-inset-right));
     left: auto;
   }
 
   /* Beside the full screen button. */
   .screenBar ~ .back {
-    right: 4.5rem;
+    right: calc(3.25rem + max(1.25rem, env(safe-area-inset-right)));
   }
 
   .wall[data-full="true"] .back {
     right: auto;
-    left: 1.25rem;
+    left: max(1.25rem, env(safe-area-inset-left));
   }
 
 }

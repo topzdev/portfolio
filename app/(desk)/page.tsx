@@ -1,3 +1,4 @@
+import type { Viewport } from "next";
 import { Desk } from "@/components/draft/Desk";
 import { stillPreload } from "@/components/draft/stills";
 import { Peek } from "@/components/fx/Peek";
@@ -11,6 +12,14 @@ import { SkillsSection } from "@/components/sections/SkillsSection";
 import { TestimonialsSection } from "@/components/sections/TestimonialsSection";
 import { profile } from "@/lib/data/profile";
 import { homeSchema, jsonLd, pageMeta } from "@/lib/seo";
+
+/** The top of the desk's picture (.stage::after in draft.module.css). */
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ece8e0" },
+    { media: "(prefers-color-scheme: dark)", color: "#140d09" },
+  ],
+};
 
 export const metadata = pageMeta({ title: { absolute: profile.seo.title }, description: profile.seo.description, path: "/" });
 

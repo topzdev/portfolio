@@ -36,6 +36,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
+  viewportFit: "cover", // the page goes on behind the phone's own bars
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#e6f3fc" },
     { media: "(prefers-color-scheme: dark)", color: "#15222f" },

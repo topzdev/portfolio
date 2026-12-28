@@ -122,7 +122,9 @@ html.dark {
 
 @layer components {
   .wrap {
-    @apply mx-auto w-full max-w-[72rem] px-5 sm:px-8;
+    --side: 1.25rem;
+    @apply mx-auto w-full max-w-[72rem] sm:[--side:2rem];
+    padding-inline: max(var(--side), env(safe-area-inset-left)) max(var(--side), env(safe-area-inset-right)); /* clear of the notch */
   }
 
   .section {

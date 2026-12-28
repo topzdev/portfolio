@@ -4,8 +4,8 @@
   --m: 5.4rem;
   --shows: 3.25rem; /* how much of the picture is on the screen */
   position: fixed;
-  right: 0.25rem;
-  bottom: calc(var(--shows) - var(--height) * var(--m));
+  right: calc(0.25rem + env(safe-area-inset-right));
+  bottom: calc(var(--shows) - var(--height) * var(--m) + env(safe-area-inset-bottom));
   z-index: 40;
   width: calc(var(--width) * var(--m));
   height: calc(var(--height) * var(--m));
@@ -129,7 +129,7 @@
 
 .guy:is([data-place="left"], [data-place="left small"], [data-place="left low"]) {
   right: auto;
-  left: 0.25rem;
+  left: calc(0.25rem + env(safe-area-inset-left));
 }
 
 .guy:is([data-place="small"], [data-place="left small"]) .bubble {
@@ -211,8 +211,8 @@
 /* Back to the top: above his head and his bubble, so that he never has to make way for it. */
 .top {
   position: fixed;
-  right: 0.75rem;
-  bottom: 6.75rem;
+  right: calc(0.75rem + env(safe-area-inset-right));
+  bottom: calc(6.75rem + env(safe-area-inset-bottom));
   z-index: 30;
   display: grid;
   place-items: center;
@@ -259,6 +259,6 @@
 /* On a phone it reaches under the back-to-top button too. */
 @media (width < 40rem) {
   .top {
-    bottom: calc(6.75rem + var(--dock-height, 0px));
+    bottom: calc(6.75rem + max(var(--dock-height, 0px), env(safe-area-inset-bottom)));
   }
 }
