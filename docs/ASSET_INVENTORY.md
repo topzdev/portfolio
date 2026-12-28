@@ -107,13 +107,7 @@ Also referenced: `utils/icons.js` (`icon_github`, `icon_clip`, `upwork`)
 
 ## Resume Files
 
-| File | Location |
-|------|----------|
-| `christian-lugod-resume.pdf` | `static/` (linked from intro) |
-| `christian-lugod-resume.docx` | `static/` |
-| `christian-lugod-resume-2025.pdf` | `assets/files/` |
-| `christian-lugod-resume-2025.docx` | `assets/files/` |
-| Older variants | `assets/files/` (multiple spellings) |
+The only résumé is `public/christian-lugod-resume-2026.pdf`, built from `docs/resume.html`. The old copies were removed.
 
 ## Fonts
 
@@ -147,7 +141,7 @@ Also referenced: `utils/icons.js` (`icon_github`, `icon_clip`, `upwork`)
 
 - `safari-pinned-tab.svg`
 - `portfolio-christopher-lugod.jpg`
-- Latest resume from `assets/files/christian-lugod-resume-2025.pdf`
+- Latest resume: `public/christian-lugod-resume-2026.pdf`
 
 **Low priority / skip for minimal redesign:**
 
@@ -160,7 +154,6 @@ Also referenced: `utils/icons.js` (`icon_github`, `icon_clip`, `upwork`)
 
 | Asset | Reason |
 |-------|--------|
-| Resume PDFs | Multiple versions/spellings — pick one canonical file for `public/` |
 | Project screenshots | May be stale; capture fresh screenshots where apps still exist |
 | Brocode | No live URL — confirm before reusing screenshot |
 | Stack icons | Consider Simple Icons SVG set instead of Cloudinary PNGs |
@@ -174,4 +167,3 @@ Also referenced: `utils/icons.js` (`icon_github`, `icon_clip`, `upwork`)
 1. Configure `next/image` remote patterns for `res.cloudinary.com` or export assets to `public/images/`.
 2. Verify Cloudinary `topzdev` account is still accessible.
 3. Copy favicons and `seo-cover.jpg` from `static/` to Next.js `public/` during rebuild.
-4. Consolidate resume files — use 2025 PDF if content is current.

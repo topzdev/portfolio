@@ -3,157 +3,374 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
+  /* Brand blue for graphics. Text and buttons use the darker, readable steps. */
   --color-primary: #0993e5;
-  --color-primary-light: #0094ff;
-  --color-surface: #f5f5f7;
-  --color-surface-elevated: #ffffff;
+  --color-action: #0570b5;
+  --color-action-hover: #045a93;
+  --color-on-action: #ffffff;
+  --color-link: #0570b5;
+  /* Yellow from the first topz.dev, kept for things that are switched on. */
+  --color-spark: #ffd600;
+
+  --color-surface: #ffffff;
+  --color-sky: #e6f3fc;
+  --color-field: #ffffff;
   --color-ink: #1d1d1f;
-  --color-ink-muted: #6e6e73;
-  --color-ink-subtle: #86868b;
-  --color-border: #d2d2d7;
-  --color-skills: #f3f4fb;
-  --color-footer: #151e29;
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --color-ink-muted: #55606b;
+  --color-border: #d3dee7;
+  --color-night: #151e29;
+
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html.dark {
-  --color-surface: #0b0f14;
-  --color-surface-elevated: #151b24;
-  --color-ink: #f3f6fa;
-  --color-ink-muted: #9aa4b2;
-  --color-ink-subtle: #7b8794;
-  --color-border: #2a3441;
-  --color-skills: #10161f;
+  --color-action: #0a72b8;
+  --color-action-hover: #0c84d4;
+  --color-link: #62bff6;
+  --color-surface: #0e151d;
+  --color-sky: #15222f;
+  --color-field: #0e151d;
+  --color-ink: #f0f5f9;
+  --color-ink-muted: #a3b2c0;
+  --color-border: #2a3947;
+  --color-night: #0a1016;
+}
+
+/* Paper is white, whatever the theme on screen. */
+@media print {
+  html,
+  html.dark {
+    --color-link: #0570b5;
+    --color-surface: #ffffff;
+    --color-ink: #1d1d1f;
+    --color-ink-muted: #55606b;
+    --color-border: #d3dee7;
+    color-scheme: light;
+  }
+
+  @page {
+    margin: 14mm;
+  }
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
     color-scheme: light;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* What gets the focus stops above the "Ask me" character (ChatGuy.module.css). */
+  @media (width < 80rem) {
+    html {
+      scroll-padding-bottom: 4rem;
+    }
   }
 
   html.dark {
     color-scheme: dark;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
-
-    *,
-    *::before,
-    *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-    }
+  body {
+    @apply bg-surface text-ink antialiased;
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.6;
   }
 
-  body {
-    @apply bg-surface text-ink antialiased transition-colors duration-300;
-    font-family: var(--font-sans);
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    font-weight: 700;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  section[id] {
+    scroll-margin-top: 5rem;
+  }
+
+  button,
+  a {
+    touch-action: manipulation;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 3px;
   }
 
   ::selection {
-    @apply bg-primary/20 text-ink;
+    background: var(--color-primary);
+    color: #fff;
+  }
+
+  dialog::backdrop {
+    background: rgb(10 16 22 / 0.6);
   }
 }
 
-@layer utilities {
-  .section-padding {
-    @apply px-5 py-20 sm:px-8 md:py-28 lg:px-12;
+@layer components {
+  .wrap {
+    @apply mx-auto w-full max-w-[72rem] px-5 sm:px-8;
   }
 
-  .container-narrow {
-    @apply mx-auto w-full max-w-6xl;
+  .section {
+    @apply py-24 md:py-36;
   }
 
-  .status-bubble {
-    opacity: 0;
-    transform: translate3d(0, 6px, 0) scale(0.96);
-    will-change: transform, opacity;
+  .section-title {
+    font-size: clamp(2.25rem, 1.5rem + 3vw, 4rem);
+    font-weight: 800;
+    letter-spacing: -0.035em;
   }
 
-  .status-bubble--visible {
-    animation:
-      status-bubble-enter 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards,
-      status-bubble-float 4.5s ease-in-out 0.8s infinite;
+  .display {
+    font-size: clamp(2.5rem, 1.6rem + 4vw, 4.5rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1.02;
   }
 
-  .status-bubble-caret {
-    background-color: currentColor;
-    animation: status-bubble-caret-blink 0.7s step-end infinite;
+  .block-title {
+    font-size: 1.5rem;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .status-bubble--visible {
-      animation: none;
-      opacity: 1;
-      transform: none;
-    }
-
-    .status-bubble-caret {
-      display: none;
-    }
+  .btn {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 font-semibold;
+    transition:
+      background-color 160ms,
+      border-color 160ms,
+      color 160ms;
   }
 
-  .hero-cta-pulse button {
-    animation: hero-cta-pulse 2.4s ease-in-out infinite;
+  .btn-primary {
+    @apply bg-action text-on-action;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .hero-cta-pulse button {
-      animation: none;
-      box-shadow: 0 0 30px rgba(9, 147, 229, 0.35);
+  .btn-primary:hover:not(:disabled) {
+    background-color: var(--color-action-hover);
+  }
+
+  .btn-quiet {
+    @apply border border-ink/25 text-ink;
+  }
+
+  .btn-quiet:hover:not(:disabled) {
+    @apply border-ink;
+  }
+
+  .btn:disabled {
+    @apply cursor-not-allowed opacity-50;
+  }
+
+  .link {
+    @apply font-semibold text-link underline decoration-link/35 underline-offset-4 hover:decoration-link;
+  }
+
+  .field {
+    @apply w-full rounded-xl border border-ink-muted/60 bg-field px-4 py-3 text-ink placeholder:text-ink-muted;
+  }
+}
+
+/* Sections rise in as they are scrolled to. Browsers without scroll timelines, print and reduced motion show them as they are. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal {
+      --rise: 16px;
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 12rem;
     }
   }
 }
 
-@keyframes status-bubble-enter {
+@keyframes reveal {
   from {
     opacity: 0;
-    transform: translate3d(0, 6px, 0) scale(0.96);
+    translate: 0 var(--rise);
+  }
+}
+
+@media screen {
+  .split-letter {
+    display: inline-block;
+    --rise: 0.25em;
+    animation: reveal 0.6s var(--ease-out-soft) both;
+  }
+}
+
+/* A hobby card's screens: on hover they tip over and the two columns slide past each other. */
+.card-screens {
+  display: block;
+  position: relative;
+  transition: transform 0.7s var(--ease-out-soft);
+}
+
+.card-screens img {
+  transition: transform 2.4s var(--ease-out-soft);
+}
+
+.card-screens img:first-child {
+  clip-path: inset(0 50% 0 0);
+}
+
+.card-screens img:last-child {
+  clip-path: inset(0 0 0 50%);
+}
+
+/* Only where there is a mouse: a tapped card would stay tipped over. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .morph-card:is(:hover, :focus-visible) .card-screens {
+    transform: rotate(-5deg) scale(1.18);
   }
 
+  .morph-card:is(:hover, :focus-visible) .card-screens img:first-child {
+    transform: translateY(-8%);
+  }
+
+  .morph-card:is(:hover, :focus-visible) .card-screens img:last-child {
+    transform: translateY(8%);
+  }
+}
+
+/* A hobby project card grows into its popup: the card becomes the dialog, its picture the dialog's picture. */
+[data-morph]:not(:has(dialog[open])) .morph-card,
+[data-morph] dialog[open] {
+  view-transition-name: hobby-popup;
+}
+
+[data-morph]:not(:has(dialog[open])) .morph-card .morph-shot,
+[data-morph] dialog[open] .morph-shot {
+  view-transition-name: hobby-shot;
+}
+
+::view-transition-group(hobby-popup),
+::view-transition-group(hobby-shot) {
+  animation-duration: 0.45s;
+  animation-timing-function: var(--ease-out-soft);
+}
+
+/* A solid panel, so the page does not show through while it grows. */
+::view-transition-group(hobby-popup) {
+  overflow: clip;
+  border-radius: 1.5rem;
+  background: var(--color-surface);
+}
+
+/* The two crops of the picture differ, so they swap early instead of ghosting all the way. */
+::view-transition-old(hobby-popup),
+::view-transition-old(hobby-shot),
+::view-transition-new(hobby-shot) {
+  animation-duration: 0.18s;
+}
+
+::view-transition-old(hobby-shot),
+::view-transition-new(hobby-shot) {
+  height: 100%;
+  overflow: clip;
+  object-fit: cover;
+  object-position: 50% 35%;
+}
+
+.tech-window {
+  overflow: hidden;
+  border-block: 1px solid var(--color-border);
+}
+
+.tech-track {
+  display: flex;
+  width: max-content;
+  animation: tech 40s linear infinite;
+}
+
+.tech-track ul {
+  display: flex;
+}
+
+.tech-track li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 1rem 1.5rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.tech-window:hover .tech-track,
+.tech-strip:has(:focus-visible) .tech-track {
+  animation-play-state: paused;
+}
+
+/* Standing still, a single wrapped list shows every logo instead of a cut-off row. */
+@media (prefers-reduced-motion: reduce) {
+  .tech-track {
+    width: auto;
+  }
+
+  .tech-track ul {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .tech-track ul + ul {
+    display: none;
+  }
+
+  .tech-track li {
+    padding: 0.4rem 0.6rem;
+    font-size: 0.9rem;
+  }
+}
+
+@keyframes tech {
   to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    translate: -50% 0;
   }
 }
 
-@keyframes status-bubble-float {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
+.spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spin 0.9s linear infinite;
+}
 
-  50% {
-    transform: translate3d(0, -3px, 0);
+.part {
+  transition:
+    opacity 200ms,
+    transform 420ms var(--ease-out-soft);
+}
+
+.part[data-in="false"] {
+  opacity: 0;
+  transform: translateY(-28px);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
   }
 }
 
-@keyframes status-bubble-caret-blink {
-  0%,
-  45% {
-    opacity: 1;
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
 
-  50%,
-  100% {
-    opacity: 0;
-  }
-}
-
-@keyframes hero-cta-pulse {
-  0%,
-  100% {
-    box-shadow: 0 0 22px rgba(9, 147, 229, 0.28);
-    transform: scale(1);
-  }
-
-  50% {
-    box-shadow: 0 0 42px rgba(9, 147, 229, 0.55);
-    transform: scale(1.03);
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
   }
 }

@@ -23,7 +23,7 @@ Extracted from the old Nuxt portfolio on branch `2026`. Placeholders and gaps ar
 | Overline | Introduction |
 | Heading | Know more about me |
 | Body | Hello! My name is Christian Lugod, and I'm currently a full-stack web developer working in the capital city of Manila, Philippines. I graduated from the Technological University of the Philippines with a degree in Information Technology. I am extremely passionate about this profession, and my dedication reflects in my skills and experience in the field. This passion also fuels my lifelong commitment to continuously enhance my web and mobile application development skills |
-| Resume CTA | Download my Resume → `christian-lugod-resume.pdf` (cache-busted with `?v=timestamp` in code) |
+| Resume CTA | Download my Resume |
 
 ## Skills / Tools (Stacks Section)
 
@@ -167,13 +167,7 @@ Profile image: Cloudinary `/profiles/client_sir_miko_wrknfx`
 
 ## Resume Links
 
-| File | Location | Notes |
-|------|----------|-------|
-| `christian-lugod-resume.pdf` | `static/` | Referenced by Introduction section |
-| `christian-lugod-resume.docx` | `static/` | |
-| `christian-lugod-resume-2025.pdf` | `assets/files/` | Newer version candidate |
-| `christian-lugod-resume-2025.docx` | `assets/files/` | Newer version candidate |
-| Multiple typo variants | `assets/files/` | chistopher/christopher spellings — consolidate before rebuild |
+The only résumé is `public/christian-lugod-resume-2026.pdf`, built from `docs/resume.html`. The old copies were removed.
 
 ## SEO Metadata
 
@@ -210,7 +204,6 @@ No traditional nav menu. Implicit section anchors:
 - [ ] Brocode live demo URL
 - [ ] Whether to show Brocode and Luzon TSC (currently hidden in UI)
 - [ ] Work experience / employment history
-- [ ] Which resume file is canonical (2025 vs static PDF)
 - [ ] Confirm whether "Shareitineray" or "Share Itinerary" is correct branding
 - [ ] Additional testimonials (UI supports slider, data has one)
 - [ ] Confirm phone number is still current

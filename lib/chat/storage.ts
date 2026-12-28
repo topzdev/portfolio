@@ -56,5 +56,9 @@ export function saveStoredChatMessages(messages: ChatMessage[]): void {
 
 export function clearStoredChatMessages(): void {
   if (typeof window === "undefined") return;
-  localStorage.removeItem(CHAT_STORAGE_KEY);
+  try {
+    localStorage.removeItem(CHAT_STORAGE_KEY);
+  } catch {
+    // Storage may be unavailable in private browsing.
+  }
 }

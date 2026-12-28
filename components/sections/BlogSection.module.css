@@ -1,0 +1,148 @@
+.row {
+  position: relative;
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* The line under a row fills with blue. */
+.row::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 2px;
+  background: var(--color-primary);
+  scale: 0 1;
+  transform-origin: left;
+  transition: scale 0.5s var(--ease-out-soft);
+}
+
+.link {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  gap: 1rem;
+  align-items: center;
+  padding-block: 1.25rem;
+}
+
+.link:focus-visible {
+  border-radius: 0.75rem;
+}
+
+.cover {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  background: var(--color-sky);
+}
+
+.words {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.title {
+  font-size: 1.125rem;
+  transition: color 0.2s;
+}
+
+.about {
+  display: none;
+  color: var(--color-ink-muted);
+  max-width: 34rem;
+}
+
+.time {
+  font-size: 0.9375rem;
+  color: var(--color-ink-muted);
+}
+
+.arrow {
+  display: none;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--color-action);
+  color: var(--color-on-action);
+}
+
+.link:is(:hover, :focus-visible) .title {
+  color: var(--color-link);
+}
+
+.row:has(.link:is(:hover, :focus-visible))::after {
+  scale: 1 1;
+}
+
+@media (width >= 40rem) {
+  .link {
+    grid-template-columns: 12rem minmax(0, 1fr) auto;
+    gap: 1.75rem;
+  }
+
+  .cover { aspect-ratio: 1200 / 630; }
+  .title { font-size: 1.5rem; }
+  .about { display: block; }
+  .arrow { display: grid; }
+}
+
+/* With a mouse the cover and the arrow wait until the row is pointed at or reached with the keyboard. Anywhere else they are always there. */
+@media (width >= 64rem) and (hover: hover) and (pointer: fine) {
+  .link {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding-block: 1.75rem;
+  }
+
+  .words {
+    padding-right: 27rem; /* room for the cover, however far it drifts */
+    transition: translate 0.45s var(--ease-out-soft);
+  }
+
+  .cover {
+    position: absolute;
+    z-index: 1;
+    top: 50%;
+    right: 8.5rem;
+    width: 20rem;
+    translate: 0 -50%;
+    pointer-events: none;
+    opacity: 0;
+    clip-path: inset(0 0 100% 0 round 1rem);
+    transition: clip-path 0.5s var(--ease-out-soft), opacity 0.2s 0.15s, translate 0.6s var(--ease-out-soft), rotate 0.6s var(--ease-out-soft);
+  }
+
+  .cover img {
+    scale: 1.2;
+    transition: scale 0.7s var(--ease-out-soft);
+  }
+
+  .arrow {
+    opacity: 0;
+    translate: -1rem 1rem;
+    transition: opacity 0.25s, translate 0.45s var(--ease-out-soft);
+  }
+
+  .link:is(:hover, :focus-visible) .cover {
+    z-index: 2;
+    opacity: 1;
+    clip-path: inset(0 0 0 0 round 1rem);
+    transition-delay: 0s;
+  }
+
+  .link:is(:hover, :focus-visible) .cover img { scale: 1; }
+
+  .link:is(:hover, :focus-visible) .arrow {
+    opacity: 1;
+    translate: 0;
+  }
+}
+
+@media (width >= 64rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .link:is(:hover, :focus-visible) .words { translate: 0.75rem 0; }
+
+  /* It drifts along with the mouse, but never over the words. */
+  .link:hover .cover {
+    translate: calc(var(--px, 0) * 2.5rem) -50%;
+    rotate: calc(var(--px, 0) * 2.5deg);
+  }
+}

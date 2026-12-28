@@ -1,0 +1,200 @@
+/* --m is a metre of his in pixels. The door is the end of the section above, and he pushes it up by --lift metres. Everything is still as it ends, and only a view timeline takes it back: so it is like that with less motion, on paper and in browsers without them. */
+.hold {
+  --m: clamp(6rem, 45vw - 3rem, 9rem);
+  --under: 9rem; /* how far his floor is above the bottom of the screen while the page is held */
+  --left: 0rem; /* where he is, from the start of the text */
+  --me: calc(var(--width) * var(--m));
+  --floor: calc(var(--below) * var(--m));
+}
+
+@media (width >= 64rem) {
+  .hold {
+    --m: 17rem;
+    --under: 0rem;
+    --left: max(-10rem, (72rem - 100vw) / 2);
+  }
+}
+
+/* The page stops when the footer is there, and scrolling lifts the door for --slow. Hold.tsx says how high what is above the footer is: --main. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) and (timeline-scope: none) {
+    .hold {
+      --slow: 80vh;
+      --stop: max(4rem, 100vh - var(--floor) - var(--under)); /* where the top of the footer stops */
+      --at: calc(var(--main) - var(--stop));
+      --from: calc(var(--at) + var(--slow) * 0.08);
+      --lifting: calc(var(--slow) * 0.82);
+      position: relative;
+      timeline-scope: --lift;
+    }
+
+    /* The part of the scroll in which he lifts: from where the top of this is at the top of the screen until its end is. Not an animation-range in pixels: when that changes, Chrome can leave the animation at its end. */
+    .hold::before {
+      content: "";
+      position: absolute;
+      top: var(--from);
+      height: var(--lifting);
+      width: 1px;
+      visibility: hidden;
+      view-timeline: --lift block;
+      view-timeline-inset: 0px; /* or the scroll-padding of the page counts */
+    }
+
+    .held {
+      position: sticky;
+      top: min(0px, var(--at) * -1); /* a page can be shorter than the screen */
+    }
+
+    .hold::after {
+      content: "";
+      display: block;
+      height: calc(var(--slow) + 0 * var(--main)); /* nothing without Hold.tsx */
+    }
+
+    /* Not after endHold (lib/utils.ts), and not while the desk fills the screen: it has to be over the header. */
+    .hold:is([data-hold="off"], :has([data-full="true"])) {
+      --slow: 0px;
+      --from: calc(var(--at) - 30vh);
+      --lifting: 30vh;
+
+      .held {
+        position: static;
+      }
+    }
+  }
+}
+
+.footer {
+  position: relative;
+  isolation: isolate;
+}
+
+.text {
+  padding-bottom: 1.5rem;
+}
+
+/* Room under the last line for "Ask me" (ChatGuy.module.css), where the page has no margin for him. */
+@media (width < 80rem) {
+  .text {
+    padding-bottom: 6rem;
+  }
+}
+
+/* Room under the last line for the music player (MusicDock.tsx), while it is there. */
+:global(body:has([data-dock])) .text {
+  padding-bottom: 10rem;
+}
+
+/* On a phone the player is the whole width, and "Ask me" stands on it. */
+@media (width < 40rem) {
+  :global(body:has([data-dock])) .text {
+    padding-bottom: calc(6rem + var(--dock-height, 5.5rem));
+  }
+}
+
+/* From 64rem up he stands at the left, where the player is, so the whole footer goes on below his feet. */
+@media (width >= 64rem) {
+  :global(body:has([data-dock])) .footer {
+    padding-bottom: var(--dock-height, 6rem);
+  }
+
+  :global(body:has([data-dock])) .text {
+    padding-bottom: 1.5rem;
+  }
+}
+
+/* Next to him. The line under it is his floor. */
+.count {
+  min-height: var(--floor);
+  padding: 1rem 0 1rem calc(var(--me) + 1rem);
+  border-bottom: 1px solid rgb(255 255 255 / 0.15);
+}
+
+@media (width >= 64rem) {
+  .text {
+    min-height: var(--floor);
+    padding-left: calc(var(--me) + var(--left) + 2rem);
+  }
+
+  .count {
+    min-height: 0;
+    padding: 0;
+    border: 0;
+  }
+}
+
+.window {
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(var(--lift) * var(--m) + 1.5rem);
+  overflow: clip;
+  pointer-events: none;
+}
+
+.door {
+  position: relative;
+  top: calc(var(--lift) * var(--m) * -1);
+  height: calc(var(--lift) * var(--m));
+  background: var(--color-surface);
+  box-shadow: 0 0 1.25rem rgb(0 0 0 / 0.45);
+}
+
+.stage {
+  position: absolute;
+  inset: 0 0 auto;
+  pointer-events: none;
+}
+
+.me {
+  position: absolute;
+  top: calc(var(--above) * var(--m) * -1);
+  left: var(--left);
+  width: var(--me);
+  height: calc((var(--above) + var(--below)) * var(--m));
+  overflow: clip;
+}
+
+.sheet {
+  position: relative;
+  left: var(--last);
+  max-width: none;
+  width: calc(var(--count) * 100%);
+  height: 100%;
+}
+
+.touch {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) and (timeline-scope: none) {
+    /* The door goes up in the steps of his pictures, so that it never leaves his hands. Not with translate: that makes a layer as wide as all his pictures, and iPhones leave out the parts of it that they have not drawn yet. */
+    .door,
+    .sheet {
+      animation: start steps(var(--count), jump-none) both;
+      animation-timeline: --lift;
+      animation-range: exit;
+    }
+
+    /* Nothing with the focus is behind the door. */
+    .footer:has(:focus-visible) :is(.door, .sheet) {
+      animation: none;
+    }
+  }
+}
+
+@keyframes start {
+  from {
+    top: 0;
+    left: 0;
+  }
+}
+
+@media print {
+  .window,
+  .stage {
+    display: none;
+  }
+}

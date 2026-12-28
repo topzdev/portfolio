@@ -1,5 +1,7 @@
 # Rebuild TODO
 
+> History: this describes the 2026 rebuild. See the README for how the site works now.
+
 Tasks tracked after Next.js rebuild on branch `2026`.
 
 ## Missing Content to Confirm
@@ -17,7 +19,7 @@ Tasks tracked after Next.js rebuild on branch `2026`.
 - [ ] Update phone number format (+63…) and confirm still active
 - [ ] Confirm email christianlugod05@gmail.com is preferred contact
 - [ ] Confirm social links: current footer set vs legacy Upwork/Dribbble/Twitter icons
-- [x] Resume copied to `public/christian-lugod-resume.pdf`
+- [x] Resume copied to `public/christian-lugod-resume-2026.pdf`
 - [ ] Update SEO description for Fullstack Developer focus in `lib/data/profile.ts`
 - [x] Hero value proposition added (static copy in `HeroSection`)
 

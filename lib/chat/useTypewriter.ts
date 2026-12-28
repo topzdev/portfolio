@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { prefersReducedMotion } from "@/lib/animations/gsap";
+import { prefersReducedMotion } from "@/lib/utils";
 
 const CHAR_DELAY_MS = 16;
 

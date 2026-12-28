@@ -1,0 +1,2790 @@
+.page {
+  --wall: #0993e5;
+  --desk: #0b2239;
+  --desk-lip: #7a3b26;
+  --name: #ffffff;
+  --sun: #ffd600;
+  --about: #ffd600;
+  --about-ink: #1c1800;
+  /* The cards, bars and boxes that float over the desk. White in dark mode too. */
+  --paper: #fff;
+  --ink: #1d1d1f;
+  --quiet: #55606b;
+  --soft: #eef2f6;
+  --soft-hover: #dfe6ed;
+  --accent: #0570b5;
+  --solid: #0b2239;
+  --solid-hover: #1b3a58;
+  --on-solid: #fff;
+  --book: #f6efdf;
+  --book-ink: #2a2118;
+  --book-source: #6f4f18;
+  overflow-x: clip;
+}
+
+:global(html.dark) .page {
+  --wall: #0b2f4d;
+  --desk: #07131f;
+  --desk-lip: #5a2a1b;
+  --name: #ffe98a;
+  --about: #14283a;
+  --about-ink: #f0f5f9;
+}
+
+/* The brand-blue focus ring can't be seen on the blue wall or the navy desk. */
+.page > header :focus-visible {
+  outline-color: currentColor;
+}
+
+.wall :focus-visible {
+  outline-color: #fff;
+}
+
+.ask form input:focus-visible {
+  outline-color: var(--sun);
+}
+
+.ask form button:focus-visible {
+  outline-color: var(--accent);
+}
+
+/* The header sits on colour, so its links keep the text colour on hover. */
+.page > header a:hover,
+.page > header button:hover {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+/* May wrap onto two lines on the narrowest phones. */
+.hire {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.8rem;
+  border-radius: 999px;
+  background: var(--color-action);
+  color: var(--color-on-action);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.page > header a.hire:hover {
+  color: var(--color-on-action);
+}
+
+.page > header a.hire:focus-visible {
+  outline-color: var(--color-ink);
+}
+
+.title {
+  font-size: clamp(2.25rem, 1.5rem + 3vw, 4rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+/* Hero: the 3D desk fills the screen, and everything else floats over it */
+
+.wall {
+  position: relative;
+  isolation: isolate;
+  height: 100svh;
+  min-height: 36rem;
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #d9d5cd;
+}
+
+:global(html.dark) .stage {
+  background: #1a120d;
+}
+
+:global(html.dark) .day,
+:global(html:not(.dark)) .night {
+  display: none;
+}
+
+/* Cropped the way the camera of the 3D (frame in setup/home.ts) crops its view: on a high picture that one looks 0.14 lower than the middle. */
+.still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 36%;
+}
+
+@media (min-aspect-ratio: 1/1) and (min-width: 36rem) {
+  .still {
+    object-position: center;
+  }
+}
+
+.scene,
+.scene canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.scene canvas {
+  touch-action: pan-y;
+  animation: appear 500ms;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Keeps the header readable over whatever the camera looks at. */
+.stage::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 7rem;
+  background: linear-gradient(rgb(236 232 224 / 0.92) 35%, transparent);
+  pointer-events: none;
+}
+
+:global(html.dark) .stage::after {
+  background: linear-gradient(rgb(20 13 9 / 0.85) 35%, transparent);
+}
+
+.back {
+  position: absolute;
+  top: 5rem;
+  left: 1.25rem;
+  z-index: 2;
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  border-radius: 0.8rem;
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+/* Full screen, and in it Reset view and Exit. */
+.screenBar {
+  position: absolute;
+  top: 5rem;
+  right: 1.25rem;
+  z-index: 2;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.screenBar button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border-radius: 0.8rem;
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.screenBar b {
+  font-weight: inherit;
+}
+
+.screenBar button:hover {
+  background: var(--soft-hover);
+}
+
+/* Short names on a phone, and only the icon beside my name on the wall. */
+@media (max-width: 47.99rem), (max-width: 63.99rem) and (max-height: 36rem) {
+  .screenBar button {
+    padding: 0 0.75rem;
+  }
+
+  .screenBar span {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+}
+
+/* Beside the shorter second line of my name. */
+@media (max-width: 47.99rem) and (orientation: portrait) {
+  .wall[data-full="false"] .stage[data-close="false"] .screenBar {
+    top: 8rem;
+  }
+}
+
+/* Over the whole page. The section keeps its place in the page behind it, so nothing below moves. */
+.wall[data-full="true"] {
+  z-index: 60;
+}
+
+.wall[data-full="true"] > :is(.stage, .over) {
+  position: fixed;
+}
+
+.wall[data-full="true"] .stage::after,
+.wall[data-full="true"] :is(.intro, .nearby, .ask form) {
+  display: none;
+}
+
+.wall[data-full="true"] :is(.screenBar, .back) {
+  top: 1.25rem;
+}
+
+/* Just above the pointer. It slides from its left end to its right end as the pointer crosses the picture, so it always fits. */
+.hovered {
+  position: absolute;
+  z-index: 1;
+  top: max(8rem, var(--y));
+  left: var(--x);
+  translate: calc(var(--x) * -1) calc(-100% - 0.75rem);
+  width: max-content;
+  max-width: 100%;
+  padding: 0.4rem 0.9rem;
+  border-radius: 0.6rem;
+  background: #0b2239;
+  color: #fff;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.hint {
+  width: fit-content;
+  margin: 0 auto 0.6rem;
+  padding: 0.4rem 0.9rem;
+  border-radius: 0.6rem;
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 600;
+  pointer-events: none;
+}
+
+/* No box behind it, so the letters bring their own glow in the colour of the wall. */
+.loading {
+  --glow: #f4f1ea;
+  position: absolute;
+  top: 5.5rem;
+  right: 1.25rem;
+  z-index: 1;
+  width: min(14.5rem, 17vw);
+  color: #0b2239;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: right;
+  text-shadow: 0 0 0.25rem var(--glow), 0 0 0.5rem var(--glow), 0 0 1rem var(--glow);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+:global(html.dark) .loading {
+  --glow: #1a120d;
+  color: #fff;
+}
+
+.loading p:first-child {
+  font-size: 2.5rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.loading div {
+  height: 0.35rem;
+  margin: 0.5rem 0;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: rgb(127 127 127 / 0.45);
+}
+
+.loading div span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: currentColor;
+  transform-origin: left;
+  transition: scale 300ms;
+}
+
+.loading ol {
+  margin-top: 0.4rem;
+  font-size: 0.9rem;
+}
+
+.loading li {
+  display: flex;
+  justify-content: space-between;
+}
+
+.loading li[data-state="next"] {
+  opacity: 0.6;
+}
+
+/* The name on the wall is right under it here. */
+@media (max-width: 85rem) {
+  .loading ol {
+    display: none;
+  }
+}
+
+/* Beside his head, where only the wall is behind it. */
+@media (max-width: 63.99rem) {
+  .loading {
+    top: 12rem;
+    width: 7rem;
+  }
+
+  .loading p:first-child {
+    font-size: 1.75rem;
+  }
+}
+
+/* Steps aside for the name of the thing under the mouse. */
+/* Not positioned, so the video in it can sit in a corner of the page. */
+.card {
+  max-height: 46svh;
+  overflow-y: auto;
+  padding: 1.1rem 1.25rem 1.25rem;
+  border-radius: 1rem;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.cardTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.6rem;
+  padding-right: 2.5rem;
+}
+
+.card h2 {
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+
+.cardPower {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: var(--soft);
+}
+
+.cardPower:hover {
+  background: var(--soft-hover);
+}
+
+.cardPower[data-off="true"] {
+  color: var(--accent);
+}
+
+.cardPower svg {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+
+.card li {
+  margin-top: 0.3rem;
+}
+
+.card .fact {
+  display: flex;
+  gap: 0.6rem;
+  margin-top: 0.45rem;
+}
+
+.fact > svg {
+  flex: none;
+  width: 1.4rem;
+  height: 1.4rem;
+  color: var(--accent);
+}
+
+.cardLink {
+  margin-top: 0.9rem;
+  background: var(--color-action);
+  color: var(--color-on-action);
+}
+
+.cardLink:hover {
+  background: var(--solid-hover);
+}
+
+/* The button that opens a card's list, on a phone only. */
+.fold {
+  display: none;
+}
+
+@media (max-width: 63.99rem) {
+  .fold {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    min-height: 2.75rem;
+    margin-top: 0.6rem;
+    padding: 0 0.9rem;
+    border-radius: 0.7rem;
+    background: var(--soft);
+    font-weight: 600;
+  }
+
+  .fold svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .fold[aria-expanded="true"] svg {
+    rotate: 180deg;
+  }
+
+  .fold[aria-expanded="false"] + ul {
+    display: none;
+  }
+}
+
+.awards h3 {
+  margin-top: 0.8rem;
+  font-weight: 800;
+  color: var(--accent);
+}
+
+.awards ul {
+  padding-left: 1.2rem;
+  list-style: disc;
+}
+
+.awards small {
+  display: block;
+  color: var(--quiet);
+}
+
+.buy {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 0.8rem;
+}
+
+.card .buy li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+}
+
+.buy li > svg {
+  flex: none;
+  width: 1.4rem;
+  height: 1.4rem;
+  color: var(--accent);
+}
+
+/* The names take the room, so the shops line up at the right. */
+.fact > span,
+.buy li > span {
+  flex: 1;
+  min-width: 0;
+}
+
+.stores {
+  flex: none;
+  display: flex;
+}
+
+/* The shops do not make the line taller. */
+.fact .stores {
+  margin: -0.6rem 0 -0.6rem -0.4rem;
+}
+
+/* Shops for the whole card stay on the title's line: a long title wraps beside them. */
+.cardTop:has(.stores) {
+  flex-wrap: nowrap;
+  padding-right: 0;
+}
+
+.cardTop:has(.stores) h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Pulled in toward the title: the tap target is wider than the disc it shows. */
+.cardTop .stores {
+  margin: -0.6rem 0 -0.6rem -0.25rem;
+}
+
+.stores > button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+}
+
+/* A solid bag on a disc that goes through the stores' colours in the popup's order: Shopee, TikTok. */
+.stores > button svg {
+  box-sizing: border-box;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0.45rem;
+  border-radius: 50%;
+  background: #ee4d2d;
+  box-shadow: 0 3px 10px rgb(238 77 45 / 0.5);
+  color: #fff;
+  transition: transform 0.15s;
+  animation: store-disc 5s infinite;
+}
+
+.stores > button svg path:last-child {
+  stroke: #ee4d2d;
+  animation: store-smile 5s infinite;
+}
+
+@keyframes store-disc {
+  0%, 40%, 100% { background: #ee4d2d; box-shadow: 0 3px 10px rgb(238 77 45 / 0.5); }
+  50%, 90% { background: #010101; box-shadow: -3px 0 8px #25f4ee, 3px 2px 8px #fe2c55; }
+}
+
+@keyframes store-smile {
+  0%, 40%, 100% { stroke: #ee4d2d; }
+  50%, 90% { stroke: #010101; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stores > button svg,
+  .stores > button svg path {
+    animation: none;
+  }
+}
+
+.stores > button:hover svg {
+  transform: scale(1.1);
+}
+
+/* A tap outside the box lands on the dialog itself, so it has no padding of its own. */
+.shopPopup {
+  margin: auto;
+  width: min(20rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  border-radius: 1rem;
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 400;
+}
+
+.shopPopup::backdrop {
+  background: rgb(0 0 0 / 0.5);
+}
+
+.shopPopup > div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1rem;
+}
+
+.shopPopup button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+}
+
+.shopPopup a,
+.shopPopup small {
+  grid-column: 1 / -1;
+}
+
+.shopPopup a {
+  display: grid;
+  place-items: center;
+  min-height: 2.75rem;
+  border-radius: 0.7rem;
+  background: var(--soft);
+  font-weight: 600;
+}
+
+.shopPopup a:hover {
+  background: var(--soft-hover);
+}
+
+/* Scrolling with the card, the X would ride over the column of shops. Back stays. */
+.card:has(.stores) .cardClose {
+  position: static;
+}
+
+.fine {
+  display: block;
+  margin-top: 0.5rem;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.8rem;
+}
+
+.talk {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  margin-top: 0.8rem;
+  padding: 0 1rem;
+  border-radius: 0.7rem;
+  background: var(--solid);
+  color: var(--on-solid);
+  font-weight: 700;
+}
+
+.talk[aria-pressed="true"] {
+  background: #0a6fa5;
+  color: #fff;
+}
+
+.order {
+  position: relative;
+  margin-top: 0.6rem;
+}
+
+.order input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0 3rem 0 0.8rem;
+  border: 1px solid #6b7c8d;
+  border-radius: 0.7rem;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 1rem;
+}
+
+.order button {
+  position: absolute;
+  inset: 0 0 0 auto;
+  display: grid;
+  width: 2.75rem;
+  place-items: center;
+}
+
+.gameStats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin-top: 0.6rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.gameStats dt {
+  color: var(--quiet);
+  font-size: 0.9rem;
+}
+
+.gameStats dd {
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.typeLine {
+  margin-top: 0.7rem;
+  font: 700 1.15rem/1.5 Consolas, Menlo, monospace;
+}
+
+.typeLine [data-state="right"] {
+  color: var(--quiet);
+}
+
+.typeLine [data-state="wrong"] {
+  background: #b3261e;
+  color: #fff;
+}
+
+.typeLine [data-state="next"] {
+  box-shadow: 0 0.15rem 0 currentColor;
+}
+
+.typeBox {
+  width: 100%;
+  min-height: 2.75rem;
+  margin-top: 0.6rem;
+  padding: 0 0.8rem;
+  border: 1px solid #6b7c8d;
+  border-radius: 0.7rem;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 1rem;
+}
+
+.pads {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.4rem;
+  max-width: 16rem;
+  margin-top: 0.8rem;
+  user-select: none;
+}
+
+.pads button {
+  min-height: 3.5rem;
+  border-radius: 0.7rem;
+  background: var(--soft);
+  font-weight: 700;
+  touch-action: manipulation;
+}
+
+.pads button[data-lit="true"] {
+  outline: 3px solid var(--ink);
+  background: #ffd600;
+  color: #0b2239;
+}
+
+/* The game needs the room more than the rules do. */
+.card:has(.pads, .field) > ul {
+  display: none;
+}
+
+.card .field {
+  height: 12rem;
+  min-height: 0;
+  margin-top: 0.8rem;
+  border: 0;
+}
+
+.card .falling svg {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+.card .bag svg {
+  height: 3.5rem;
+}
+
+.choices:empty {
+  display: none;
+}
+
+.choices button {
+  min-height: 2.75rem;
+  padding: 0 0.8rem;
+  border-radius: 0.7rem;
+  background: var(--soft);
+  font-weight: 600;
+}
+
+.choices button:hover {
+  background: var(--soft-hover);
+}
+
+.choices button[aria-pressed="true"] {
+  background: var(--solid);
+  color: var(--on-solid);
+}
+
+/* The colors of his own Ko-fi button. */
+.support {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border-radius: 0.7rem;
+  background: #00b9fe;
+  color: #0b2239;
+  font-weight: 700;
+}
+
+.support:hover {
+  background: #00a3e0;
+}
+
+.kofi {
+  width: 100%;
+  margin-top: 0.8rem;
+  padding: 4px;
+  border: 0;
+  border-radius: 0.7rem;
+  background: #f9f9f9;
+}
+
+.kofiLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.song {
+  display: contents;
+}
+
+.song > p,
+.song > h3 {
+  margin-top: 0.7rem;
+}
+
+.song > h3 {
+  font-weight: 800;
+}
+
+.song > a {
+  display: inline-block;
+  padding: 0.7rem 0;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.song img {
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.3rem;
+  background: #0b2239;
+  object-fit: cover;
+}
+
+.song small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.song ol button:hover {
+  background: var(--soft);
+}
+
+.song ol {
+  max-height: 13rem;
+  margin-top: 0.3rem;
+  overflow-y: auto;
+}
+
+.card .song li {
+  margin: 0;
+}
+
+.song ol button {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.25rem 0.4rem;
+  border-radius: 0.5rem;
+  text-align: left;
+}
+
+.song ol button[aria-current] {
+  background: var(--soft-hover);
+  font-weight: 700;
+}
+
+.song small {
+  color: var(--quiet);
+  font-weight: 400;
+}
+
+.songNote {
+  margin-top: 0.8rem;
+  padding: 0.8rem;
+  border: 2px dashed #9aa7b4;
+  border-radius: 0.7rem;
+}
+
+.player {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  column-gap: 0.8rem;
+  margin-bottom: 0.6rem;
+  padding: 0.6rem 0.5rem 0.6rem 0.75rem;
+  border-radius: 1.25rem;
+  box-shadow: 0 0.5rem 2rem rgb(7 19 31 / 0.35);
+  background: var(--paper);
+  color: var(--ink);
+  pointer-events: auto;
+}
+
+/* A CD with the song's cover printed on it. The shine stays where the light is while the disc turns. */
+.disc {
+  position: relative;
+  grid-row: 1 / 3;
+  width: 4.25rem;
+  height: 4.25rem;
+  overflow: hidden;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgb(7 19 31 / 0.25), 0 0.15rem 0.5rem rgb(7 19 31 / 0.35);
+}
+
+.disc span,
+.disc span::before {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+
+.disc span {
+  animation: turn 4s linear infinite paused;
+}
+
+.disc[data-playing="true"] span {
+  animation-play-state: running;
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* What is on the disc drifts 45 degrees on as the turning stops, and back as it starts. It leaves at the disc's own speed, so together that looks like slowing down and speeding up. */
+.disc span::before,
+.disc img {
+  rotate: 45deg;
+  transition: rotate 1s cubic-bezier(0.333, 0.667, 0.667, 1);
+}
+
+.disc[data-playing="true"] span::before,
+.disc[data-playing="true"] img {
+  rotate: 0deg;
+}
+
+.disc span::before {
+  content: "";
+  background: conic-gradient(#d5dbe2, #a9e4ef, #b9b6f0, #f0b8dc, #f6e3a6, #b4ecc4, #d5dbe2, #a9e4ef, #b9b6f0, #f0b8dc, #f6e3a6, #b4ecc4, #d5dbe2);
+}
+
+.disc img {
+  position: absolute;
+  inset: 11%;
+  width: 78%;
+  height: 78%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* The hole with its clear ring, the grooves, and the shine. */
+.disc::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle closest-side, #fff 10%, #8d98a5 11% 13%, #e4e9ee 14% 21%, #8d98a5 22%, transparent 23%),
+    conic-gradient(transparent 20deg, rgb(255 255 255 / 0.55) 45deg, transparent 70deg 200deg, rgb(255 255 255 / 0.55) 225deg, transparent 250deg),
+    repeating-radial-gradient(circle closest-side, transparent 0 7%, rgb(7 19 31 / 0.12) 8%);
+}
+
+.playerTitle {
+  min-width: 0;
+  text-align: left;
+}
+
+.playerTitle > :is(strong, small) {
+  display: block;
+  overflow: hidden;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.playerTitle small {
+  color: var(--quiet);
+}
+
+.playerTitle:hover strong {
+  text-decoration: underline;
+}
+
+.playerNote {
+  font-weight: 600;
+}
+
+.seek {
+  display: flex;
+  grid-column: 2;
+  grid-row: 2;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--quiet);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.seek input {
+  flex: 1;
+  min-width: 0;
+  height: 1.5rem;
+  accent-color: var(--accent);
+}
+
+.songButtons {
+  display: flex;
+  grid-column: 3;
+  grid-row: 1 / 3;
+  align-items: center;
+}
+
+.songButtons button,
+.playerStop {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+}
+
+.songButtons button:hover,
+.playerStop:hover {
+  background: var(--soft);
+}
+
+.songButtons button:nth-of-type(2) {
+  width: 3.25rem;
+  height: 3.25rem;
+  margin-inline: 0.2rem;
+  background: var(--solid);
+  color: var(--on-solid);
+}
+
+.songButtons button:nth-of-type(2):hover {
+  background: var(--solid-hover);
+}
+
+.playerStop {
+  grid-column: 4;
+  grid-row: 1 / 3;
+  color: var(--quiet);
+}
+
+/* Too narrow for one row: the position moves under the rest. */
+@container (max-width: 28rem) {
+  .player {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: 0.6rem;
+    padding: 0.5rem 0.5rem 0.1rem 0.6rem;
+  }
+
+  .disc {
+    grid-row: 1;
+    width: 3rem;
+    height: 3rem;
+  }
+
+  .playerTitle {
+    min-height: 2.75rem;
+  }
+
+  .seek {
+    grid-column: 1 / 4;
+    margin: 0 2.75rem 0 0.2rem;
+  }
+
+  .seek input {
+    height: 2.75rem;
+  }
+
+  .songButtons {
+    grid-row: 1;
+  }
+
+  .songButtons button:nth-of-type(2) {
+    width: 2.75rem;
+    height: 2.75rem;
+    margin: 0;
+  }
+
+  .playerStop {
+    grid-column: 3;
+    grid-row: 2;
+    justify-self: end;
+  }
+}
+
+/* A very short phone: the card needs the height, so the player is one row.
+   The disc only repeats what the title does, and the player above has its own position slider. */
+@media (max-width: 63.99rem) and (max-height: 36rem) {
+  .player {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    padding-block: 0.5rem;
+  }
+
+  .disc,
+  .seek {
+    display: none;
+  }
+
+  .songButtons {
+    grid-column: 2;
+  }
+
+  .playerStop {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}
+
+/* The same bar, small, stuck to the screen once the big one has scrolled away. MusicDock places it and gives it its width.
+   It is outside the desk, so it brings the desk's colors, and it is no taller than the room under the back-to-top button. */
+.player[data-compact] {
+  --paper: #fff;
+  --ink: #1d1d1f;
+  --quiet: #55606b;
+  --soft: #eef2f6;
+  --accent: #0570b5;
+  --solid: #0b2239;
+  --solid-hover: #1b3a58;
+  --on-solid: #fff;
+  grid-template: "disc title buttons stop" auto "disc seek buttons stop" auto / auto minmax(0, 1fr) auto auto;
+  column-gap: 0.5rem;
+  margin: 0;
+  padding: 0.35rem 0.4rem 0.35rem 0.5rem;
+  animation: none;
+}
+
+.player[data-compact] > * {
+  grid-area: auto;
+}
+
+.player[data-compact] > .disc {
+  display: block;
+  grid-area: disc;
+  width: 3.25rem;
+  height: 3.25rem;
+}
+
+.player[data-compact] > :is(.playerTitle, .playerNote) {
+  grid-area: title;
+  min-height: 0;
+  font-size: 0.875rem;
+}
+
+.player[data-compact] > .seek {
+  display: flex;
+  grid-area: seek;
+  margin: 0;
+  font-size: 0.75rem;
+}
+
+.player[data-compact] .seek input {
+  height: 1.5rem;
+}
+
+.player[data-compact] > .songButtons {
+  grid-area: buttons;
+}
+
+.player[data-compact] :is(.songButtons button, .playerStop) {
+  width: 2.25rem;
+  height: 2.25rem;
+  margin: 0;
+}
+
+.player[data-compact] > .playerStop {
+  grid-area: stop;
+}
+
+/* On a phone the buttons go under the title, beside the position, which has no room for its times. */
+@container (max-width: 25rem) {
+  .player[data-compact] {
+    grid-template: "disc title title stop" auto "buttons buttons seek seek" auto / auto auto minmax(0, 1fr) auto;
+  }
+
+  .player[data-compact] > .disc {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .player[data-compact] .seek span {
+    display: none;
+  }
+
+  .player[data-compact] .seek input {
+    height: 2.25rem;
+  }
+}
+
+/* Beside the chat panel on a small window there is no room for the position. */
+@container (max-width: 14rem) {
+  .player[data-compact] > .seek {
+    display: none;
+  }
+}
+
+/* The whole music player, dark like YouTube Music. home.ts lays it over the glass of a 3D screen; `cqw` and `cqh` are parts of that glass. */
+.app {
+  --quiet: #b0b0b0;
+  --soft: rgb(255 255 255 / 0.1);
+  --soft-hover: rgb(255 255 255 / 0.18);
+  --solid: #fff;
+  --solid-hover: #ddd;
+  --on-solid: #030303;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(#3a1c22, #030303 45%);
+  color: #fff;
+  color-scheme: dark;
+}
+
+.wall .app[data-on] :focus-visible {
+  outline-color: #fff;
+  outline-offset: -2px;
+}
+
+.app:not([data-on="card"]) {
+  position: absolute;
+  z-index: 1;
+  overflow: hidden;
+  visibility: hidden;
+  opacity: 0;
+  container-type: size;
+  transition: opacity 250ms;
+}
+
+.app[data-on="phone"] {
+  padding-top: 2.2rem;
+  border-radius: 15.5% / 7.4%;
+}
+
+.app[data-on="phone"] > * {
+  flex: none;
+  margin-inline: 1rem;
+}
+
+.app[data-on="card"] {
+  overflow-x: clip;
+  margin-top: 0.8rem;
+  padding: 0.5rem 0.7rem 0.3rem;
+  border-radius: 0.9rem;
+}
+
+.appTop {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.appTop svg {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+
+.appTop button {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: 0 -0.7rem 0 auto;
+  place-items: center;
+  border-radius: 50%;
+}
+
+.appTop button:hover {
+  background: var(--soft);
+}
+
+.app .appCover {
+  align-self: center;
+  width: min(62cqw, 27cqh);
+  aspect-ratio: 1;
+  border-radius: 0.5rem;
+  object-fit: cover;
+}
+
+/* In a short window the list needs the room more than the cover does. */
+@container (max-height: 32rem) {
+  .app[data-on="phone"] .appCover {
+    display: none;
+  }
+}
+
+/* A window on the upright monitor: the cover beside the list, and the controls in a bar at the bottom. */
+.app[data-on="tall"] {
+  display: grid;
+  grid-template: "top top" auto "cover list" minmax(0, 1fr) "seek seek" auto "buttons title" auto / 40% minmax(0, 1fr);
+  border-radius: 0.6rem;
+}
+
+.app[data-on="tall"] .appTop {
+  grid-area: top;
+  padding-left: 1rem;
+}
+
+.app[data-on="tall"] .appTop button {
+  margin-right: 0;
+}
+
+.app[data-on="tall"] .appCover {
+  grid-area: cover;
+  align-self: start;
+  width: calc(100% - 1.5rem);
+  margin: 0.25rem 0.5rem 0 1rem;
+}
+
+.app[data-on="tall"] .song {
+  grid-area: list;
+  padding-right: 0.5rem;
+}
+
+.app[data-on="tall"] .song > h3 {
+  margin-top: 0;
+}
+
+.app[data-on="tall"] :is(.seek, .songButtons, .appTitle) {
+  background: #212121;
+}
+
+.app[data-on="tall"] .seek {
+  grid-area: seek;
+  margin: 0;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  padding: 0.3rem 1rem 0;
+  column-gap: 0.6rem;
+}
+
+.app[data-on="tall"] .seek input {
+  grid-column: 2;
+}
+
+.app[data-on="tall"] .songButtons {
+  grid-area: buttons;
+  gap: 0;
+  padding: 0 0 0.6rem 0.4rem;
+}
+
+.app[data-on="tall"] .appTitle {
+  grid-area: title;
+  align-self: stretch;
+  padding: 0.3rem 1rem 0 0.6rem;
+}
+
+/* No room for a big cover in the card; the list has one by each song. */
+.app[data-on="card"] .appCover {
+  display: none;
+}
+
+.appTitle {
+  padding-top: 0.6rem;
+  line-height: 1.3;
+}
+
+.appTitle :is(strong, small) {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.appTitle small {
+  color: var(--quiet);
+}
+
+.app .seek {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0;
+  font-size: 0.75rem;
+}
+
+.app .seek input {
+  grid-column: 1 / 3;
+  grid-row: 1;
+  margin: 0;
+  width: 100%;
+  height: 1.75rem;
+  background: none;
+  appearance: none;
+  cursor: pointer;
+}
+
+.app .seek input::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #fff var(--done), rgb(255 255 255 / 0.3) 0);
+}
+
+.app .seek input::-moz-range-track {
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #fff var(--done), rgb(255 255 255 / 0.3) 0);
+}
+
+.app .seek input::-webkit-slider-thumb {
+  width: 12px;
+  height: 12px;
+  margin-top: -4.5px;
+  border-radius: 50%;
+  background: #fff;
+  appearance: none;
+}
+
+.app .seek input::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.app .songButtons {
+  display: flex;
+  justify-content: center;
+  gap: 0.8rem;
+}
+
+/* The list is a sheet of its own. */
+.app .song {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.app[data-on="phone"] .song {
+  flex: 1;
+  margin: 0.5rem 0 0;
+  padding: 0 0.5rem 0.4rem;
+  border-radius: 1rem 1rem 0 0;
+  background: rgb(33 33 33 / 0.9);
+}
+
+.app .song > h3 {
+  margin: 0.5rem 0.4rem 0;
+  font-size: 0.85rem;
+}
+
+.app .song ol {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  scrollbar-width: thin;
+}
+
+.app[data-on="card"] .song ol {
+  flex: none;
+  max-height: clamp(7.5rem, 30svh - 3rem, 16rem);
+}
+
+.app .song ol button {
+  font-size: 0.875rem;
+  line-height: 1.3;
+}
+
+.app .song > a {
+  padding: 0.6rem;
+  color: #fff;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+@media (min-width: 64rem) and (min-aspect-ratio: 1/1) {
+  .app[data-on="card"][data-live="true"] {
+    display: none;
+  }
+}
+
+/* In the card the player is one dark band from edge to edge. */
+@media (max-width: 63.99rem) {
+  .app[data-on="card"] {
+    position: relative;
+    margin: 0 -1.25rem 0.8rem;
+    padding-inline: 1.25rem;
+    border-radius: 0;
+    background: #030303;
+  }
+
+  .app[data-on="card"] .appTop :is(svg, span) {
+    display: none;
+  }
+
+  .app[data-on="card"] .appTop button {
+    position: absolute;
+    top: 0.4rem;
+    right: 0.6rem;
+  }
+
+  .app[data-on="card"] .appTop button svg {
+    display: block;
+  }
+
+  .app[data-on="card"] .appTitle {
+    padding-right: 2.5rem;
+  }
+}
+
+/* A page of an open book, darker towards the fold. */
+.passage {
+  margin-top: 0.9rem;
+  padding: 1.1rem 1.2rem;
+  border-radius: 0.3rem;
+  background: linear-gradient(90deg, rgb(90 66 36 / 0.25), transparent 1.1rem) var(--book);
+  color: var(--book-ink);
+  overflow-wrap: anywhere;
+}
+
+.passage blockquote {
+  font: 500 1.2rem/1.5 "Palatino Linotype", Palatino, Georgia, serif;
+}
+
+.passage figcaption,
+.passage p {
+  margin-top: 0.7rem;
+}
+
+.passage cite,
+.passage span {
+  display: block;
+}
+
+.passage cite {
+  color: var(--book-source);
+  font-weight: 700;
+}
+
+.cardClose {
+  position: sticky;
+  top: 0;
+  float: right;
+  display: grid;
+  place-items: center;
+  margin: -0.7rem -0.85rem 0 0;
+  border-radius: 50%;
+  background: var(--paper);
+  width: 2.75rem;
+  height: 2.75rem;
+}
+
+.wall :is(.card, .player, .intro) :focus-visible {
+  outline-color: var(--accent);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+/* The same buttons beside the 3D desk, for the keyboard. ThingRow.tsx sets how high it stands. */
+.strip {
+  position: absolute;
+  bottom: 8rem;
+  left: 50%;
+  translate: -50%;
+  display: flex;
+  align-items: center;
+  width: min(40rem, 100% - 2.5rem);
+  padding: 0.25rem;
+  border-radius: 1rem;
+  background: rgb(7 19 31 / 0.92);
+  font-weight: 600;
+  pointer-events: auto;
+}
+
+.strip:not([data-tabbing="true"]:focus-within) {
+  clip-path: inset(50%);
+}
+
+.strip button {
+  flex: none;
+  min-width: 2.25rem;
+  min-height: 2.5rem;
+  border-radius: 0.75rem;
+}
+
+.strip > button {
+  display: grid;
+  place-items: center;
+}
+
+.strip button:hover {
+  background: rgb(255 255 255 / 0.14);
+}
+
+.strip > span {
+  padding: 0 0.4rem;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The padding is as wide as the fade, so nothing is faded at the two ends. */
+.stripList {
+  position: relative;
+  display: flex;
+  flex: 1;
+  gap: 0.25rem;
+  min-width: 0;
+  padding: 0.25rem 1.5rem;
+  overflow: auto hidden;
+  scrollbar-width: none;
+  mask-image: linear-gradient(90deg, transparent, #000 1.5rem calc(100% - 1.5rem), transparent);
+}
+
+.stripList::-webkit-scrollbar {
+  display: none;
+}
+
+/* A name longer than the strip takes two lines. */
+.stripList button {
+  max-width: 100%;
+  padding: 0 0.9rem;
+  line-height: 1.15;
+}
+
+.stripList button[aria-pressed="true"] {
+  background: #fff;
+  color: #0b2239;
+}
+
+.stripList button:focus {
+  background: var(--sun);
+  color: #1c1800;
+  outline: none;
+}
+
+/* The strip is narrow here, so the count goes under the names and a long name still fits. */
+@media (max-width: 79.99rem) {
+  .strip {
+    padding-bottom: 1.1rem;
+    font-size: 0.9rem;
+  }
+
+  .strip > span {
+    position: absolute;
+    inset: auto 0 0.15rem;
+    font-size: 0.75rem;
+    text-align: center;
+  }
+
+  .stripList button {
+    padding: 0 0.6rem;
+  }
+}
+
+/* One row to swipe on a phone, so what a button opens stays in sight. */
+@media (max-width: 63.99rem) {
+  .controls {
+    flex-wrap: nowrap;
+    justify-content: safe center;
+    margin-inline: -1.25rem;
+    padding: 0.25rem 1.25rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .controls :is(button, a) {
+    flex: none;
+  }
+}
+
+.controls :is(button, a) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border-radius: 0.8rem;
+  background: rgb(7 19 31 / 0.82);
+  color: #fff;
+  font-weight: 600;
+}
+
+.controls :is(button, a):hover {
+  background: #07131f;
+}
+
+/* On a big screen the icons on the 3D desktop are easy to click. These are then only for the keyboard and screen readers.
+   The apps too during a game or music, when the rows would lie over the screen. */
+@media (min-width: 64rem) {
+  .controls [data-on-screen="true"]:not(:focus-visible) {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+}
+
+.controls button[aria-pressed="true"] {
+  background: #fff;
+  color: #0b2239;
+}
+
+.swatch {
+  display: inline-block;
+  width: 0.9rem;
+  height: 0.9rem;
+  margin-right: 0.5rem;
+  border-radius: 50%;
+  background: conic-gradient(#f22, #fd0, #2e4, #0cf, #54f, #f3c, #f22);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.25);
+  vertical-align: -0.1em;
+}
+
+/* Drawings of things, also used on the photos further down */
+
+.lamp {
+  height: calc(var(--prop) * 0.6);
+  overflow: visible;
+}
+
+.tower {
+  height: calc(var(--prop) * 0.82);
+}
+
+.gamepad {
+  height: calc(var(--prop) * 0.24);
+}
+
+.backpack {
+  height: calc(var(--prop) * 0.44);
+}
+
+.photoFrame {
+  height: calc(var(--prop) * 0.3);
+}
+
+.beam {
+  opacity: 0;
+  transition: opacity 300ms;
+}
+
+.bulb {
+  opacity: 0.5;
+}
+
+:global(html.dark) .beam {
+  opacity: 0.2;
+}
+
+:global(html.dark) .bulb {
+  opacity: 1;
+}
+
+.fan {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Lets clicks through to the 3D, except on the things in it. */
+.over {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  /* Clears the header and the Back button. What does not fit under it scrolls. */
+  padding: 8.5rem 1.25rem 1.25rem;
+  color: #fff;
+  pointer-events: none;
+}
+
+/* See-through, so the desk shows behind the popup. */
+.card,
+.intro {
+  --quiet: #424c56;
+  background: rgb(255 255 255 / 0.78);
+}
+
+/* Not with the video in it: the blur would pull the video out of its corner into the card. */
+.card,
+.intro {
+  backdrop-filter: blur(14px);
+}
+
+.over :is(a, button, form),
+.intro,
+.card {
+  pointer-events: auto;
+}
+
+/* Scroll rows would otherwise be the first to be squashed. */
+.over > .controls {
+  flex: none;
+}
+
+.overGrid {
+  display: grid;
+  min-height: 0;
+  gap: 0.75rem;
+}
+
+.cardSlot {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-self: stretch;
+  min-height: 0;
+}
+
+.card,
+.intro {
+  min-height: 0;
+}
+
+.intro {
+  overflow-y: auto;
+}
+
+.ask {
+  container-type: inline-size;
+}
+
+.ask form input {
+  width: 100%;
+  height: 4rem;
+  padding: 0 4.5rem 0 1.4rem;
+  border-radius: 1.25rem;
+  box-shadow: 0 0.5rem 2rem rgb(7 19 31 / 0.35);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 1.2rem;
+}
+
+.ask form input::placeholder {
+  text-overflow: ellipsis;
+  color: var(--quiet);
+}
+
+.ask form button {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.9rem;
+  background: var(--color-action);
+  color: var(--color-on-action);
+}
+
+.ask form button:hover {
+  background: var(--solid-hover);
+}
+
+/* Sparkles while the field is empty, the send arrow once something is typed. */
+.ask form button svg {
+  grid-area: 1 / 1;
+}
+
+.ask form input:placeholder-shown ~ button svg:last-child,
+.ask form input:not(:placeholder-shown) ~ button svg:first-child {
+  opacity: 0;
+  scale: 0.5;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ask form button svg {
+    transition: opacity 180ms, scale 180ms;
+  }
+}
+
+/* The key that asks the question on show: only with a keyboard, in the empty field, where Enter works. */
+.enter {
+  display: none;
+  position: absolute;
+  top: 50%;
+  right: 4.25rem;
+  translate: 0 -50%;
+  padding: 0.15rem 0.45rem;
+  border: 1px solid;
+  border-radius: 0.4rem;
+  color: var(--quiet);
+  font: inherit;
+  font-size: 0.75rem;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  @container (min-width: 28rem) {
+    .ask form input:focus:placeholder-shown {
+      padding-right: 10rem;
+    }
+
+    .ask form input:focus:placeholder-shown ~ .enter {
+      display: block;
+    }
+  }
+}
+
+.intro {
+  padding: 1.1rem 1.25rem 1.25rem;
+  border-radius: 1rem;
+  color: var(--ink);
+  line-height: 1.5;
+}
+
+.intro h2 {
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+
+.intro p {
+  margin-top: 0.5rem;
+  color: var(--quiet);
+}
+
+/* One row, unless the card is too narrow for it. */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 1rem;
+}
+
+.actions > * {
+  flex: 1 1 auto;
+  min-height: 2.75rem;
+  padding-inline: 0.5rem;
+  border-radius: 0.8rem;
+  white-space: nowrap;
+}
+
+.narrow {
+  display: none;
+}
+
+/* A small phone: shorter words, so the three stay on one row. */
+@media (max-width: 24rem) {
+  .actions {
+    flex-wrap: nowrap;
+  }
+
+  .wide {
+    display: none;
+  }
+
+  .narrow {
+    display: inline;
+  }
+}
+
+.sunButton {
+  background: var(--color-action);
+  color: var(--color-on-action);
+}
+
+.sunButton:hover {
+  background: var(--solid-hover);
+}
+
+.softButton {
+  background: var(--soft);
+}
+
+.softButton:hover {
+  background: var(--soft-hover);
+}
+
+@media (min-width: 64rem) {
+  .intro,
+  .cardSlot {
+    grid-column: 1;
+    grid-row: 1;
+    width: min(100%, 25rem);
+  }
+
+  /* The balcony is on the left of the window view. */
+  .cardSlot[data-right="true"] {
+    grid-column: 3;
+    justify-self: end;
+  }
+
+  .card {
+    max-height: calc(100svh - 10rem);
+  }
+
+  /* Without the 3D desk all its buttons stand above the card. */
+  .controls[data-spare="false"] ~ .overGrid .card {
+    max-height: 46svh;
+  }
+
+  /* The monitor itself shows these words, so only the link stays. */
+  .card[data-on-screen="true"] {
+    overflow: hidden;
+    width: 16rem;
+  }
+
+  .card[data-on-screen="true"] :is(ul, .gameStats, .typeLine),
+  .card[data-on-screen="true"] .pads:not(:has(:focus-visible)) {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+
+  /* The pads show for the keyboard, so on a short window they must be reachable. */
+  .card[data-on-screen="true"]:has(.pads :focus-visible) {
+    overflow-y: auto;
+  }
+
+  .over {
+    padding: 8.5rem 1.5rem 1.5rem;
+  }
+
+  .overGrid {
+    grid-template-columns: minmax(0, 1fr) clamp(18rem, 36vw, 40rem) minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: end;
+  }
+
+  .ask {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: end;
+  }
+
+  .intro {
+    align-self: end;
+    max-height: 100%;
+  }
+
+  /* As wide as the question box. */
+  .strip {
+    width: clamp(18rem, 36vw, 40rem);
+  }
+}
+
+@media (min-width: 64rem) {
+  /* The window and the shelf can be clicked in the picture. The computer as a whole can't, so its button stays. */
+  .nearby {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+    align-self: end;
+  }
+
+  .nearby > :not(:first-child) {
+    display: none;
+  }
+}
+
+/* Leaves room for the picture on a phone. */
+@media (max-width: 63.99rem) {
+  .overGrid {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* All four show on the narrowest phone, with nothing to swipe for. */
+  .nearby {
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin-inline: -1.25rem;
+    padding-inline: 0.2rem;
+  }
+
+  .nearby button {
+    padding: 0 0.4rem;
+    font-size: clamp(0.75rem, 3.5vw, 1rem);
+  }
+
+  .overGrid > :is(.nearby, .ask),
+  .cardSlot:has(> div:not(.card)) {
+    flex: none;
+  }
+
+  .hint[data-tip="false"] {
+    display: none;
+  }
+
+  .intro {
+    padding: 0.8rem 1rem 1rem;
+    font-size: 0.95rem;
+    line-height: 1.4;
+  }
+
+  .intro h2 {
+    font-size: 1.2rem;
+  }
+
+  .actions {
+    margin-top: 0.7rem;
+  }
+}
+
+/* A very small phone. */
+@media (max-width: 22rem) {
+  .actions > * {
+    padding-inline: 0.2rem;
+    font-size: 0.85rem;
+  }
+}
+
+/* A phone held sideways: words left, question right. */
+@media (max-width: 63.99rem) and (min-width: 36rem) and (max-height: 36rem) {
+  .wall {
+    min-height: 20rem;
+  }
+
+  .over {
+    padding-top: 5rem;
+  }
+
+  /* Back is on the right here. */
+  .stage[data-close="true"] + .over > .controls {
+    margin-right: 6rem;
+  }
+
+  .overGrid {
+    display: grid;
+    grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    align-items: end;
+  }
+
+  .intro,
+  .cardSlot {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    max-height: 100%;
+  }
+
+  .cardSlot[data-right="true"] {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    width: min(100%, 24rem);
+  }
+
+  .overGrid > .nearby {
+    grid-column: 2;
+    grid-row: 1;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+
+  .ask {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .card .field {
+    height: 9rem;
+  }
+
+  .pads button {
+    min-height: 2.75rem;
+  }
+
+  .card {
+    max-height: calc(100svh - 5.5rem);
+  }
+
+  .song ol {
+    max-height: none;
+  }
+
+  .back {
+    right: 1.25rem;
+    left: auto;
+  }
+
+  /* Beside the full screen button. */
+  .screenBar ~ .back {
+    right: 4.5rem;
+  }
+
+  .wall[data-full="true"] .back {
+    right: auto;
+    left: 1.25rem;
+  }
+
+}
+
+/* The pop-ups' two looks. They rise in as they appear; reduced motion turns that off in globals.css. */
+
+.intro,
+.player,
+.card {
+  --rise: 10px;
+  animation: popup 360ms var(--ease-out-soft) backwards;
+}
+
+/* No fade: Chrome counts text that starts invisible as the page's main content (LCP) only at a later repaint, about half a second late. */
+.intro {
+  animation-name: rise;
+}
+
+@keyframes rise {
+  from {
+    translate: 0 var(--rise);
+  }
+}
+
+@keyframes popup {
+  from {
+    opacity: 0;
+    translate: 0 var(--rise);
+  }
+}
+
+@media (min-width: 64rem) {
+  .card,
+  .intro {
+    padding: 1.5rem 1.6rem 1.6rem;
+    border-radius: 1.25rem;
+    box-shadow: 0 1rem 3rem rgb(7 19 31 / 0.18);
+  }
+
+  .card h2,
+  .intro h2 {
+    font-size: 1.6rem;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+  }
+
+  .cardClose {
+    margin: -0.95rem -1.1rem 0 0;
+  }
+}
+
+/* Shelf of game cases */
+
+.shelf {
+  margin-top: 3rem;
+  border-bottom: 1.1rem solid var(--desk-lip);
+  container-type: inline-size;
+}
+
+/* Positioned so the hidden link text is clipped with its case. */
+.case {
+  position: relative;
+  background: var(--case);
+  color: var(--case-ink);
+}
+
+.spine {
+  background: var(--case-side);
+  letter-spacing: -0.02em;
+}
+
+.spine button {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  height: 100%;
+  padding: 1.1rem 1.25rem;
+  font-size: 1.5rem;
+  font-weight: 800;
+  text-align: left;
+}
+
+.spine button:focus-visible {
+  outline-offset: -6px;
+  outline-color: currentColor;
+}
+
+.front {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 450ms var(--ease-out-soft);
+}
+
+.case[data-open="true"] .front {
+  grid-template-rows: 1fr;
+}
+
+.front > div {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.frontArt {
+  display: block;
+  width: 100%;
+  padding: 1.5rem 1.5rem 0;
+}
+
+.frontText {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1.5rem;
+}
+
+.bandButton {
+  background: var(--case-ink);
+  color: var(--case);
+}
+
+.bandButton:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+@media (min-width: 48rem) {
+  .cases {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.6rem;
+    height: 36rem;
+  }
+
+  .case {
+    display: flex;
+    flex: 0 0 5rem;
+    height: 94%;
+    overflow: hidden;
+    border-radius: 0.6rem 0.6rem 0 0;
+    transition:
+      flex-grow 500ms var(--ease-out-soft),
+      height 300ms var(--ease-out-soft);
+  }
+
+  .case:hover {
+    height: 97%;
+  }
+
+  .case[data-open="true"] {
+    flex-grow: 1;
+    height: 100%;
+  }
+
+  .spine {
+    flex: 0 0 5rem;
+  }
+
+  .spine button {
+    writing-mode: vertical-rl;
+    padding: 1.5rem 0;
+    font-size: 1.9rem;
+  }
+
+  .spine button span:first-child {
+    writing-mode: horizontal-tb;
+  }
+
+  .front {
+    flex: 1;
+    min-width: 0;
+    grid-template-rows: 1fr;
+  }
+
+  .frontInner {
+    display: flex;
+    flex-direction: column;
+    /* Keeps the text from rewrapping while a case slides open. */
+    width: calc(100cqw - 20rem - 1.8rem);
+    height: 100%;
+  }
+
+  .frontArt {
+    flex: 1;
+    min-height: 0;
+    padding: 1.5rem 2rem 0;
+  }
+
+  .frontText {
+    padding: 1.5rem 2rem 2rem;
+  }
+}
+
+/* Things on the desk */
+
+.things {
+  padding-block: 5rem;
+  background: #ffd9cf;
+  color: #33100a;
+}
+
+:global(html.dark) .things {
+  background: #3a1a14;
+  color: #ffe9e3;
+}
+
+.thingList {
+  display: grid;
+  gap: 4rem;
+  margin-top: 3rem;
+}
+
+.thingList li {
+  scroll-margin-top: 6rem;
+}
+
+/* A paper photo, with the thing it's about standing in front of it. */
+.print {
+  --prop: 15rem;
+  position: relative;
+  padding: 0.75rem 0.75rem 3rem;
+  background: #fff;
+  color: #33100a;
+  box-shadow: 0 0.6rem 1.4rem rgb(51 16 10 / 0.18);
+  rotate: -1.2deg;
+}
+
+.thingList li:nth-child(even) .print {
+  rotate: 1.4deg;
+}
+
+.photoSlot {
+  display: grid;
+  aspect-ratio: 4 / 3;
+  padding: 1.25rem;
+  border: 2px dashed #a8593f;
+  background: #fff1ec;
+}
+
+.photoSlot strong,
+.storySlot strong {
+  display: block;
+}
+
+.photoSlot span {
+  max-width: 14rem;
+}
+
+.setup {
+  display: block;
+  width: 100%;
+}
+
+/* Sized by the scene they are drawn in, not as desk props. */
+.setup svg svg {
+  height: 100%;
+}
+
+.thingDrawing {
+  position: absolute;
+  right: 1.25rem;
+  bottom: -0.75rem;
+}
+
+.storySlot {
+  margin-top: 0.75rem;
+  padding: 0.8rem 0.9rem;
+  border: 2px dashed currentColor;
+  border-radius: 0.6rem;
+}
+
+@media (min-width: 44rem) {
+  .things {
+    padding-block: 7rem 8rem;
+  }
+
+  .thingList {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.5rem;
+  }
+
+  .thingList li:nth-child(even) {
+    margin-top: 4rem;
+  }
+
+  .print {
+    --prop: min(15rem, 19vw);
+  }
+}
+
+/* Game */
+
+.game {
+  padding-block: 4rem;
+  background: var(--desk);
+  color: #fff;
+}
+
+.game :focus-visible {
+  outline-color: #fff;
+}
+
+.gameGrid {
+  display: grid;
+  align-items: center;
+  gap: 2rem 4rem;
+}
+
+.scores {
+  display: flex;
+  gap: 2.5rem;
+  margin-top: 1.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.scores dd {
+  font-size: 2.5rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.field {
+  position: relative;
+  height: min(30rem, 62svh);
+  min-height: 20rem;
+  overflow: hidden;
+  border-bottom: 0.75rem solid var(--desk-lip);
+  border-radius: 1.25rem;
+  background: #0993e5;
+  user-select: none;
+}
+
+:global(html.dark) .field {
+  background: #0b5a8f;
+}
+
+/* The page scrolls normally over the field until a round starts. */
+.field[data-playing="true"] {
+  touch-action: none;
+  cursor: none;
+}
+
+.falling {
+  position: absolute;
+  translate: -50% -50%;
+}
+
+.falling svg {
+  width: 3.5rem;
+  height: 3.5rem;
+}
+
+.bag {
+  position: absolute;
+  bottom: 0;
+  translate: -50% 0;
+}
+
+.bag svg {
+  display: block;
+  width: auto;
+  height: 6.5rem;
+}
+
+.startPanel {
+  position: absolute;
+  inset: 0 0 6.5rem;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1.25rem;
+}
+
+@media (min-width: 56rem) {
+  .game {
+    padding-block: 6rem;
+  }
+
+  .gameGrid {
+    grid-template-columns: 1fr 1.25fr;
+  }
+}
+
+/* Lower bands */
+
+.about {
+  background: var(--about);
+  color: var(--about-ink);
+}
+
+.quotes {
+  background: var(--desk);
+  color: #fff;
+}
+
+/* Work page */
+
+.workTop {
+  background: var(--wall);
+  padding: 7rem 0 3rem;
+}
+
+.workTitle {
+  color: var(--name);
+  font-size: clamp(7rem, 22vw, 17rem);
+  font-weight: 900;
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+}
+
+.index li {
+  border-top: 2px solid currentColor;
+}
+
+.index a {
+  display: flex;
+  align-items: baseline;
+  gap: 1.25rem;
+  padding: 0.7rem 0;
+  font-size: 1.35rem;
+}
+
+.index a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.band {
+  background: var(--case);
+  color: var(--case-ink);
+}
+
+.bandGrid {
+  display: grid;
+  align-items: center;
+  column-gap: 4rem;
+}
+
+.bandArt {
+  width: 100%;
+  max-height: 38rem;
+  padding-top: 2.5rem;
+}
+
+@media (min-width: 56rem) {
+  .bandGrid {
+    grid-template-columns: 1.15fr 1fr;
+    min-height: 42rem;
+  }
+
+  .bandArt {
+    padding-block: 3rem;
+  }
+
+  .band:nth-of-type(odd) .bandGrid {
+    grid-template-columns: 1fr 1.15fr;
+  }
+
+  .band:nth-of-type(odd) .bandArt {
+    order: 1;
+  }
+}
+
+.facts {
+  margin-top: 2.25rem;
+  max-width: 32rem;
+}
+
+.facts > div {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: 1rem;
+  padding: 0.8rem 0;
+  border-top: 2px solid color-mix(in srgb, currentColor 30%, transparent);
+}
+
+.facts dt {
+  font-weight: 700;
+}
+
+.facts .missing {
+  margin-top: 0.25rem;
+  padding-inline: 0.9rem;
+  border: 2px dashed currentColor;
+  border-radius: 0.6rem;
+}
+
+/* The LeBron easter egg. The screen turns white once, then he comes up out of it: his picture is white at its edges. */
+.lebron[open] { position: fixed; inset: 0; display: grid; place-items: center; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: #fff; animation: lebron-fade 0.25s ease-out both; }
+.lebron img { width: min(86vw, 70dvh, 560px); height: auto; animation: lebron-in 1.1s 0.25s ease-out both; }
+.lebron iframe { position: absolute; bottom: 0; width: 200px; height: 200px; border: 0; opacity: 0; pointer-events: none; } /* heard, not seen */
+.lebron button { position: absolute; top: 1rem; right: 1rem; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: #111; color: #fff; }
+.lebron :focus-visible { outline-color: #111; }
+@keyframes lebron-fade { from { opacity: 0; } }
+@keyframes lebron-in { from { opacity: 0; scale: 0.8; } }
+@media (prefers-reduced-motion: reduce) {
+  /* !important: globals.css switches every animation off, which would leave a sudden white screen. */
+  .lebron[open] { animation: lebron-fade 1.2s ease both !important; }
+  .lebron img { animation: lebron-fade 1.2s 0.2s ease both !important; }
+}
+
+/* On a phone the speaker is small above a full card, so this one stays low. */
+@media (max-width: 63.99rem) and (orientation: portrait) {
+  .card[data-view="speakers"] {
+    max-height: 32svh;
+  }
+}
+
+/* The visitor, where there is no 3D desk to show them on. */
+.cameraNote {
+  padding-right: 2.5rem;
+}
+
+.character {
+  width: 9rem;
+  aspect-ratio: 1.16 / 0.98;
+  margin: 0.6rem auto 0;
+  background: url("/desk/peek-corner.webp") 0 0 / 1600% 100% no-repeat;
+}
+
+.self {
+  width: 100%;
+  margin-top: 0.6rem;
+  border-radius: 0.6rem;
+  scale: -1 1;
+}
+
+/* The tripod is out of the picture on an upright screen. */
+@media (max-aspect-ratio: 1/1) {
+  .controls [data-wide-only] {
+    display: none;
+  }
+}
+
+/* The rows of the desktop and of My Computer stand on the question box, whatever stands beside it. */
+.overGrid > .apps {
+  flex: none;
+  min-width: 0;
+}
+
+@media (min-width: 64rem) {
+  .overGrid:has(> .apps) {
+    grid-template-rows: minmax(0, 1fr) auto;
+    row-gap: 0.6rem;
+  }
+
+  .overGrid > .apps {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    align-self: end;
+  }
+
+  /* A card stands in the left corner: the row keeps to the right of it. */
+  .overGrid:has(> .cardSlot > div) > .apps {
+    padding-left: 17.5rem;
+  }
+
+  /* Without the 3D desk, or with the video, the card is its full width. */
+  .overGrid:has(> .cardSlot > div:not([data-on-screen="true"])) > .apps {
+    padding-left: 26.5rem;
+  }
+
+  /* A little tighter, so the desktop's apps stay on one line in a wide, short window. */
+  .overGrid > .apps :is(button, a) {
+    padding-inline: 0.7rem;
+  }
+
+  .overGrid:has(> .apps) > .ask {
+    grid-row: 2;
+  }
+
+  .overGrid:has(> .apps) > :is(.intro, .cardSlot) {
+    grid-row: 1 / 3;
+  }
+}
+
+/* A phone held sideways: the card is left of the row. */
+@media (max-width: 63.99rem) and (min-width: 36rem) and (max-height: 36rem) {
+  .overGrid > .apps {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: end;
+    justify-content: safe center;
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+}

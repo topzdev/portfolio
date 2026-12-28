@@ -1,0 +1,264 @@
+/* He peeks over the bottom of the screen with the bubble over his head, and from 80rem up stands in the margin. Only his own shape and the
+   bubble take clicks. Where that is on a link, a field, a button or another of him, data-place makes him smaller or moves him (ChatGuy.tsx). */
+.guy {
+  --m: 5.4rem;
+  --shows: 3.25rem; /* how much of the picture is on the screen */
+  position: fixed;
+  right: 0.25rem;
+  bottom: calc(var(--shows) - var(--height) * var(--m));
+  z-index: 40;
+  width: calc(var(--width) * var(--m));
+  height: calc(var(--height) * var(--m));
+  pointer-events: none;
+}
+
+.me,
+.touch {
+  position: absolute;
+  inset: 0;
+}
+
+.me {
+  background: url("/desk/peek-corner.webp") no-repeat;
+}
+
+.up .touch,
+.asks .bubble {
+  pointer-events: auto;
+}
+
+.bubble {
+  position: absolute;
+  /* Over the middle of his head, which is a little right of the middle of the picture. */
+  left: 0;
+  right: -6%;
+  bottom: calc(100% - 0.25rem);
+  width: max-content;
+  margin-inline: auto;
+  padding: 0.4rem 0.8rem;
+  border-radius: 1rem 1rem 0.25rem 1rem;
+  background: var(--color-action);
+  color: var(--color-on-action);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgb(10 16 22 / 0.25);
+  transform-origin: 50% 100%;
+  opacity: 0;
+  scale: 0;
+  transition: scale 160ms, opacity 160ms;
+}
+
+.asks .bubble {
+  opacity: 1;
+  scale: 1;
+  transition: scale 420ms cubic-bezier(0.34, 1.7, 0.5, 1) 550ms, opacity 120ms 550ms;
+}
+
+.guy:focus-visible {
+  outline: none;
+}
+
+.guy:focus-visible .bubble {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+.guy:hover .bubble {
+  background: var(--color-action-hover);
+}
+
+@media (width >= 80rem) {
+  .guy {
+    --m: 4.5rem;
+    --shows: calc(var(--height) * var(--m));
+    right: 0;
+  }
+
+  .bubble {
+    left: auto;
+    right: 0.25rem;
+    bottom: 104%;
+    margin: 0;
+    transform-origin: 100% 100%;
+  }
+}
+
+/* On the left a line grows to the right, or it would leave the screen. */
+@media (width >= 80rem) {
+  .guy[data-place^="left"]:not([data-place="left low"]) .bubble {
+    left: 0.25rem;
+    right: auto;
+    transform-origin: 0 100%;
+  }
+}
+
+@media (width >= 90rem) {
+  .guy {
+    --m: 9rem;
+    right: 1rem;
+  }
+
+  .bubble {
+    right: 24%;
+    bottom: 100%;
+    padding: 0.5rem 1rem;
+    font-size: 1.0625rem;
+  }
+}
+
+/* A longer line than "Ask me" grows away from the edge of the screen. */
+@media (width < 80rem) {
+  .guy[data-says] .bubble {
+    left: auto;
+    right: 0;
+  }
+
+  .guy[data-says][data-place^="left"] .bubble {
+    left: 0;
+    right: auto;
+  }
+}
+
+/* Out of the way: smaller, on the other side, or low with the bubble beside his head. */
+.guy:is([data-place="small"], [data-place="left small"]) {
+  --m: 3.6rem;
+  --shows: 2.5rem;
+}
+
+.guy:is([data-place="left"], [data-place="left small"], [data-place="left low"]) {
+  right: auto;
+  left: 0.25rem;
+}
+
+.guy:is([data-place="small"], [data-place="left small"]) .bubble {
+  padding: 0.25rem 0.6rem;
+  font-size: 0.8125rem;
+}
+
+@media (width >= 80rem) {
+  .guy:is([data-place="small"], [data-place="left small"]) {
+    --shows: calc(var(--height) * var(--m));
+  }
+}
+
+.guy:is([data-place="low"], [data-place="left low"]) {
+  --m: 3.2rem;
+  --shows: 2rem;
+}
+
+.guy:is([data-place="low"], [data-place="left low"]) .bubble {
+  left: auto;
+  right: 85%;
+  top: 0.25rem;
+  bottom: auto;
+  margin: 0;
+  padding: 0.15rem 0.5rem;
+  font-size: 0.8125rem;
+}
+
+.guy[data-place="left low"][data-place] .bubble {
+  right: auto;
+  left: 90%;
+}
+
+.guy[data-moving] .bubble {
+  opacity: 0;
+  transition: none;
+}
+
+/* On his way up the screen, all of him. Seen even where the button is hidden by then, as at the top of the home page. */
+.guy[data-flying] {
+  --m: 5.4rem;
+  --shows: calc(var(--height) * var(--m));
+  visibility: visible;
+}
+
+@media (width >= 90rem) {
+  .guy[data-flying] {
+    --m: 7.5rem;
+  }
+}
+
+.guy[data-flying] .touch {
+  pointer-events: auto;
+}
+
+.guy[data-flying][data-flying] .bubble {
+  inset: auto auto 90% 38%;
+  margin: 0;
+  padding: 0.4rem 0.8rem;
+  border-radius: 1rem 1rem 1rem 0.25rem;
+  font-size: 0.9375rem;
+  opacity: 1;
+  scale: 1;
+  transform-origin: 0 100%;
+  pointer-events: auto;
+}
+
+/* From the left side he flies to the right. */
+.guy[data-flying][data-place^="left"] :is(.me, .touch) {
+  scale: -1 1;
+}
+
+.guy[data-flying][data-flying][data-place^="left"] .bubble {
+  inset: auto 38% 90% auto;
+  border-radius: 1rem 1rem 0.25rem 1rem;
+  transform-origin: 100% 100%;
+}
+
+/* Back to the top: above his head and his bubble, so that he never has to make way for it. */
+.top {
+  position: fixed;
+  right: 0.75rem;
+  bottom: 6.75rem;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: 0 4px 14px rgb(10 16 22 / 0.18);
+  transition: opacity 200ms, translate 200ms, visibility 200ms, color 150ms, background-color 150ms;
+}
+
+.top:hover {
+  background: var(--color-action);
+  color: var(--color-on-action);
+}
+
+.top[data-hidden] {
+  visibility: hidden;
+  opacity: 0;
+  translate: 0 0.5rem;
+}
+
+@media (width >= 80rem) {
+  .top {
+    bottom: 8rem;
+  }
+}
+
+@media (width >= 90rem) {
+  .top {
+    right: 1.5rem;
+    bottom: 12.75rem;
+  }
+}
+
+/* The small music player floats at the bottom (MusicDock.tsx). He comes to the left, where it is, and stands on it: the rest of him is cut off. */
+:global(body):has(:global([data-dock]:not([data-chatting]))) .guy[data-place^="left"]:not([data-flying]) {
+  bottom: calc(var(--shows) - var(--height) * var(--m) + var(--dock-height, 0px));
+  clip-path: inset(-100vh -100vw calc(var(--height) * var(--m) - var(--shows)) -100vw);
+}
+
+/* On a phone it reaches under the back-to-top button too. */
+@media (width < 40rem) {
+  .top {
+    bottom: calc(6.75rem + var(--dock-height, 0px));
+  }
+}

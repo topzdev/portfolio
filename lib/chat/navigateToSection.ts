@@ -1,48 +1,33 @@
 import { scrollToSection } from "@/lib/utils";
-import type { WebsiteSectionId } from "@/lib/data/websiteContext";
-
-const VALID_SECTION_IDS = new Set<string>([
-  "hero",
-  "about",
-  "skills",
-  "projects",
-  "testimonials",
-  "contact",
-  "footer",
-]);
-
-export function isWebsiteSectionId(id: string): id is WebsiteSectionId {
-  return VALID_SECTION_IDS.has(id);
-}
+import { isSectionId } from "@/lib/data/sections";
 
 export function navigateToWebsiteSection(
   sectionId: string,
-  options?: {
-    pathname?: string;
+  options: {
     closeChat?: () => void;
+    /** Next's router. A full page load would stop the music. */
+    push: (href: string) => void;
   },
 ): void {
-  if (!isWebsiteSectionId(sectionId)) return;
+  if (!isSectionId(sectionId)) return;
 
-  options?.closeChat?.();
+  options.closeChat?.();
 
-  const isHome = !options?.pathname || options.pathname === "/";
-
-  if (isHome) {
+  if (document.getElementById(sectionId)) {
     window.requestAnimationFrame(() => scrollToSection(sectionId));
     return;
   }
 
-  window.location.assign(`/#${sectionId}`);
+  options.push(`/#${sectionId}`);
 }
 
 /** Parse #section-id or /#section-id into a section id, if valid. */
-export function parseSectionHref(href: string): WebsiteSectionId | null {
+export function parseSectionHref(href: string): string | null {
   const trimmed = href.trim();
   const match = /^(?:\/#|#)([a-z-]+)$/.exec(trimmed);
   if (!match) return null;
   const id = match[1];
-  return isWebsiteSectionId(id) ? id : null;
+  return isSectionId(id) ? id : null;
 }
 
 export function isExternalHref(href: string): boolean {

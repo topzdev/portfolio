@@ -3,3 +3,70 @@
 
 [[plugins]]
   package = "@netlify/plugin-nextjs"
+
+# Pictures keep their names when they change, so no "immutable": a day fresh, then checked again in the background.
+[[headers]]
+  for = "/desk/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
+
+[[headers]]
+  for = "/projects/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
+
+[[headers]]
+  for = "/icons/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
+
+[[headers]]
+  for = "/kofi-badge.png"
+  [headers.values]
+    Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
+
+# Form stubs stay reachable but out of search results.
+[[headers]]
+  for = "/__forms.html"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+
+[[headers]]
+  for = "/netlify-form.html"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+
+# Every name the résumé has been published under, so old shared links still open it.
+# 302, not 301: browsers keep a 301, and the newest file is renamed each year.
+[[redirects]]
+  from = "/christian_lugod_resume.pdf"
+  to = "/christian-lugod-resume-2026.pdf"
+  status = 302
+[[redirects]]
+  from = "/christian_lugod_resume.docx"
+  to = "/christian-lugod-resume-2026.pdf"
+  status = 302
+[[redirects]]
+  from = "/christian-lugod-resume.pdf"
+  to = "/christian-lugod-resume-2026.pdf"
+  status = 302
+[[redirects]]
+  from = "/christian-lugod-resume.docx"
+  to = "/christian-lugod-resume-2026.pdf"
+  status = 302
+[[redirects]]
+  from = "/christian-lugod-resume_2025.pdf"
+  to = "/christian-lugod-resume-2026.pdf"
+  status = 302
+[[redirects]]
+  from = "/christian-lugod-resume-2025.pdf"
+  to = "/christian-lugod-resume-2026.pdf"
+  status = 302
+[[redirects]]
+  from = "/christian-lugod-resume-2023.pdf"
+  to = "/christian-lugod-resume-2026.pdf"
+  status = 302
+[[redirects]]
+  from = "/christian-lugod-resume-2022.pdf"
+  to = "/christian-lugod-resume-2026.pdf"
+  status = 302

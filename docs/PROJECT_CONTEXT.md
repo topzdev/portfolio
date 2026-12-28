@@ -1,5 +1,7 @@
 # Project Context
 
+> History: this describes the 2026 rebuild. See the README for how the site works now.
+
 Planning and implementation reference for the portfolio rebuild.
 
 ## Purpose of the Rebuild

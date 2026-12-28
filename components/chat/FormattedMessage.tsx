@@ -51,7 +51,7 @@ function SectionLink({
     <button
       type="button"
       onClick={() => onNavigate?.(sectionId)}
-      className="font-medium text-primary underline decoration-primary/40 underline-offset-2 transition-colors hover:text-primary-light hover:decoration-primary"
+      className="link text-left"
     >
       {label}
     </button>
@@ -103,18 +103,24 @@ function renderInline(
           href={token.href}
           target="_blank"
           rel="noopener noreferrer"
-          className="font-medium text-primary underline decoration-primary/40 underline-offset-2 transition-colors hover:text-primary-light hover:decoration-primary"
+          className="link text-left"
         >
           {token.label}
         </a>
       );
     }
 
+    // Only same-site paths are left. Anything else is shown as plain text.
+    if (!/^\/(?!\/)/.test(token.href)) {
+      return <Fragment key={key}>{token.label}</Fragment>;
+    }
+
     return (
       <a
         key={key}
         href={token.href}
-        className="font-medium text-primary underline decoration-primary/40 underline-offset-2 transition-colors hover:text-primary-light hover:decoration-primary"
+        target="_blank"
+        className="link text-left"
       >
         {token.label}
       </a>

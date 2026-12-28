@@ -1,415 +1,272 @@
 "use client";
 
-import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
-import { usePathname } from "next/navigation";
-import { ChatAssistantIcon } from "@/components/chat/ChatAssistantIcon";
+import Image from "next/image";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { FormattedMessage } from "@/components/chat/FormattedMessage";
+import { Icon } from "@/components/icons/Icons";
+import { useRouter } from "next/navigation";
 import { useChat } from "@/components/providers/ChatProvider";
-import {
-  CHAT_SUGGESTED_QUESTIONS,
-  CHAT_WELCOME_MESSAGE,
-} from "@/lib/data/chatbot";
 import { checkClientRateLimit } from "@/lib/chat/clientRateLimit";
 import { navigateToWebsiteSection } from "@/lib/chat/navigateToSection";
-import {
-  loadStoredChatMessages,
-  saveStoredChatMessages,
-} from "@/lib/chat/storage";
+import { clearStoredChatMessages, loadStoredChatMessages, saveStoredChatMessages } from "@/lib/chat/storage";
 import type { ChatMessage } from "@/lib/chat/types";
 import { useTypewriter } from "@/lib/chat/useTypewriter";
+import { CHAT_SUGGESTED_QUESTIONS, CHAT_WELCOME_MESSAGE } from "@/lib/data/chatbot";
 import { cn } from "@/lib/utils";
 
-export type { ChatMessage } from "@/lib/chat/types";
+const createId = () => `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+const WELCOME: ChatMessage = { id: "welcome", role: "assistant", content: CHAT_WELCOME_MESSAGE };
+const assistantBubble = "max-w-[88%] rounded-2xl rounded-bl-md bg-sky px-4 py-3";
 
-type PortfolioChatProps = {
-  variant?: "widget" | "page";
-  className?: string;
-  onClose?: () => void;
-  fullscreen?: boolean;
-};
-
-type PendingReply = {
-  id: string;
-  text: string;
-};
-
-function createId(): string {
-  return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
-}
-
-function createWelcomeMessage(): ChatMessage {
-  return { id: "welcome", role: "assistant", content: CHAT_WELCOME_MESSAGE };
-}
-
-function AssistantTypingBubble({
+function TypingReply({
   text,
   onComplete,
   onSectionNavigate,
 }: {
   text: string;
   onComplete: () => void;
-  onSectionNavigate?: (sectionId: string) => void;
+  onSectionNavigate: (id: string) => void;
 }) {
-  const completedRef = useRef(false);
-  const handleComplete = useCallback(() => {
-    if (completedRef.current) return;
-    completedRef.current = true;
-    onComplete();
-  }, [onComplete]);
-
-  const displayed = useTypewriter(text, true, handleComplete);
-
+  const displayed = useTypewriter(text, true, onComplete);
   return (
-    <div className="flex justify-start">
-      <div className="max-w-[88%] rounded-2xl rounded-bl-md border border-border bg-surface px-3.5 py-2.5 text-sm leading-relaxed text-ink">
-        <FormattedMessage
-          content={displayed}
-          showCaret
-          onSectionNavigate={onSectionNavigate}
-        />
-      </div>
+    <div className={assistantBubble} aria-hidden>
+      <FormattedMessage content={displayed} showCaret onSectionNavigate={onSectionNavigate} />
     </div>
   );
 }
 
-export function PortfolioChat({
-  variant = "widget",
-  className,
-  onClose,
-  fullscreen = false,
-}: PortfolioChatProps) {
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [ready, setReady] = useState(false);
+export function PortfolioChat({ onClose, className }: { onClose?: () => void; className?: string }) {
+  const [messages, setMessages] = useState<ChatMessage[] | null>(null);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [pendingReply, setPendingReply] = useState<PendingReply | null>(null);
+  const [pending, setPending] = useState<ChatMessage | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const lastSentAtRef = useRef(0);
-  const recentSendsRef = useRef<number[]>([]);
+  const recentSends = useRef<number[]>([]);
+  // Follow new text only while the visitor is at the bottom, so they can scroll up and read.
+  const follow = useRef(true);
+  const lastTop = useRef(0);
 
-  const pathname = usePathname();
-  const { closeChat } = useChat();
+  const { closeChat, isOpen, queued, takeQueued } = useChat();
+  const router = useRouter();
+  const isBusy = isLoading || pending !== null;
 
-  const handleSectionNavigate = useCallback(
-    (sectionId: string) => {
-      navigateToWebsiteSection(sectionId, {
-        pathname: pathname ?? "/",
-        closeChat: variant === "widget" ? closeChat : undefined,
-      });
-    },
-    [closeChat, pathname, variant],
+  const goToSection = useCallback(
+    (id: string) =>
+      navigateToWebsiteSection(id, {
+        // The desktop panel can stay open beside the section it links to.
+        closeChat: window.matchMedia("(max-width: 639px), (max-height: 500px)").matches ? closeChat : undefined,
+        push: router.push,
+      }),
+    [closeChat, router],
   );
 
-  const isPage = variant === "page";
-  const isBusy = isLoading || pendingReply !== null;
-  const showSuggestions =
-    ready &&
-    messages.length === 1 &&
-    messages[0]?.id === "welcome" &&
-    !isBusy;
+  useEffect(() => setMessages(loadStoredChatMessages() ?? [WELCOME]), []);
+
+  const ready = messages !== null;
+  useEffect(() => {
+    // Skip on touch screens, where focusing would pop the keyboard over the chat.
+    if (ready && isOpen && window.matchMedia("(pointer: fine)").matches) {
+      inputRef.current?.focus({ preventScroll: true });
+    }
+  }, [ready, isOpen]);
 
   useEffect(() => {
-    const stored = loadStoredChatMessages();
-    setMessages(stored ?? [createWelcomeMessage()]);
-    setReady(true);
-  }, []);
-
-  useEffect(() => {
-    scrollRef.current?.scrollTo({
-      top: scrollRef.current.scrollHeight,
-      behavior: "smooth",
-    });
-  }, [messages, isLoading, pendingReply, ready]);
-
-  useEffect(() => {
-    if (!pendingReply) return;
-
-    const timer = window.setInterval(() => {
-      scrollRef.current?.scrollTo({
-        top: scrollRef.current.scrollHeight,
-      });
-    }, 80);
-
+    const scroll = () => {
+      if (follow.current) scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight });
+    };
+    scroll();
+    if (!pending) return;
+    const timer = window.setInterval(scroll, 80);
     return () => window.clearInterval(timer);
-  }, [pendingReply]);
+  }, [messages, isLoading, pending, error]);
 
-  const persistMessages = useCallback((nextMessages: ChatMessage[]) => {
-    saveStoredChatMessages(nextMessages);
+  const finishTyping = useCallback(() => {
+    setPending((reply) => {
+      if (reply) {
+        setMessages((current) => {
+          if (!current || current.some((m) => m.id === reply.id)) return current;
+          const next = [...current, reply];
+          saveStoredChatMessages(next);
+          return next;
+        });
+      }
+      return null;
+    });
   }, []);
 
-  const handleTypingComplete = useCallback(() => {
-    if (!pendingReply) return;
+  const sendMessage = useCallback(
+    async (text: string) => {
+      const trimmed = text.trim();
+      if (!trimmed || isBusy || !messages) return;
 
-    const assistantMessage: ChatMessage = {
-      id: pendingReply.id,
-      role: "assistant",
-      content: pendingReply.text,
-    };
+      const limit = checkClientRateLimit(recentSends.current.at(-1) ?? 0, recentSends.current);
+      if (!limit.allowed) {
+        setInput(trimmed);
+        setError(limit.message ?? "Wait a moment, then send again.");
+        return;
+      }
 
-    setMessages((current) => {
-      const next = [...current, assistantMessage];
-      persistMessages(next);
-      return next;
-    });
+      setError(null);
+      setInput("");
+      const now = Date.now();
+      recentSends.current = [...recentSends.current, now].filter((sent) => now - sent < 60_000);
 
-    setPendingReply(null);
-    inputRef.current?.focus();
-  }, [pendingReply, persistMessages]);
+      follow.current = true;
+      // A question that never got an answer is replaced, so sending it again doesn't show it twice.
+      const answered = messages.at(-1)?.role === "user" ? messages.slice(0, -1) : messages;
+      const history = answered
+        .filter((message) => message.id !== WELCOME.id)
+        .slice(-6)
+        .map(({ role, content }) => ({ role, content }));
+      const next: ChatMessage[] = [...answered, { id: createId(), role: "user", content: trimmed }];
+      setMessages(next);
+      saveStoredChatMessages(next);
+      setIsLoading(true);
 
-  const sendMessage = async (text: string) => {
-    const trimmed = text.trim();
-    if (!trimmed || isBusy) return;
-
-    const rateLimit = checkClientRateLimit(
-      lastSentAtRef.current,
-      recentSendsRef.current,
-    );
-
-    if (!rateLimit.allowed) {
-      setError(rateLimit.message ?? "Please wait before sending another message.");
-      return;
-    }
-
-    setError(null);
-    setInput("");
-
-    const now = Date.now();
-    lastSentAtRef.current = now;
-    recentSendsRef.current = [...recentSendsRef.current, now].filter(
-      (timestamp) => now - timestamp < 60_000,
-    );
-
-    const userMessage: ChatMessage = {
-      id: createId(),
-      role: "user",
-      content: trimmed,
-    };
-
-    const nextMessages = [...messages, userMessage];
-    setMessages(nextMessages);
-    persistMessages(nextMessages);
-    setIsLoading(true);
-
-    try {
-      const history = nextMessages
-        .filter((message) => message.id !== "welcome")
-        .map((message) => ({
-          role: message.role,
-          content: message.content,
-        }));
-
-      const response = await fetch("/api/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: trimmed, history }),
-      });
-
-      const data = (await response.json()) as { reply?: string; error?: string };
-
-      if (!response.ok) {
-        if (response.status === 429) {
-          throw new Error(data.error ?? "Too many requests. Please wait a moment.");
+      try {
+        const response = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: trimmed, history }),
+        });
+        const data = (await response.json().catch(() => ({}))) as { reply?: string; error?: string };
+        if (!response.ok || !data.reply) {
+          throw new Error(data.error ?? "The assistant didn’t answer. Try again in a moment.");
         }
-        throw new Error(data.error ?? "Failed to get a response.");
+        const reply: ChatMessage = { id: createId(), role: "assistant", content: data.reply };
+        saveStoredChatMessages([...next, reply]); // or a reload while it types loses it
+        setPending(reply);
+      } catch (reason) {
+        setInput(trimmed);
+        setError(
+          reason instanceof TypeError
+            ? "You seem to be offline. Check your connection and send again."
+            : (reason as Error).message,
+        );
+      } finally {
+        setIsLoading(false);
       }
+    },
+    [isBusy, messages],
+  );
 
-      const reply = data.reply?.trim();
-      if (!reply) {
-        throw new Error("Empty response from assistant.");
-      }
-
-      setPendingReply({ id: createId(), text: reply });
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Something went wrong. Try again.",
-      );
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  useEffect(() => {
+    if (!queued || !messages || isBusy) return;
+    takeQueued();
+    void sendMessage(queued);
+  }, [queued, messages, isBusy, takeQueued, sendMessage]);
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     void sendMessage(input);
   };
 
-  if (!ready) {
-    return (
-      <div
-        className={cn(
-          "flex items-center justify-center border border-border bg-surface-elevated",
-          isPage
-            ? "min-h-[min(70vh,640px)] rounded-2xl"
-            : "h-full rounded-2xl",
-          className,
-        )}
-      >
-        <div className="flex items-center gap-1.5">
-          <span className="h-2 w-2 animate-bounce rounded-full bg-primary [animation-delay:-0.2s]" />
-          <span className="h-2 w-2 animate-bounce rounded-full bg-primary [animation-delay:-0.1s]" />
-          <span className="h-2 w-2 animate-bounce rounded-full bg-primary" />
-        </div>
-      </div>
-    );
-  }
+  const onlyWelcome = messages?.length === 1 && messages[0].id === WELCOME.id;
+  // Six to start with, which fit under the welcome, then two not asked yet under each answer, a new pair each time.
+  const asked = messages?.filter((message) => message.role === "user").map((message) => message.content) ?? [];
+  const notAsked = CHAT_SUGGESTED_QUESTIONS.filter((question) => !asked.includes(question));
+  const turn = (asked.length * 2) % (notAsked.length || 1);
+  const suggestions = onlyWelcome
+    ? CHAT_SUGGESTED_QUESTIONS.slice(0, 6)
+    : messages?.at(-1)?.role === "assistant"
+      ? [...notAsked.slice(turn), ...notAsked.slice(0, turn)].slice(0, 2)
+      : [];
 
   return (
-    <div
-      className={cn(
-        "flex flex-col overflow-hidden border border-border bg-surface-elevated",
-        isPage
-          ? "min-h-[min(70vh,640px)] rounded-2xl shadow-lg"
-          : fullscreen
-            ? "h-full rounded-none border-0 shadow-none"
-            : "h-full rounded-2xl shadow-2xl",
-        className,
-      )}
-    >
-      <header className="flex shrink-0 items-center justify-between gap-3 border-b border-border bg-surface px-4 py-3">
-        <div className="flex min-w-0 items-center gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-            <ChatAssistantIcon className="h-6 w-6" />
-          </span>
-          <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-ink">
-              Portfolio Assistant
-            </p>
-            <p className="truncate text-xs text-ink-muted">
-              Christian Lugod · AI helper
-            </p>
-          </div>
-        </div>
-        {onClose ? (
+    <div className={cn("flex flex-col overflow-hidden bg-surface text-base", className)}>
+      <header className="flex shrink-0 items-center gap-3 border-b border-border px-4 py-3 sm:px-5 sm:py-4 [@media(max-height:500px)]:py-1.5">
+        <span className="h-11 w-11 shrink-0 overflow-hidden rounded-full bg-sky">
+          <Image src="/desk/face.webp" alt="" width={44} height={44} unoptimized />
+        </span>
+        <p className="min-w-0 flex-1 leading-tight">
+          <span className="block font-extrabold tracking-tight">Ask about Christian</span>
+          <span className="block text-sm text-ink-muted">AI assistant, so it can make mistakes</span>
+        </p>
+        {messages && !onlyWelcome && !isBusy ? (
           <button
             type="button"
-            onClick={onClose}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-surface hover:text-ink"
-            aria-label="Close chat"
+            onClick={() => {
+              clearStoredChatMessages();
+              setMessages([WELCOME]);
+              setError(null);
+            }}
+            className="rounded-lg px-2 py-2 text-sm font-semibold text-link hover:bg-sky"
           >
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden>
-              <path
-                d="M4 4l8 8M12 4l-8 8"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-              />
-            </svg>
+            Clear
+          </button>
+        ) : null}
+        {onClose ? (
+          <button type="button" onClick={onClose} aria-label="Close chat" className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-sky">
+            <Icon name="close" />
           </button>
         ) : null}
       </header>
 
       <div
         ref={scrollRef}
-        className="flex-1 space-y-3 overflow-y-auto px-4 py-4"
-        aria-live="polite"
+        onScroll={({ currentTarget: box }) => {
+          // Text growing below fires no scroll event, and our own scrolling only goes down.
+          if (box.scrollHeight - box.scrollTop - box.clientHeight < 8) follow.current = true;
+          else if (box.scrollTop < lastTop.current) follow.current = false;
+          lastTop.current = box.scrollTop;
+        }}
+        className="flex-1 space-y-3 overflow-y-auto overscroll-contain p-4 sm:p-5"
       >
-        {messages.map((message) => (
-          <div
-            key={message.id}
-            className={cn(
-              "flex",
-              message.role === "user" ? "justify-end" : "justify-start",
-            )}
-          >
-            <div
-              className={cn(
-                "max-w-[88%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed",
-                message.role === "user"
-                  ? "rounded-br-md bg-primary text-white"
-                  : "rounded-bl-md border border-border bg-surface text-ink",
-              )}
-            >
-              {message.role === "assistant" ? (
-                <FormattedMessage
-                  content={message.content}
-                  onSectionNavigate={handleSectionNavigate}
-                />
-              ) : (
-                <span className="whitespace-pre-wrap">{message.content}</span>
-              )}
-            </div>
-          </div>
-        ))}
-
-        {showSuggestions ? (
-          <div className="py-4">
-            <p className="mb-2 text-xs font-medium uppercase tracking-wide text-ink-subtle">
-              Suggested questions
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {CHAT_SUGGESTED_QUESTIONS.map((question) => (
-                <button
-                  key={question}
-                  type="button"
-                  onClick={() => void sendMessage(question)}
-                  disabled={isBusy}
-                  className="rounded-full border border-border bg-surface px-3 py-1.5 text-left text-xs text-ink-muted transition-colors hover:border-primary/40 hover:text-primary disabled:opacity-50"
-                >
-                  {question}
-                </button>
-              ))}
-            </div>
-          </div>
-        ) : null}
+        <div role="log" aria-live="polite" className="space-y-3">
+          {messages?.map((message) =>
+            message.role === "user" ? (
+              <p key={message.id} className="ml-auto w-fit max-w-[88%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-action px-4 py-3 text-on-action">
+                {message.content}
+              </p>
+            ) : (
+              <div key={message.id} className={cn(assistantBubble, "w-fit break-words")}>
+                <FormattedMessage content={message.content} onSectionNavigate={goToSection} />
+              </div>
+            ),
+          )}
+        </div>
 
         {isLoading ? (
-          <div className="flex justify-start">
-            <div className="flex items-center gap-1.5 rounded-2xl rounded-bl-md border border-border bg-surface px-4 py-3">
-              <span className="h-2 w-2 animate-bounce rounded-full bg-primary [animation-delay:-0.2s]" />
-              <span className="h-2 w-2 animate-bounce rounded-full bg-primary [animation-delay:-0.1s]" />
-              <span className="h-2 w-2 animate-bounce rounded-full bg-primary" />
-            </div>
-          </div>
+          <p className={cn(assistantBubble, "w-fit text-ink-muted")} role="status">Looking that up…</p>
         ) : null}
+        {pending ? <TypingReply key={pending.id} text={pending.content} onComplete={finishTyping} onSectionNavigate={goToSection} /> : null}
 
-        {pendingReply ? (
-          <AssistantTypingBubble
-            key={pendingReply.id}
-            text={pendingReply.text}
-            onComplete={handleTypingComplete}
-            onSectionNavigate={handleSectionNavigate}
-          />
+        {suggestions.length && !isBusy ? (
+          <ul aria-label="Suggested questions" className="flex flex-wrap gap-2 pt-1">
+            {suggestions.map((question) => (
+              <li key={question}>
+                <button type="button" onClick={() => void sendMessage(question)} className="rounded-xl border border-border px-3 py-2 text-left text-sm transition-[border-color,color,translate] hover:border-action hover:text-link">
+                  {question}
+                </button>
+              </li>
+            ))}
+          </ul>
         ) : null}
+        {error ? <p role="alert" className="text-red-700 dark:text-red-300">{error}</p> : null}
       </div>
 
-      {error ? (
-        <p className="shrink-0 px-4 pb-2 text-xs text-red-600 dark:text-red-400" role="alert">
-          {error}
-        </p>
-      ) : null}
-
-      <form
-        onSubmit={handleSubmit}
-        className="flex shrink-0 items-center gap-2 border-t border-border p-3"
-      >
+      <form onSubmit={handleSubmit} className="relative shrink-0 border-t border-border p-3" style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
         <input
           ref={inputRef}
-          type="text"
+          name="message"
           value={input}
           onChange={(event) => setInput(event.target.value)}
-          placeholder="Ask about skills, projects, experience..."
-          disabled={isBusy}
-          className="min-w-0 flex-1 rounded-xl border border-border bg-surface px-3 py-2.5 text-sm text-ink outline-none transition-colors placeholder:text-ink-subtle focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:opacity-60"
-          aria-label="Chat message"
+          placeholder="Ask a question…"
+          aria-label="Your question"
+          autoComplete="off"
+          maxLength={500}
+          className="field pr-14"
         />
         <button
           type="submit"
           disabled={isBusy || !input.trim()}
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-white transition-colors hover:bg-primary-light disabled:cursor-not-allowed disabled:opacity-50"
-          aria-label="Send message"
+          aria-label="Send"
+          className="absolute right-4.5 top-4.5 flex h-10 w-10 items-center justify-center rounded-lg bg-action text-on-action hover:bg-action-hover disabled:opacity-40"
         >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
-            <path
-              d="M5 12h14M13 6l6 6-6 6"
-              stroke="currentColor"
-              strokeWidth="1.75"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
+          <Icon name="send" />
         </button>
       </form>
     </div>

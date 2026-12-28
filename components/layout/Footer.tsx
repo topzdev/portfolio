@@ -1,158 +1,60 @@
-"use client";
-
-import Link from "next/link";
-import { useRef, type ReactNode } from "react";
 import { GithubContributions } from "@/components/layout/GithubContributions";
-import { FooterIcon, type FooterIconName } from "@/components/icons/FooterIcons";
-import { useStaggerReveal } from "@/lib/animations/useStaggerReveal";
+import { Lifter } from "@/components/layout/Lifter";
+import { FooterIcon } from "@/components/icons/FooterIcons";
 import { profile } from "@/lib/data/profile";
-import {
-  contactLinks,
-  footerQuote,
-  type FooterQuotePart,
-  socialLinks,
-} from "@/lib/data/socials";
-import { cn } from "@/lib/utils";
+import { contactLinks, socialLinks } from "@/lib/data/socials";
+import styles from "./Footer.module.css";
 
-const GITHUB_USERNAME =
-  socialLinks
-    .find((link) => link.platform === "github")
-    ?.url.replace(/\/+$/, "")
-    .split("/")
-    .pop() ?? "topzdev";
-
-const accentClass: Record<NonNullable<FooterQuotePart["accent"]>, string> = {
-  yellow: "text-[#ffd600]",
-  blue: "text-[#a3e1ff]",
-  darkBlue: 'text-[#0993e5]'
-};
-
-function FooterLinkItem({
-  href,
-  label,
-  icon,
-  external = false,
-}: {
-  href: string;
-  label: string;
-  icon: FooterIconName;
-  external?: boolean;
-}) {
-  return (
-    <a
-      href={href}
-      data-footer-icon
-      target={external ? "_blank" : undefined}
-      rel={external ? "noopener noreferrer" : undefined}
-      className="group flex items-center gap-3 text-[#bdbdbd] transition-colors hover:text-white"
-    >
-      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#ffd600]/10 text-[#ffd600] transition-colors group-hover:bg-[#ffd600] group-hover:text-[#151e29]">
-        <FooterIcon name={icon} className="h-5 w-5" />
-      </span>
-      <span className="text-base font-light tracking-wide">{label}</span>
-    </a>
-  );
-}
-
-function FooterLinkColumn({
-  title,
-  children,
-  twoColumn = false,
-}: {
-  title: string;
-  children: ReactNode;
-  twoColumn?: boolean;
-}) {
-  return (
-    <div>
-      <h2 className="mb-6 text-lg font-bold uppercase tracking-wide text-[#dddddd]">
-        {title}
-      </h2>
-      <ul
-        className={cn(
-          "flex flex-col gap-4",
-          twoColumn &&
-            "max-h-[300px] flex-wrap gap-x-8 gap-y-4 sm:max-h-none sm:grid sm:grid-cols-2 sm:gap-x-12",
-        )}
-      >
-        {children}
-      </ul>
-    </div>
-  );
-}
+const linkProps = (url: string) =>
+  url.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {};
 
 export function Footer() {
-  const year = new Date().getFullYear();
-  const linksRef = useRef<HTMLDivElement>(null);
-  useStaggerReveal(linksRef, { selector: "[data-footer-icon]", stagger: 0.1 });
-
   return (
-    <footer id="footer" className="relative overflow-hidden bg-footer text-white">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -left-24 top-[15%] h-[380px] w-[380px] rounded-full bg-[#0094ff]/25 blur-3xl"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -right-16 bottom-0 h-[280px] w-[280px] rounded-full bg-[#fc4040]/10 blur-3xl"
-      />
+    <footer className={`${styles.footer} bg-night text-white`}>
+      <div className="wrap">
+        <div className={`${styles.text} flex flex-col justify-between gap-7 lg:gap-5 lg:pt-6 xl:gap-10 xl:pt-16`}>
+        <GithubContributions username="topzdev" className={`${styles.count} flex flex-col justify-center`} />
 
-      <div className="container-narrow relative z-[1] px-5 py-20 sm:px-8 lg:px-12">
-        <blockquote className="max-w-[60%] text-[1.75rem] font-medium leading-[1.6] sm:text-[2rem] lg:text-[2.125rem]">
-          {footerQuote.parts.map((part, index) =>
-            part.accent ? (
-              <span key={index} className={cn(accentClass[part.accent], part.className)}>
-                {part.text}
-              </span>
-            ) : (
-              <span key={index}>{part.text}</span>
-            ),
-          )}
-        </blockquote>
-
-        {/* <div className="mt-10">
-          <GithubContributions username={GITHUB_USERNAME} />
-        </div> */}
-
-        <div ref={linksRef} className="mt-14 flex flex-col gap-16 lg:flex-row lg:gap-20">
-          <FooterLinkColumn title="Contacts">
-            {contactLinks.map((link) => (
-              <li key={link.href} className="list-none">
-                <FooterLinkItem
-                  href={link.href}
-                  label={link.label}
-                  icon={link.icon as FooterIconName}
-                />
-              </li>
-            ))}
-          </FooterLinkColumn>
-
-          <FooterLinkColumn title="Social Links" twoColumn>
-            {socialLinks.map((link) => (
-              <li key={link.platform} className="list-none">
-                <FooterLinkItem
+        <div className="grid gap-5 xl:gap-8 min-[90rem]:grid-cols-[minmax(0,1fr)_auto] min-[90rem]:items-center">
+          <ul className="grid justify-items-start gap-1">
+            {contactLinks.map((link, index) => (
+              <li key={link.label}>
+                <a
                   href={link.url}
-                  label={link.label}
-                  icon={link.icon as FooterIconName}
-                  external
-                />
+                  className={`flex min-h-12 items-center gap-3 hover:text-spark ${
+                    index === 0
+                      ? "text-[clamp(1.15rem,5.4vw,2.5rem)] lg:text-[2rem] font-bold tracking-tight"
+                      : "text-xl font-semibold text-white/85"
+                  }`}
+                >
+                  <FooterIcon name={link.icon} className="h-[1em] w-[1em] shrink-0" />
+                  {link.label}
+                </a>
               </li>
             ))}
-          </FooterLinkColumn>
+          </ul>
+          <ul className="grid grid-cols-2 gap-3 lg:max-xl:gap-2 sm:grid-cols-4 min-[90rem]:grid-cols-2">
+            {socialLinks.map((link) => (
+              <li key={link.label}>
+                <a
+                  href={link.url}
+                  {...linkProps(link.url)}
+                  className="flex min-h-14 items-center gap-2.5 rounded-2xl bg-night/75 ring-1 ring-white/15 px-4 lg:max-xl:px-3 min-[90rem]:px-5 font-semibold transition-colors hover:bg-night hover:text-spark min-[90rem]:min-w-40"
+                >
+                  <FooterIcon name={link.icon} className="h-5 w-5 shrink-0" />
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
 
-        <p className="mt-24 text-xl text-white/80 sm:mt-28">
-          <span className="text-[#ffd600]">Designed</span> and{" "}
-          <span className="text-[#a3e1ff]">Developed</span> by{" "}
-          <Link
-            href="/"
-            className="font-bold text-[#0993e5] transition-opacity hover:opacity-80"
-          >
-            {profile.name}
-          </Link>{" "}
-          © {year}
+        <p className="border-t border-white/10 pt-6 text-sm text-white/70">
+          Designed and built by {profile.name}, © {new Date().getFullYear()}
         </p>
+        </div>
       </div>
+      <Lifter />
     </footer>
   );
 }
