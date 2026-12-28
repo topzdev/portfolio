@@ -106,7 +106,7 @@ Type: Work Project
 Role: Full Stack Web Developer
 Technologies: PHP, Laravel, CodeIgniter, MySQL, HTML, jQuery, CSS
 Description:
-E-commerce platform for bulk blank shirt sales.
+E-commerce platform for blank shirt sales.
 
 Video Job Portal
 Type: Work Project
@@ -120,7 +120,7 @@ Type: Work Project
 Role: Full Stack Web and Mobile Developer
 Technologies: Nest.js, LLM, React, React Native, Expo, Next.js, Tailwind CSS
 Description:
-AI assistant tool for doctors and nurses across web and mobile experiences.
+AI assistant tool for healthcare workers across web and mobile experiences.
 
 Employee Management Tool
 Type: Work Project
