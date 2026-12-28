@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { KOFI } from "@/lib/data/kofi";
 import { Icon } from "@/components/icons/Icons";
+import { ShareButton } from "@/components/layout/ShareButton";
 import { SiteLogo } from "@/components/layout/SiteLogo";
 import { useTheme } from "@/components/providers/ThemeProvider";
 import { cn } from "@/lib/utils";
@@ -56,7 +57,7 @@ export function Header({ links = LINKS, home = "/", action }: { links?: typeof L
       )}
     >
       <div className={cn(
-        "wrap flex h-16 items-center gap-2",
+        "wrap flex h-16 items-center gap-2 md:max-[52rem]:gap-1",
         hasAction && "max-[26rem]:gap-0 max-[26rem]:px-2 max-[22rem]:px-1",
       )}>
         <SiteLogo href={home} compact={hasAction} />
@@ -64,7 +65,7 @@ export function Header({ links = LINKS, home = "/", action }: { links?: typeof L
           <ul className="flex">
             {links.map((link) => (
               <li key={link.href}>
-                <Link href={link.href} className="block rounded-lg px-3 py-2 font-medium hover:text-link">{link.label}</Link>
+                <Link href={link.href} className="block rounded-lg px-3 py-2 font-medium hover:text-link md:max-[52rem]:px-1.5">{link.label}</Link>
               </li>
             ))}
           </ul>
@@ -79,6 +80,7 @@ export function Header({ links = LINKS, home = "/", action }: { links?: typeof L
           {badge}
         </a>}
         {action}
+        <ShareButton className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full hover:text-link" />
         <button
           type="button"
           onClick={toggleTheme}

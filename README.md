@@ -60,6 +60,11 @@ site after it is rebuilt and published.
 After a build, `bun scripts/check-seo.ts` checks every page's title, description, address, share picture,
 structured data and place in the sitemap. New pages get theirs from `pageMeta` in `lib/seo.ts`.
 
+## The Share buttons
+
+`lib/share.ts` decides what a Share button does: phones share `public/share-video.mp4` and the link, or only the
+link, and computers get a small menu. After a change, run `bun scripts/check-share.ts`.
+
 ## Add music
 
 Put audio files in `public/music`, named `Artist - Title.mp3`. Start a name with `01 ` to set the

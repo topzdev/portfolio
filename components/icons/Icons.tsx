@@ -19,6 +19,8 @@ const STROKES = {
   menu: "M4 8h16M4 16h16",
   expand: "M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5",
   shrink: "M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5",
+  share: "M12 15V3.5M8 7.5l4-4 4 4M8 10.5H5.5v10h13v-10H16",
+  link: "M10 14a4 4 0 005.7 0l3.6-3.6a4 4 0 00-5.7-5.7L12 6.3M14 10a4 4 0 00-5.7 0l-3.6 3.6a4 4 0 005.7 5.7L12 17.7",
   reset: "M4 5v5h5M4.6 10a8 8 0 11-.6 4",
 } as const;
 
