@@ -15,11 +15,22 @@
 .me,
 .touch {
   position: absolute;
-  inset: 0;
+  inset: 0 0 calc(var(--below) * var(--m) * -1);
 }
 
 .me {
   background: url("/desk/peek-corner.webp") no-repeat;
+}
+
+/* Ducked, he would still be seen through Safari's toolbar. */
+.guy:is(:not(.up), [data-moving]):not([data-flying]) .me {
+  translate: 0 7rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .guy:not([data-flying]) .me {
+    transition: translate 600ms;
+  }
 }
 
 .up .touch,

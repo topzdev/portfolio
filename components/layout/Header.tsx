@@ -25,6 +25,8 @@ export function Header({ links = LINKS, home = "/", action }: { links?: typeof L
   const { resolvedTheme, toggleTheme } = useTheme();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [below, setBelow] = useState(false); // the top of the page is past the strip behind the clock (draft.module.css)
+  const [away, setAway] = useState(false); // on phones: gone on the way down, back on the way up
   const menuButton = useRef<HTMLButtonElement>(null);
 
   // An extra action leaves no room for the full links until a wider screen.
@@ -32,7 +34,17 @@ export function Header({ links = LINKS, home = "/", action }: { links?: typeof L
   const hideOnWide = hasAction ? "lg:hidden" : "md:hidden";
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    let before = window.scrollY;
+    const onScroll = () => {
+      // iPhones bounce past both ends, which is not the visitor turning around.
+      const y = Math.max(0, Math.min(window.scrollY, document.documentElement.scrollHeight - window.innerHeight));
+      setScrolled(y > 24);
+      setBelow(y > 96);
+      if (y <= 64) setAway(false);
+      else if (Math.abs(y - before) > 6) setAway(y > before);
+      else return;
+      before = y;
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -51,14 +63,20 @@ export function Header({ links = LINKS, home = "/", action }: { links?: typeof L
 
   return (
     <header
+      data-scrolled={below || undefined}
       className={cn(
-        "fixed inset-x-0 top-0 z-30 border-b pt-[env(safe-area-inset-top)] transition-colors print:hidden",
-        scrolled || open ? "border-border bg-surface" : "border-transparent",
+        "fixed inset-x-0 top-0 z-30 border-b pt-[env(safe-area-inset-top)] transition-[color,background-color,border-color,opacity,translate] print:hidden",
+        // On phones it floats, also at the top of the page: Safari paints the strip behind the clock solid for good
+        // once anything fixed and wide has been within 4px of the top edge, even if it is see-through.
+        "max-lg:top-[calc(0.75rem+env(safe-area-inset-top))] max-lg:right-[max(0.5rem,env(safe-area-inset-right))] max-lg:left-[max(0.5rem,env(safe-area-inset-left))] max-lg:rounded-2xl max-lg:border max-lg:pt-0",
+        scrolled || open ? "border-border bg-surface max-lg:shadow-lg" : "border-transparent",
+        // It fades and stays under those 4px. The keyboard still gets to it.
+        away && !open && "max-lg:not-has-focus-visible:pointer-events-none max-lg:not-has-focus-visible:-translate-y-1.5 max-lg:not-has-focus-visible:opacity-0",
       )}
     >
       <div className={cn(
-        "wrap flex h-16 items-center gap-2 md:max-[54rem]:gap-1",
-        hasAction && "max-[26rem]:gap-0 max-[26rem]:px-2 max-[22rem]:px-1",
+        "wrap flex h-16 items-center gap-2 max-lg:h-14 max-lg:px-3 sm:max-lg:px-6 md:max-[54rem]:gap-1",
+        hasAction && "max-[26rem]:gap-0 max-[22rem]:px-1",
       )}>
         <SiteLogo href={home} compact={hasAction} />
         <nav aria-label="Main" className={cn("hidden", hasAction ? "lg:block" : "md:block")}>
@@ -106,8 +124,8 @@ export function Header({ links = LINKS, home = "/", action }: { links?: typeof L
           <Icon name={open ? "close" : "menu"} className="h-6 w-6" />
         </button>}
       </div>
-      <nav id="mobile-menu" aria-label="Main" hidden={!open} className={cn("max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-border", hideOnWide)}>
-        <ul className="wrap py-3">
+      <nav id="mobile-menu" aria-label="Main" hidden={!open} className={cn("max-h-[calc(100dvh-4rem)] max-lg:max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain border-t border-border", hideOnWide)}>
+        <ul className="wrap py-3 max-lg:px-3 sm:max-lg:px-6">
           {links.map((link) => (
             <li key={link.href}>
               <Link href={link.href} onClick={() => setOpen(false)} className="block py-3 text-xl font-semibold">{link.label}</Link>

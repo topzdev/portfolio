@@ -368,9 +368,10 @@ export function ChatGuy({ here, onClick, ref }: { here: boolean; onClick: () => 
     if (await pictures) {
       const { scene, play, line } = REACTIONS.fly;
       const side = button.dataset.place?.startsWith("left") ? 1 : -1;
-      const { width, above } = SCENES.fly.size;
+      const { width, above, below } = SCENES.fly.size;
       button.style.setProperty("--width", `${width}`);
       button.style.setProperty("--height", `${above}`);
+      button.style.setProperty("--below", `${below}`);
       touch.style.clipPath = outlines.fly;
       button.dataset.flying = "";
       delete button.dataset.moving;
@@ -390,6 +391,7 @@ export function ChatGuy({ here, onClick, ref }: { here: boolean; onClick: () => 
       leave.cancel();
       button.style.setProperty("--width", `${size.width}`);
       button.style.setProperty("--height", `${size.above}`);
+      button.style.setProperty("--below", `${size.below}`);
       touch.style.clipPath = outlines.corner;
       delete button.dataset.flying;
     } else if (!taken) window.scrollTo({ top: 0 });
@@ -421,7 +423,7 @@ export function ChatGuy({ here, onClick, ref }: { here: boolean; onClick: () => 
         aria-haspopup="dialog"
         aria-label="Ask me: open the AI assistant"
         className={cn(styles.guy, up && styles.up, ready && (here || focused) && styles.asks, "print:hidden")}
-        style={{ "--width": size.width, "--height": size.above } as CSSProperties}
+        style={{ "--width": size.width, "--height": size.above, "--below": size.below } as CSSProperties}
       >
         <span ref={me} className={styles.me} style={{ backgroundSize: `${SCENES.corner.count * 100}% 100%`, backgroundPositionX: 0 }} />
         <span className={styles.touch} style={{ clipPath: outlines.corner }} />

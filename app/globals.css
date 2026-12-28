@@ -79,6 +79,11 @@ html.dark {
     line-height: 1.6;
   }
 
+  /* The chat page, also behind the clock and the toolbar of an iPhone. */
+  body:has(main.bg-sky) {
+    @apply bg-sky;
+  }
+
   h1,
   h2,
   h3 {

@@ -20,6 +20,24 @@
   --book-ink: #2a2118;
   --book-source: #6f4f18;
   overflow-x: clip;
+  background: var(--color-surface);
+}
+
+/* Safari's strip behind the clock has the colour of the body at the top of the page, so there it is the colour of the picture's top edge. Only there: it also shows where a fast scroll is ahead of the drawing. */
+:global(body):not(:has(header[data-scrolled])):has(.wall) {
+  background: #ece8e0;
+}
+
+:global(html.dark body):not(:has(header[data-scrolled])):has(.wall) {
+  background: #140d09;
+}
+
+:global(body):not(:has(header[data-scrolled])):has(.workTop) {
+  background: #0993e5;
+}
+
+:global(html.dark body):not(:has(header[data-scrolled])):has(.workTop) {
+  background: #0b2f4d;
 }
 
 :global(html.dark) .page {
@@ -159,7 +177,7 @@
   }
 }
 
-/* Keeps the header readable over whatever the camera looks at. Solid at the very top: iPhones paint the strip behind the clock in that colour (themeColor in page.tsx is the same). */
+/* Keeps the header readable over whatever the camera looks at. Solid at the very top, in the colour of the strip behind the clock (body above, and themeColor in page.tsx). */
 .stage::after {
   content: "";
   position: absolute;
@@ -247,7 +265,7 @@
 
 /* Over the whole page. The section keeps its place in the page behind it, so nothing below moves. */
 .wall[data-full="true"] {
-  --foot: env(safe-area-inset-bottom);
+  --foot: calc(var(--under) + 0.75rem + env(safe-area-inset-bottom));
   z-index: 60;
 }
 
@@ -255,12 +273,9 @@
   position: fixed;
 }
 
-.wall[data-full="true"] > .stage {
+/* Both higher than the screen on an iPhone, or Safari takes them for bars and keeps its strips solid, also after this has closed. */
+.wall[data-full="true"] > :is(.stage, .over) {
   bottom: calc(var(--under) * -1);
-}
-
-.wall[data-full="true"] > .over {
-  bottom: 0;
 }
 
 .wall[data-full="true"] .stage::after,
@@ -3001,7 +3016,7 @@
   width: 9rem;
   aspect-ratio: 1.16 / 0.98;
   margin: 0.6rem auto 0;
-  background: url("/desk/peek-corner.webp") 0 0 / 1600% 100% no-repeat;
+  background: url("/desk/peek-corner.webp") 0 0 / 1600% auto no-repeat;
 }
 
 .self {
