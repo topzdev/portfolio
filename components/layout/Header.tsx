@@ -80,7 +80,8 @@ export function Header({ links = LINKS, home = "/", action }: { links?: typeof L
           {badge}
         </a>}
         {action}
-        <ShareButton className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full hover:text-link" />
+        {/* In the menu where there is one. */}
+        <ShareButton className={cn("h-11 w-11 shrink-0 items-center justify-center rounded-full hover:text-link", !links.length ? "flex" : hasAction ? "hidden lg:flex" : "hidden md:flex")} />
         <button
           type="button"
           onClick={toggleTheme}
@@ -112,6 +113,8 @@ export function Header({ links = LINKS, home = "/", action }: { links?: typeof L
               <Link href={link.href} onClick={() => setOpen(false)} className="block py-3 text-xl font-semibold">{link.label}</Link>
             </li>
           ))}
+          {/* The menu stays open behind the share panel, so the focus can come back to this button. */}
+          <li><ShareButton className="flex w-full items-center gap-3 py-3 text-left text-xl font-semibold">Share</ShareButton></li>
           {links.length > 0 && <li>
             <a href={KOFI} target="_blank" rel="noopener" onClick={() => setOpen(false)} className="block w-fit rounded-xl py-3">
               {badge}

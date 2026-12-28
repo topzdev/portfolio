@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { FacebookIcon, LinkedInIcon } from "@/components/icons/FooterIcons";
 import { Icon } from "@/components/icons/Icons";
 import { SHARE_PAGES, SHARED, videoToShare, wayToShare, type Way } from "@/lib/share";
@@ -21,7 +22,7 @@ const getVideo = () => (video ??= fetch("/share-video.mp4").then(async (response
 const share = (data: ShareData) => navigator.share(data).then(() => true, (error) => error?.name === "AbortError");
 
 /** The site in the visitor's own share menu, with the video where that is possible. Computers get a small menu. */
-export function ShareButton({ className }: { className?: string }) {
+export function ShareButton({ className, children }: { className?: string; children?: ReactNode }) {
   const [way, setWay] = useState<Way | null>(null);
 
   const start = async () => {
@@ -34,8 +35,10 @@ export function ShareButton({ className }: { className?: string }) {
     <>
       <button type="button" onClick={start} aria-label="Share this site" className={className}>
         <Icon name="share" />
+        {children}
       </button>
-      {way && <SharePanel way={way} onClose={() => setWay(null)} />}
+      {/* Not inside the menu of the header: that disappears when a phone is turned, and an open dialog in it would leave the page stuck. */}
+      {way && createPortal(<SharePanel way={way} onClose={() => setWay(null)} />, document.body)}
     </>
   );
 }
