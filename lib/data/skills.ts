@@ -8,7 +8,7 @@ export type Skill = {
 };
 
 /** The desk's own app icon as an SVG data URL, so these chips match the pretend apps. */
-function deskIcon(name: string): string {
+export function deskIcon(name: string): string {
   const [back, front, line, filled] = GLYPHS[name];
   const shape = filled
     ? `<path d="${line}" fill="${front}" fill-rule="evenodd" transform="translate(${12 - 12 * filled} ${12 - 12 * filled}) scale(${filled})"/>`

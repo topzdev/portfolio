@@ -633,7 +633,7 @@ export async function createHome(canvas: HTMLCanvasElement, { small, onPick, onH
     const upright = shape < 1;
     aim.aside = upright || view === "home" || view === "computer" || view === "work" || view === "screen" || view === "sulk" ? 0 : ASIDE;
     // On a phone the PC and the laptop sit lower, or my boi on the one and the screen of the other are under the header.
-    aim.up = upright ? (view === "home" ? 0.14 : view === "pc" || view === "laptop" || view === "computer" ? 0.07 : 0.17) : view === "home" ? 0 : view === "screen" || view === "computer" ? 0.08 : 0.015; // the chips are under the computer
+    aim.up = upright ? (view === "home" ? 0.14 : view === "pc" || view === "laptop" || view === "computer" ? 0.07 : 0.17) : view === "home" ? 0 : view === "screen" || view === "computer" || view === "awards" ? 0.08 : 0.015; // the chips are under these
     const place = view === wearing ? SONG_VIEW : VIEWS[view];
     if (place) {
       const [from, to] = place[upright ? 1 : 0];
@@ -1028,8 +1028,9 @@ export async function createHome(canvas: HTMLCanvasElement, { small, onPick, onH
     }
     let nearest = Infinity, thing: Thing | null = null;
     const upClose = view === "figures" || view in heroes;
+    const atShelf = view === "awards" || ON_SHELF.includes(view);
     for (const [name, box] of targets) {
-      if (name in heroes && !upClose) continue; // from further away they answer together
+      if ((name in heroes && !upClose) || (ON_SHELF.includes(name) && !atShelf)) continue; // from further away they answer together
       if (SPREAD.includes(view) ? name === "certificates" : SCHOOL.includes(name)) continue; // one stack, or each on its own
       if ((name === view && !own && name !== "wide" && name !== "window" && !BEHIND.includes(name) && name !== "clawd" && !ON_SHELF.includes(name)) || name === wearing) continue; // open already, or not on the desk
       if (((!me.me.visible || unseen) && (name === "me" || name === "chair")) || (!boi.thing.visible && name === "clawd")) continue; // out of the picture

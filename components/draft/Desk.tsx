@@ -25,6 +25,7 @@ import { useFullScreen } from "@/components/draft/useFullScreen";
 import { usePlaceholder } from "@/lib/chat/usePlaceholder";
 import { CHAT_PLACEHOLDER_QUESTIONS } from "@/lib/data/chatbot";
 import { understand } from "@/lib/alexa";
+import { deskIcon } from "@/lib/data/skills";
 import { profile } from "@/lib/data/profile";
 import { passages, type Passage } from "@/lib/data/verses";
 import { FAVOURITES_PLAYLIST } from "@/lib/data/tracks";
@@ -61,6 +62,14 @@ function Loading({ step, done, total, name }: { step: LoadStep; done: number; to
 const MAIN: Thing[] = ["me", "pc", "phone", "laptop", "coffee", "desk", "awards", "clawd"];
 /** What is in the picture of the whole computer, left to right and top to bottom. */
 const ON_COMPUTER: Thing[] = ["wide", "wideArm", "tall", "tallArm", "webcam", "clawd", "pc", "speakers", "keyboard", "mouse", "mousepad", "phone", "gamepad", "clock", "echo", "earbuds", "headphones", "wallet", "coffee", "laptop", "figures", "plant", "lights", "awards", "camera"];
+/** These hold several things. In 3D the camera only flies there and each thing gets a button: its card opens when that is pressed. */
+const INSIDE: Partial<Record<View, readonly Thing[]>> = {
+  awards: [...PLAQUES.filter((name) => !SCHOOL.includes(name)), "certificates", "bible", "mastery"],
+  certificates: PLAQUES.filter((name) => SCHOOL.includes(name)),
+  figures: HEROES,
+  bedroom: ["fan", "aircon"],
+  window: [],
+};
 const WEARABLE: View[] = ["headphones", "earbuds"];
 /** The card has the list of songs while the camera is at one of these. */
 const SONG_VIEWS: View[] = [...WEARABLE, "speakers"];
@@ -71,6 +80,12 @@ const DOING: Partial<Record<Thing, Plan>> = { camera: "film", me: "flex", phone:
 
 /** Said wherever the links are: only some of them earn. */
 const EARNS = "I may earn a small commission if you buy through my Shopee or TikTok links.";
+
+/** The picture of a thing on my desk, in lines. */
+const Drawing = ({ name }: { name: string }) => <svg viewBox="0 0 24 24" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={thingIcon(name)} /></svg>;
+/** The icon of an app, as on the 3D desktop. */
+// eslint-disable-next-line @next/next/no-img-element
+const AppIcon = ({ name }: { name: string }) => <img src={deskIcon(name)} alt="" width={22} height={22} />;
 
 /** Where to buy it: a bag, which opens a button for each store. */
 function Stores({ item }: { item: (typeof shop)[number] }) {
@@ -182,6 +197,7 @@ export function Desk() {
   const [loading, setLoading] = useState<{ step: LoadStep; done: number; total: number; name: string } | null>(null); // null until the 3D is on its way
   const [on, setOn] = useState(true);
   const [view, setView] = useState<View>("home");
+  const [about, setAbout] = useState(false); // the card of a view that opens with buttons
   const [light, setLight] = useState<keyof typeof LIGHTS>("RGB");
   const [app, setApp] = useState<AppId | null>(null);
   const [curtain, setCurtain] = useState(true);
@@ -216,6 +232,7 @@ export function Desk() {
     if (next !== "home" && next !== view && !refocus.current) keepFocus("[data-back]");
     setTip("");
     setStealing(false);
+    setAbout(false);
     // What is opened while the whole computer is on show goes back there, and so does what is opened from that.
     if (next === "home" || next === "computer") fromComputer.current = null;
     else if (view === "computer") fromComputer.current = next;
@@ -265,12 +282,18 @@ export function Desk() {
   const cardBox = useRef<HTMLDivElement>(null);
   useEffect(() => {
     cardBox.current?.scrollTo(0, 0); // braces: newer Chrome returns a promise, which React would call on the next change
-  }, [view, app, stealing]);
+  }, [view, app, stealing, about]);
   const back = () => {
-    // One certificate goes back to all of them side by side, and those to the desk.
-    if (SCHOOL.includes(view)) {
-      keepFocus(`[data-school="${view}"]`);
-      return go("mouse", "certificates");
+    if (about) {
+      keepFocus("[data-about]");
+      return setAbout(false);
+    }
+    // One of several goes back to where they are together, and that to the desk.
+    const around = (Object.keys(INSIDE) as View[]).find((name) => INSIDE[name]?.includes(view as Thing));
+    if (around && live) {
+      keepFocus(`[data-chip="${view}"]`);
+      (document.activeElement as HTMLElement | null)?.blur(); // Back stays in this view, and focus belongs on the chip
+      return go("mouse", around);
     }
     setApp(null);
     home.current?.show("code");
@@ -480,13 +503,13 @@ export function Desk() {
     input.value = "";
   };
 
-  const card: (typeof CARDS)[Thing] | null = view === "coffee" && filled ? { title: "My cup is full!", lines: [`A donation just came in, so here is a fresh ${DRINKS[filled].name}. Thank you, now I can fix one more bug.`, "Still thirsty, lol. Want to pour another one?"] } : view in CARDS ? CARDS[view as Thing] : app && app !== "Wallpaper" ? APPS[app] : null;
+  const inside = live ? INSIDE[view] : undefined;
+  const card: (typeof CARDS)[Thing] | null = inside && !about ? null : view === "coffee" && filled ? { title: "My cup is full!", lines: [`A donation just came in, so here is a fresh ${DRINKS[filled].name}. Thank you, now I can fix one more bug.`, "Still thirsty, lol. Want to pour another one?"] } : view in CARDS ? CARDS[view as Thing] : app && app !== "Wallpaper" ? APPS[app] : null;
   const sold = stealing ? shop : shop.filter(({ thing }) => thing === view);
   const titled = stealing ? null : sold.find(({ line }) => !line); // the title names it, so its shops go beside that
   const lineItem = (line: string) => <Line key={line} line={line} item={sold.find((item) => item.line && line.startsWith(item.line))} />;
   const from = card?.fold?.from ?? card?.lines.length ?? 0; // the lines before it are always open
   const liftButton = live && <button type="button" onClick={lift}>{standing ? "Sit Down" : "Stand Up"}</button>;
-  const powerButton = live && <button type="button" {...warns(on)} onClick={() => power(!on)}>{on ? "Turn the PC off" : "Turn the PC on"}</button>;
 
   return (
     <section ref={wall} id="top" className={styles.wall} data-full={full}>
@@ -531,12 +554,12 @@ export function Desk() {
         {/* With the 3D desk the things themselves are the buttons. These are for the keyboard and screen readers. Without 3D everyone sees the main ones. */}
         <ThingRow still={still} home={view === "home"}>
           {live && <button type="button" data-thing="computer" aria-pressed={view === "computer"} onClick={showComputer}>My Computer</button>}
-          <button type="button" data-thing="screen" aria-pressed={view === "screen"} onClick={() => openApp(null)}>My desktop</button>
+          <button type="button" data-thing="screen" aria-pressed={view === "screen"} onClick={() => openApp(null)}>{still && <Drawing name="wide" />}My desktop</button>
           {THINGS.filter((name) => !still || all || MAIN.includes(name) || name === view).map((name) => (
-            <button key={name} type="button" data-thing={name} aria-pressed={view === name} onClick={() => open(name)}>{CARDS[name].title}</button>
+            <button key={name} type="button" data-thing={name} aria-pressed={view === name} onClick={() => open(name)}>{still && <Drawing name={name} />}{CARDS[name].title}</button>
           ))}
           {live && <button type="button" data-thing="sulk" {...warns(on)} onClick={pressCase}>{on ? "Press the power button on my PC case (off)" : "Press the power button on my PC case (on)"}</button>}
-          {still && <button type="button" aria-expanded={all} onClick={() => setAll(!all)}>{all ? "Show less" : "Show everything"}</button>}
+          {still && <button type="button" aria-expanded={all} onClick={() => setAll(!all)}><Drawing name="more" />{all ? "Show less" : "Show everything"}</button>}
         </ThingRow>
         <p role="status" className="sr-only">{tip}</p>
         <div className={styles.overGrid}>
@@ -544,29 +567,38 @@ export function Desk() {
           {view === "screen" && (
             <div className={`${styles.controls} ${styles.apps}`} role="group" aria-label="Apps on my desktop">
               {/* A click on the main monitor opens this desktop, so what it is has a button here. */}
-              {(!app || app === "Wallpaper") && <button type="button" onClick={() => open("wide")}>ⓘ {CARDS.wide.title}</button>}
+              {(!app || app === "Wallpaper") && <button type="button" onClick={() => open("wide")}><Drawing name="about" />{CARDS.wide.title}</button>}
               {APP_NAMES.filter((name) => live || name !== "Wallpaper").map((name) => (
-                <button key={name} type="button" data-app={name} data-on-screen={live && (isGame(app) || musicOn)} aria-pressed={app === name} onClick={() => openApp(name)}>{name}</button>
+                <button key={name} type="button" data-app={name} data-on-screen={live && (isGame(app) || musicOn)} aria-pressed={app === name} onClick={() => openApp(name)}><AppIcon name={name} />{name}</button>
               ))}
               {STACK.map(({ name, url }) => (
-                <a key={name} href={url} target="_blank" rel="noopener" data-on-screen={live} aria-label={`${name} website`}>{name} ↗</a>
+                <a key={name} href={url} target="_blank" rel="noopener" data-on-screen={live} aria-label={`${name} website`}><AppIcon name={name} />{name} ↗</a>
               ))}
-              {powerButton}
+              {live && <button type="button" {...warns(on)} onClick={() => power(!on)}><Drawing name="power" />{on ? "Turn the PC off" : "Turn the PC on"}</button>}
             </div>
           )}
           {view === "computer" && (
             <div className={`${styles.controls} ${styles.apps}`} role="group" aria-label="Things on my computer desk">
-              {ON_COMPUTER.map((name) => <button key={name} type="button" data-chip={name} data-wide-only={name === "camera" || undefined} onClick={() => open(name)}>{CARDS[name].title}</button>)}
+              {ON_COMPUTER.map((name) => <button key={name} type="button" data-chip={name} data-wide-only={name === "camera" || undefined} onClick={() => open(name)}><Drawing name={name} />{CARDS[name].title}</button>)}
+            </div>
+          )}
+          {inside && (
+            <div key={view} className={`${styles.controls} ${styles.apps}`} role="group" aria-label={CARDS[view as Thing].title}>
+              {inside.map((name) => <button key={name} type="button" data-chip={name} onClick={() => open(name)}><Drawing name={name} />{CARDS[name].title}</button>)}
+              {view === "window" && <button type="button" onClick={() => slide(!curtain)}><Drawing name="curtain" />{curtain ? "Close curtain" : "Open curtain"}</button>}
+              {view === "window" && <button type="button" onClick={() => open("bedroom")}><Drawing name="bedroom" />See my bedroom</button>}
+              {view === "bedroom" && <button type="button" {...warns(resolvedTheme === "light")} onClick={toggleTheme}><Drawing name="lights" />{resolvedTheme === "dark" ? "Room lights on" : "Room lights off"}</button>}
+              <button type="button" data-about aria-pressed={about} onClick={() => setAbout(!about)}><Drawing name="about" />{view === "awards" ? "All my awards" : `About ${CARDS[view as Thing].title.replace("My", "my").replace("School", "the school")}`}</button>
             </div>
           )}
           {waiting && view === "home" && <p className={styles.invite}><svg viewBox="0 0 24 24" aria-hidden><Hand /></svg>Tap or swipe for 3D</p>}
           {/* On a phone these are out of the picture, so nobody could tap them. */}
           {live && view === "home" && (
             <div className={`${styles.controls} ${styles.nearby}`}>
-              <button type="button" onClick={showComputer}>My Computer</button>
-              <button type="button" onClick={() => open("awards")}>My Shelf</button>
-              <button type="button" onClick={() => open("window")}>My Window</button>
-              {liftButton}
+              <button type="button" aria-label="My Computer" onClick={showComputer}><Drawing name="computer" />Computer</button>
+              <button type="button" data-thing="awards" aria-label="My Shelf" onClick={() => open("awards")}><Drawing name="awards" />Shelf</button>
+              <button type="button" data-thing="window" aria-label="My Window" onClick={() => open("window")}><Drawing name="window" />Window</button>
+              <button type="button" onClick={lift}><Drawing name={standing ? "sit" : "stand"} />{standing ? "Sit Down" : "Stand Up"}</button>
             </div>
           )}
           {view === "home" && !card && (
@@ -616,17 +648,17 @@ export function Desk() {
                     {!stealing && view !== "awards" && from > 0 && <ul>{card.lines.slice(0, from).map(lineItem)}</ul>}
                     {!stealing && card.fold && <Fold key={card.title} label={card.fold.label}>{card.lines.slice(from).map(lineItem)}</Fold>}
                     {!stealing && card.note && <p className="text-sm opacity-80">{card.note}</p>}
-                    {(view === "awards" || PLAQUES.includes(view as Plaque)) && (
+                    {((view === "awards" && !live) || PLAQUES.includes(view as Plaque)) && (
                       <div className={styles.choices}>
                         <button type="button" onClick={() => open(PLAQUES[(PLAQUES.indexOf(view as Plaque) + 1) % PLAQUES.length])}>{view === "awards" ? "See them up close" : "Next award"}</button>
                       </div>
                     )}
-                    {view === "certificates" && (
+                    {view === "certificates" && !live && (
                       <div className={styles.choices} role="group" aria-label="See one certificate">
-                        {SCHOOL.map((name) => <button key={name} type="button" data-school={name} onClick={() => open(name as Plaque)}>{CARDS[name as Plaque].title}</button>)}
+                        {SCHOOL.map((name) => <button key={name} type="button" onClick={() => open(name as Plaque)}>{CARDS[name as Plaque].title}</button>)}
                       </div>
                     )}
-                    {(view === "figures" || HEROES.includes(view as Hero)) && (
+                    {((view === "figures" && !live) || HEROES.includes(view as Hero)) && (
                       <div className={styles.choices}>
                         <button type="button" onClick={() => open(HEROES[(HEROES.indexOf(view as Hero) + 1) % HEROES.length])}>{view === "figures" ? "Meet my top 5" : "Next hero"}</button>
                       </div>
@@ -670,21 +702,20 @@ export function Desk() {
                         {/* On a phone the headset is out of the picture. */}
                         {view === "me" && <button type="button" onClick={() => open("headphones")}>Put on my headset</button>}
                         {view === "coffee" && <button type="button" onClick={() => home.current?.play("drink", "me")}>Take a sip</button>}
-                        {view === "window" && <button type="button" onClick={() => slide(!curtain)}>{curtain ? "Close curtain" : "Open curtain"}</button>}
-                        {(view === "echo" || view === "window") && <button type="button" onClick={() => open("bedroom")}>See my bedroom</button>}
-                        {(["fan", "aircon"] as const).filter((name) => view === name || view === "bedroom" || (view === "clock" && name === "aircon")).map((name) => (
+                        {view === "echo" && <button type="button" onClick={() => open("bedroom")}>See my bedroom</button>}
+                        {(["fan", "aircon"] as const).filter((name) => view === name || (view === "clock" && name === "aircon")).map((name) => (
                           <button key={name} type="button" {...warns(cooling[name])} onClick={() => cool(name, !cooling[name])}>{`Turn the ${name} ${cooling[name] ? "off" : "on"}`}</button>
                         ))}
                         {view === "desk" && liftButton}
                         {view === "laptop" && <button type="button" onClick={() => shutLid(!lidShut)}>{lidShut ? "Open the lid" : "Close the lid"}</button>}
-                        {(view === "lights" || view === "bedroom") && <button type="button" {...warns(resolvedTheme === "light")} onClick={toggleTheme}>{resolvedTheme === "dark" ? "Room lights on" : "Room lights off"}</button>}
+                        {view === "lights" && <button type="button" {...warns(resolvedTheme === "light")} onClick={toggleTheme}>{resolvedTheme === "dark" ? "Room lights on" : "Room lights off"}</button>}
                       </div>
                     )}
                     {stealing && (
                       <ul className={styles.buy} aria-label="Where to buy it">
                         {sold.map((item) => (
                           <li key={item.name}>
-                            <svg viewBox="0 0 24 24" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={thingIcon(item.icon ?? item.line ?? item.thing)} /></svg>
+                            <Drawing name={item.icon ?? item.line ?? item.thing} />
                             <span>{item.name}</span>
                             <Stores item={item} />
                           </li>
