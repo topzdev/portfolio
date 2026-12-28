@@ -7,6 +7,7 @@ import { Alexa } from "@/components/draft/Alexa";
 import { DeskCamera } from "@/components/draft/DeskCamera";
 import { DeskGame, type GameHands } from "@/components/draft/DeskGame";
 import { DeskScene } from "@/components/draft/DeskScene";
+import { Hand, HowTo } from "@/components/draft/HowTo";
 import { LeBron } from "@/components/draft/LeBron";
 import { APPS, CARDS, DRINKS, HEROES, KOFI, LIGHTS, LOOKS, PLAQUES, SCHOOL, STACK, type AppId, type Drink, type Hero, type Look, type Plaque } from "@/components/draft/deskApps";
 import styles from "@/components/draft/draft.module.css";
@@ -176,6 +177,7 @@ export function Desk() {
   const refocus = useRef<string | null>(null); // where focus goes if the focused control leaves the page
   const [live, setLive] = useState(false);
   const [still, setStill] = useState(false); // there will be no 3D, only the picture
+  const [waiting, setWaiting] = useState(false); // on a phone, for the touch that starts the 3D
   const [all, setAll] = useState(false);
   const [loading, setLoading] = useState<{ step: LoadStep; done: number; total: number; name: string } | null>(null); // null until the 3D is on its way
   const [on, setOn] = useState(true);
@@ -202,7 +204,7 @@ export function Desk() {
     ducked.current = true;
     toggle();
   }, [lebron, playing]); // eslint-disable-line react-hooks/exhaustive-deps -- `toggle` changes with the song
-  const { full, hint, setHint, enter, leave } = useFullScreen(wall, home, live);
+  const { full, howTo, explain, understood, enter, leave } = useFullScreen(wall, home, live);
   const player = musicOn && PLAYERS.includes(view); // the whole player is open, so the bar isn't needed
   const glass = useRef<HTMLDivElement>(null);
   useEffect(() => home.current?.player(glass.current)); // it comes and goes with the view
@@ -493,10 +495,11 @@ export function Desk() {
         if (ducked.current) toggle();
         ducked.current = false;
       }} />}
-      <div className={styles.stage} onPointerDown={() => setHint("")} data-close={live ? view !== "home" : Boolean(card)}>
+      {howTo && <HowTo controls={howTo} onClose={understood} />}
+      <div className={styles.stage} data-close={live ? view !== "home" : Boolean(card)}>
         {/* The 3D wall and its still picture show the name. */}
         <h1 tabIndex={-1} className="sr-only">Christian Lugod</h1>
-        <DeskScene home={home} night={resolvedTheme === "dark"} listening={musicOn && playing} loud={loud} song={song} onPick={pick} onProgress={(step, done, total, name) => setLoading({ step, done, total, name })} onLive={(ready) => {
+        <DeskScene home={home} night={resolvedTheme === "dark"} listening={musicOn && playing} loud={loud} song={song} onPick={pick} onWait={setWaiting} onProgress={(step, done, total, name) => setLoading({ step, done, total, name })} onLive={(ready) => {
           setLive(ready);
           setStill(!ready);
           if (!ready) return;
@@ -515,6 +518,7 @@ export function Desk() {
         }} />
         {live && (
           <div className={styles.screenBar} data-steers>
+            {full && <button type="button" onClick={(event) => explain(event.detail === 0)} aria-label="How to look around" title="How to look around"><b aria-hidden>?</b></button>}
             {full && <button type="button" onClick={() => { setApp(null); home.current?.show("code"); go("greet", "home"); }}><Icon name="reset" /><b>Reset<span> view</span></b></button>}
             <button type="button" data-full-screen onClick={(event) => (full ? leave() : enter(event.detail === 0))}><Icon name={full ? "shrink" : "expand"} />{full ? <b>Exit<span> full screen</span></b> : <span>Full screen</span>}</button>
           </div>
@@ -555,6 +559,7 @@ export function Desk() {
               {ON_COMPUTER.map((name) => <button key={name} type="button" data-chip={name} data-wide-only={name === "camera" || undefined} onClick={() => open(name)}>{CARDS[name].title}</button>)}
             </div>
           )}
+          {waiting && view === "home" && <p className={styles.invite}><svg viewBox="0 0 24 24" aria-hidden><Hand /></svg>Tap or swipe for 3D</p>}
           {/* On a phone these are out of the picture, so nobody could tap them. */}
           {live && view === "home" && (
             <div className={`${styles.controls} ${styles.nearby}`}>
@@ -697,8 +702,7 @@ export function Desk() {
             )}
           </div>
           <div className={styles.ask}>
-            {full && hint && <p role="status" className={styles.hint} data-tip>{hint}</p>}
-            {live && view === "home" && (!full || (tip && !hint)) && <p className={styles.hint} data-tip={Boolean(tip)}>{tip || "Click anything on my desk"}</p>}
+            {live && view === "home" && (!full || tip) && <p className={styles.hint} data-tip={Boolean(tip)}>{tip || "Click anything on my desk"}</p>}
             {musicOn && !player && <SongBar onOpen={() => {
               if (!loud) return open(home.current?.wearing() ?? "headphones");
               setApp(null); // not open("speakers"), which starts a paused song

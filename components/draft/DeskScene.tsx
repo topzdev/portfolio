@@ -18,6 +18,8 @@ type Props = {
   song: Song | null;
   /** Called with true once the 3D desk is on the page, and with false when there is none. */
   onLive: (live: boolean) => void;
+  /** On a phone: true while it waits for the first touch. */
+  onWait: (waiting: boolean) => void;
   onPick: (pick: Pick) => void;
   onProgress: Progress;
 };
@@ -29,14 +31,14 @@ const PHONE = "(pointer: coarse) and (max-width: 48rem), (pointer: coarse) and (
 let touched = false; // once is enough: coming back from another page does not wait again
 
 /** The 3D desk. A still picture of it shows until it is ready (on a phone, built only after a touch or scroll), and stays if the browser cannot draw it or the visitor wants less motion. */
-export function DeskScene({ home, night, listening, loud, song, onLive, onPick, onProgress }: Props) {
+export function DeskScene({ home, night, listening, loud, song, onLive, onWait, onPick, onProgress }: Props) {
   const box = useRef<HTMLDivElement>(null);
-  const latest = useRef({ night, listening, loud, song, onLive, onPick, onProgress });
+  const latest = useRef({ night, listening, loud, song, onLive, onWait, onPick, onProgress });
   const [hovered, setHovered] = useState<string | null>(null);
   const [covered, setCovered] = useState(false); // the 3D has faded in over the still, so a new theme needs no new still
 
   useEffect(() => {
-    latest.current = { night, listening, loud, song, onLive, onPick, onProgress };
+    latest.current = { night, listening, loud, song, onLive, onWait, onPick, onProgress };
   });
 
   useEffect(() => {
@@ -198,11 +200,14 @@ export function DeskScene({ home, night, listening, loud, song, onLive, onPick, 
       announce();
       whenLoaded();
     } else {
+      // shortcut: a browser that has WebGL but blocks it still gets the label, until the touch. Opening a context to find out would slow the first load.
+      latest.current.onWait("WebGL2RenderingContext" in window);
       const asked = new AbortController();
       const ask = ({ type, target }: Event) => {
         // A tap on a link that leaves the page is not for the desk. A swipe that starts on one still scrolls.
         if (type === "pointerdown" && (target as Element).closest("a[href]:not([href^='#'])")) return;
         asked.abort();
+        latest.current.onWait(false);
         touched = true;
         announce();
         whenLoaded();
