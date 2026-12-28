@@ -9,7 +9,7 @@ import { createClawd } from "./clawd";
 import { APP_PICTURE, createDesktop, type Open } from "./desktop";
 import type { Play } from "./games";
 import { breathe } from "../breathe";
-import { discard, furnish, type Late } from "./furnish";
+import { discard, furnish } from "./furnish";
 import { picture } from "./kit";
 import { drawLaptop, drawLock, drawStart, musicAt, onSupport, socialAt } from "./screens";
 import type { Book } from "./books";
@@ -308,8 +308,7 @@ export async function createHome(canvas: HTMLCanvasElement, { small, onPick, onH
   const laptopScreen = drawLaptop(laptopPaper);
   await breathe();
   await painting;
-  const later: Late[] = [];
-  const items = await furnish(scene, { wide: desktop.texture, tall: song.monitor, laptop: laptopScreen, phone: lockScreen }, (...now) => onProgress("things", ...now), small, later);
+  const items = await furnish(scene, { wide: desktop.texture, tall: song.monitor, laptop: laptopScreen, phone: lockScreen }, (...now) => onProgress("things", ...now), small);
   const powered = [items.pc, items.wide, items.tall, items.keyboard];
 
   /* All that goes up and down with the desk top. */
@@ -419,16 +418,11 @@ export async function createHome(canvas: HTMLCanvasElement, { small, onPick, onH
   const webcamEye = new PerspectiveCamera(64, (spanWide * screenWidth) / (spanTall * screenHeight), 0.02, 12);
   let unseen = false; // he sits at the desk for the webcam, and is left out of the visitor's own view
 
-  /* Clicks are tested against boxes: testing every triangle would take too long. A box stays empty until its thing is there. */
-  const fitted: [Box3, Object3D, number][] = [];
-  const fit = (box: Box3, thing: Object3D, around = 0) => {
-    fitted.push([box, thing, around]);
-    return box.setFromObject(thing).expandByScalar(around);
-  };
+  /* Clicks are tested against boxes: testing every triangle would take too long. */
   const boxes = Object.fromEntries(([
     ["pc", items.pc], ["phone", items.phoneStand], ["coffee", items.coffee], ["keyboard", items.keyboard], ["mouse", items.mouse], ["mousepad", items.mat], ["camera", items.camera], ["webcam", items.wide.userData.webcam], ["gamepad", items.gamepad], ["laptop", items.laptop], ["awards", items.shelf], ["desk", items.desk], ["wallet", items.wallet],
     ["tall", items.tall.userData.panel], ["speakers", items.speakerRight], ["headphones", items.headphones], ["earbuds", items.earbuds], ["figures", items.figures], ["plant", items.plant], ["clock", items.clock], ["echo", items.echo],
-  ] as [Thing, Object3D][]).map(([name, item]) => [name, fit(new Box3(), item)])) as Record<Thing, Box3>;
+  ] as [Thing, Object3D][]).map(([name, item]) => [name, new Box3().setFromObject(item)])) as Record<Thing, Box3>;
   boxes.coffee.union(new Box3().setFromObject(carried.cup.thing));
   boxes.phone.union(new Box3().setFromObject(carried.phone.thing));
   const books = items.shelf.userData as Record<ReadIt, Book>;
@@ -456,16 +450,14 @@ export async function createHome(canvas: HTMLCanvasElement, { small, onPick, onH
   // A click on the main screen opens my desktop; its back and bezel answer as the monitor.
   boxes.wide = new Box3().setFromObject(items.wide.userData.panel);
   const targets = Object.entries(boxes) as [Thing, Box3][];
-  targets.push(["speakers", fit(new Box3(), items.speakerLeft)]);
+  targets.push(["speakers", new Box3().setFromObject(items.speakerLeft)]);
   /* The arms and the light strip are thin and their boxes mostly air, so a hit has to touch the metal, with no screen in front of it. */
   const arms: Partial<Record<Thing, Object3D>> = { wideArm: items.wide.userData.arm, tallArm: items.tall.userData.arm, lights: items.strip.userData.grip };
   const panels: Object3D[] = [items.wide.userData.panel, items.tall.userData.panel];
   const shaped: Partial<Record<Thing, Object3D>> = { wide: panels[0], tall: panels[1] };
   for (const [name, arm] of Object.entries(arms) as [Thing, Object3D][]) targets.push([name, (boxes[name] = new Box3().setFromObject(arm))]);
   // Small things are hard to hit, so they answer a little around them too.
-  const margin = small ? 0.03 : 0.015;
-  for (const name of ["mouse", "gamepad", "clock", "echo", "earbuds", "wallet"] as const) targets.push([name, fit(new Box3(), items[name], margin)]);
-  targets.push(["webcam", boxes.webcam.clone().expandByScalar(margin)]);
+  for (const name of ["mouse", "gamepad", "clock", "echo", "earbuds", "wallet", "webcam"] as const) targets.push([name, boxes[name].clone().expandByScalar(small ? 0.03 : 0.015)]);
   /** The buttons that move the desk, at its right front corner. */
   const buttons = new Box3().setFromObject(items.desk.userData.panel).expandByScalar(small ? 0.045 : 0.03);
   /** The power button on the PC case. */
@@ -1092,19 +1084,13 @@ export async function createHome(canvas: HTMLCanvasElement, { small, onPick, onH
   };
 
   let loud = false; // the music comes from the speakers
-  let heard = false; // the Echo Dot hears the visitor
-  /** Only what is on his ears leaves the desk: the stand and the case stay. */
-  const offDesk = () => {
-    for (const [from, name, on] of [[items.headphones, "headset", "headphones"], [items.earbuds, "bud-left", "earbuds"], [items.earbuds, "bud-right", "earbuds"]] as const) {
-      const part = from.getObjectByName(name);
-      if (part) part.visible = wearing !== on;
-    }
-  };
   const wear = (what: Wearable | null) => {
     wearing = what;
     me.wear(what === "headphones" ? "headset" : what);
     boi.wear(what);
-    offDesk();
+    // Only what is on his ears leaves the desk: the stand and the case stay.
+    items.headphones.getObjectByName("headset")!.visible = what !== "headphones";
+    for (const bud of ["bud-left", "bud-right"]) items.earbuds.getObjectByName(bud)!.visible = what !== "earbuds";
     renderer.shadowMap.needsUpdate = true;
   };
 
@@ -1157,49 +1143,6 @@ export async function createHome(canvas: HTMLCanvasElement, { small, onPick, onH
     for (const one of [boi, me]) one.refuse(!prefersReducedMotion() && how, last);
   }
 
-  /** Puts one of the small things in its place. */
-  const land = (entry: Late) => {
-    const { holder, land: put } = entry;
-    later.splice(later.indexOf(entry), 1);
-    put();
-    for (const [box, thing, around] of fitted) if (thing === holder) box.setFromObject(thing).expandByScalar(around);
-    offDesk();
-    items.echo.userData.power?.(heard);
-    if (later.length) return;
-    renderer.shadowMap.needsUpdate = true; // once, for all of them
-    roam.check = true;
-  };
-  /** All that is still missing, at once: for a still picture. */
-  const complete = () => { while (later.length) land(later[0]); };
-  /** For a close look before it is there: only that thing, at once. */
-  const need = (thing: View) => {
-    for (const entry of later.filter(({ holder }) => parts[thing as Thing]?.includes(holder))) land(entry);
-  };
-  /** Builds them one at a time, when the page has nothing else to do, with their shaders made before they are shown. */
-  let arriving = false;
-  const arrive = async () => {
-    arriving = true;
-    while (later.length) {
-      await new Promise<void>((done) => {
-        if ("requestIdleCallback" in window) requestIdleCallback(() => setTimeout(done), { timeout: 500 });
-        else setTimeout(done, 100);
-      });
-      if (stop.signal.aborted) return;
-      const next = later[0];
-      if (!next) return;
-      const made = next.make();
-      const shaders = [renderer.compileAsync(made, camera, scene)];
-      if (warming) { // the pictures the cameras take have shaders of their own
-        renderer.setRenderTarget(footage);
-        shaders.push(renderer.compileAsync(made, camera, scene));
-        renderer.setRenderTarget(null);
-      }
-      await Promise.all(shaders).catch(() => {}); // then they are made as it is first drawn
-      if (stop.signal.aborted) return;
-      if (later.includes(next)) land(next); // a close look may have been quicker
-    }
-  };
-
   const show = (next: Open) => {
     shown = next;
     chat.greets = roam.check = true;
@@ -1210,12 +1153,10 @@ export async function createHome(canvas: HTMLCanvasElement, { small, onPick, onH
   return {
     renderer,
     update,
-    complete,
     render: (seconds: number) => {
-      if (!arriving && later.length) arrive(); // after the first picture
       items.pc.userData.update?.(seconds);
       items.clock.userData.update?.(seconds);
-      for (const speaker of [items.speakerLeft, items.speakerRight]) speaker.userData.push?.(loud ? (1 - ((performance.now() / BEAT) % 1)) ** 2 : 0);
+      for (const speaker of [items.speakerLeft, items.speakerRight]) speaker.userData.push(loud ? (1 - ((performance.now() / BEAT) % 1)) ** 2 : 0);
       tellTime();
       items.window.userData.update(seconds);
       light.curtains(items.window.userData.open);
@@ -1305,7 +1246,6 @@ export async function createHome(canvas: HTMLCanvasElement, { small, onPick, onH
     },
     /** Moves the camera and gives him something to do. */
     play: (next: Plan, from: View) => {
-      need(from);
       view = from;
       if (view !== "screen" && shown === "Camera") show("code"); // its picture is only drawn from the desktop view
       own = false;
@@ -1376,7 +1316,6 @@ export async function createHome(canvas: HTMLCanvasElement, { small, onPick, onH
     },
     /** A short look at something, while the open card stays. */
     glance: (thing: Thing) => {
-      need(thing);
       Object.assign(orbit, { yaw: 0, pitch: 0 });
       own = false;
       glance = thing;
@@ -1428,7 +1367,7 @@ export async function createHome(canvas: HTMLCanvasElement, { small, onPick, onH
       me.listen(music);
     },
     /** The ring of the Echo Dot is lit while it hears the visitor. */
-    hear: (hearing: boolean) => items.echo.userData.power?.((heard = hearing)),
+    hear: (hearing: boolean) => items.echo.userData.power?.(hearing),
     write: (book: ReadIt, passage: Passage) => books[book].userData.write(passage),
     wear,
     wearing: () => wearing,
