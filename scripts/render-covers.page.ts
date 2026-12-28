@@ -182,7 +182,6 @@ async function drawStills() {
       const height = Math.round(width / shape);
       const canvas = document.createElement("canvas");
       const home = await createHome(canvas, { small: false, onPick() {}, onHover() {}, onProgress() {} });
-      home.complete(); // the page brings the small things in later; a still has them all
       home.resize(width, height, 1);
       const gl = home.renderer.getContext();
       if (gl.drawingBufferWidth !== width || gl.drawingBufferHeight !== height) throw new Error(`${file}: this browser draws at most ${gl.drawingBufferWidth} x ${gl.drawingBufferHeight}`);
