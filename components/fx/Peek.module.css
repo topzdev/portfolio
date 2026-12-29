@@ -26,15 +26,3 @@
 @media (width >= 64rem) {
   .skills { --m: 13rem; }
 }
-
-.me {
-  position: absolute;
-  inset: 0;
-  background-repeat: no-repeat;
-}
-
-.touch {
-  position: absolute;
-  inset: 0;
-  pointer-events: auto;
-}

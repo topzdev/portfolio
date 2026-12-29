@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ChatGuy } from "@/components/chat/ChatGuy";
 import { PortfolioChat } from "@/components/chat/PortfolioChat";
+import { claimed } from "@/components/fx/onStage";
 import { useChat } from "@/components/providers/ChatProvider";
 import { cn } from "@/lib/utils";
 
@@ -27,6 +28,8 @@ export function ChatWidget() {
       return () => window.removeEventListener("keydown", onKey);
     }
     if (!wasOpen.current) return;
+    // Opened with a click on About me or the one in the footer: the button in the corner would show its bubble without him.
+    if (!opener.current && claimed()) return;
     const from = opener.current?.getBoundingClientRect(); // all zero when it is gone
     const target = opener.current && from && getComputedStyle(opener.current).visibility === "visible" && from.bottom > 0 && from.top < window.innerHeight
       ? opener.current
@@ -76,7 +79,7 @@ export function ChatWidget() {
       </div>
       {/* Gone while the question bar is on the screen or the chat is open. */}
       <div className={cn((isOpen || askBarVisible) && "invisible transition-[visibility] delay-500")}>
-        <ChatGuy ref={launcherRef} here={!isOpen && !askBarVisible} onClick={openChat} />
+        <ChatGuy ref={launcherRef} corner={!askBarVisible} open={isOpen} onClick={openChat} />
       </div>
     </>
   );

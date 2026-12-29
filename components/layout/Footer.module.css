@@ -93,8 +93,14 @@
   }
 }
 
-/* On a phone all of him comes up at the end of the page, beside the last line. */
-@media (width < 40rem), (width < 80rem) and (height < 32rem) {
+/* On an upright phone the one in the footer is still there at the end of the page. On a sideways one all of "Ask me" comes up beside the last line. */
+@media (width < 40rem) {
+  .text {
+    padding-bottom: 1.5rem;
+  }
+}
+
+@media (width < 80rem) and (height < 32rem) {
   .text {
     padding-bottom: 8.75rem;
   }
@@ -105,8 +111,14 @@
   padding-bottom: 10rem;
 }
 
-/* On a phone the player is the whole width, and "Ask me" stands on it. */
-@media (width < 40rem), (width < 80rem) and (height < 32rem) {
+/* On a phone the player is the whole width, and on a sideways one "Ask me" stands on it. */
+@media (width < 40rem) {
+  :global(body:has([data-dock])) .text {
+    padding-bottom: calc(2rem + var(--dock-height, 5.5rem));
+  }
+}
+
+@media (width < 80rem) and (height < 32rem) {
   :global(body:has([data-dock])) .text {
     padding-bottom: calc(10.75rem + var(--dock-height, 5.5rem));
   }
@@ -186,6 +198,20 @@
   position: absolute;
   inset: 0;
   pointer-events: auto;
+}
+
+/* Beside his feet, which stay where they are, and higher as long as those are below the screen. */
+.ask {
+  display: flex;
+  align-items: flex-end;
+  top: calc(0.3 * var(--m));
+  height: calc(1.75 * var(--m));
+  left: calc(var(--left) + var(--me) * 0.66);
+}
+
+/* He flies to the top of the page (ChatGuy.tsx). */
+:global([data-up]) :is(.me, .ask) {
+  visibility: hidden;
 }
 
 @media screen and (prefers-reduced-motion: no-preference) {

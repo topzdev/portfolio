@@ -23,12 +23,12 @@
 }
 
 /* Ducked, he is all below the bottom of the screen. */
-.guy:is(:not(.up), [data-moving]):not([data-flying]) .me {
+.guy:is(:not(.up), [data-moving]):not([data-flying], [data-at]) .me {
   translate: 0 100%;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .guy:not([data-flying]) .me {
+  .guy:not([data-flying], [data-at]) .me {
     transition: translate 600ms;
   }
 }
@@ -71,14 +71,14 @@
   }
 
   /* He ducks inside his picture: below it he would make the page longer. */
-  .guy:is(:not(.up), [data-moving]):not([data-flying]) .me {
+  .guy:is(:not(.up), [data-moving]):not([data-flying], [data-at]) .me {
     translate: none;
     background-position-y: calc((var(--height) + var(--below)) * var(--m));
   }
 }
 
 @media (prefers-reduced-motion: no-preference) and (width < 40rem), (prefers-reduced-motion: no-preference) and (width < 80rem) and (height < 32rem) {
-  .guy:not([data-flying]) .me {
+  .guy:not([data-flying], [data-at]) .me {
     transition: background-position-y 600ms;
   }
 }
@@ -169,16 +169,25 @@
   }
 }
 
+/* Not over the edge of the screen while it pops: he is part of the page there, and would make it wider. */
+@media (width < 40rem), (width < 80rem) and (height < 32rem) {
+  .bubble {
+    right: 0;
+  }
+}
+
 /* A longer line than "Ask me" grows away from the edge of the screen. */
 @media (width < 80rem) {
   .guy[data-says] .bubble {
     left: auto;
     right: 0;
+    transform-origin: 100% 100%;
   }
 
   .guy[data-says][data-place^="left"] .bubble {
     left: 0;
     right: auto;
+    transform-origin: 0 100%;
   }
 }
 
@@ -229,10 +238,66 @@
   transition: none;
 }
 
+/* At a section, or on his way between one and the corner (`fly`): at a point of the page, so that he scrolls with it. Under the header, like the rest of the page. */
+.guy[data-at] {
+  position: absolute;
+  inset: var(--y) auto auto var(--x);
+  z-index: 10;
+  margin: 0;
+  visibility: visible;
+  transform-origin: 0 0;
+}
+
+.layer:has(.guy[data-at]) {
+  z-index: 10;
+}
+
+.guy[data-at] .touch {
+  pointer-events: auto;
+}
+
+/* Out of sight at the edge of a section. */
+.guy[data-door] {
+  overflow: clip;
+}
+
+.guy[data-at] .bubble {
+  transition: scale 200ms, opacity 120ms;
+}
+
+.guy[data-door][data-at] .bubble {
+  opacity: 0;
+  transition: none;
+}
+
+/* Beside his head, clear of the links over the edge. */
+.guy[data-at="projects"] .bubble {
+  inset: calc(0.3 * var(--m)) 94% auto auto;
+  margin: 0;
+}
+
+.guy[data-at="contact"] .bubble {
+  inset: calc(0.55 * var(--m)) 88% auto auto;
+  margin: 0;
+}
+
+.guy[data-at="testimonials"] .bubble {
+  inset: calc(0.15 * var(--m)) auto auto 72%;
+  margin: 0;
+  border-radius: 1rem 1rem 1rem 0.25rem;
+}
+
+/* Over the middle of him, on wide screens too. */
+.guy:is([data-at="skills"], [data-at="music"]) .bubble {
+  inset: auto 0 calc(100% + 0.25rem);
+  margin-inline: auto;
+}
+
 /* On his way up the screen, all of him, as big as he was. Seen even where the button is hidden by then, as at the top of the home page. */
 .guy[data-flying][data-flying] {
   --shows: calc(var(--height) * var(--m));
   visibility: visible;
+  transform-origin: 0 0;
   will-change: translate;
 }
 
@@ -241,7 +306,7 @@
 }
 
 /* Beside his chest, on the side of the page. */
-.guy[data-flying][data-flying] .bubble {
+.guy:is([data-flying], [data-at="fly"])[class] .bubble {
   inset: auto 82% 58% auto;
   margin: 0;
   padding: 0.4rem 0.8rem;
@@ -274,7 +339,7 @@
   background: var(--color-surface);
   color: var(--color-ink);
   box-shadow: 0 4px 14px rgb(10 16 22 / 0.18);
-  transition: opacity 200ms, translate 200ms, visibility 200ms, color 150ms, background-color 150ms;
+  transition: right 200ms, opacity 200ms, translate 200ms, visibility 200ms, color 150ms, background-color 150ms;
 }
 
 .top:hover {
@@ -307,11 +372,15 @@
   clip-path: inset(-100vh -100vw calc(var(--height) * var(--m) - var(--shows)) -100vw);
 }
 
-/* On a phone it is beside him, as at the end of the page all of him is there. With the music player he is on the left, and it is over the player. */
+/* On a phone it is beside him, as at the end of the page all of him is there, or in his place while he is somewhere else. With the music player he is on the left, and it is over the player. */
 @media (width < 40rem), (width < 80rem) and (height < 32rem) {
   .top {
     right: calc(7.25rem + env(safe-area-inset-right));
     bottom: calc(1rem + env(safe-area-inset-bottom));
+  }
+
+  .top[data-alone] {
+    right: calc(0.75rem + env(safe-area-inset-right));
   }
 
   :global(body):has(:global([data-dock]:not([data-chatting]))) .top {

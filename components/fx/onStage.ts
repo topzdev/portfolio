@@ -1,25 +1,60 @@
-import { type RefObject, useSyncExternalStore } from "react";
+/** The places at the edge of a section where he does something (Peek.tsx). */
+export type Spot = "projects" | "skills" | "music" | "testimonials" | "contact";
+/** Where "Ask me" is (ChatGuy.tsx). "out" is not on the screen: someone else is him there, or the hero asks already. */
+export type Place = "out" | "corner" | Spot;
 
-const actors = new Set<unknown>();
-const listeners = new Set<() => void>();
+/** How a spot is on the screen: whether anything of it is, and how much is clear of the header, the bottom and the music player. */
+export type View = { name: Spot; seen: boolean; clear: number };
 
-/** Says whether one of the big versions of him is on the screen, so that the next one waits: only the small one in the corner stays with it. */
-export function setOnStage(who: unknown, on: boolean): void {
-  if (on === actors.has(who)) return;
-  if (on) actors.add(who);
-  else actors.delete(who);
-  listeners.forEach((tell) => tell());
+/** Where he belongs, so that there is one of him at a time. He only sets off for a section when the page is still. */
+export function nextPlace({ at, claimed, corner, open, still, spots }: { at: Place; claimed: boolean; corner: boolean; open: boolean; still: boolean; spots: View[] }): Place {
+  if (claimed) return "out"; // About me and the footer have their own of him
+  const here = spots.find(({ name }) => name === at);
+  if (here?.seen && (open || !still || here.clear >= 0.5)) return here.name;
+  if (still && !open) {
+    const [best] = spots.filter(({ clear }) => clear >= 0.75).sort((a, b) => b.clear - a.clear);
+    if (best) return best.name;
+  }
+  return corner && !open ? "corner" : "out";
 }
 
-/** Calls `tell` when anyone comes or goes. Returns how to stop that. */
-export const subscribe = (tell: () => void) => {
-  listeners.add(tell);
-  return () => { listeners.delete(tell); };
+export const spots = new Map<Spot, HTMLElement>();
+const claims = new Map<HTMLElement, "about" | "lift">();
+const listeners = new Set<() => void>();
+let guyIsOut = false;
+const tell = () => listeners.forEach((listener) => listener());
+
+/** Calls `listener` when any of this changes. Returns how to stop that. */
+export const subscribe = (listener: () => void) => {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
 };
 
-/** `but` is the one who asks, if that is one of them. */
-export const isOnStage = (but?: unknown) => actors.size > (actors.has(but) ? 1 : 0);
+export function addSpot(name: Spot, element: HTMLElement) {
+  spots.set(name, element);
+  tell();
+  return () => {
+    spots.delete(name);
+    tell();
+  };
+}
 
-export function useOnStage(but?: RefObject<unknown>): boolean {
-  return useSyncExternalStore(subscribe, () => isOnStage(but?.current), () => false);
+/** About me or the footer says that he is there, or about to come. "Ask me" leaves then. */
+export function claim(element: HTMLElement, who: "about" | "lift", on: boolean): void {
+  if (on === claims.has(element)) return;
+  if (on) claims.set(element, who);
+  else claims.delete(element);
+  tell();
+}
+
+export const claimed = () => claims.size > 0;
+/** The one in the footer, while he is on the screen. */
+export const lifter = () => [...claims].find(([, who]) => who === "lift")?.[0];
+
+/** Whether "Ask me" himself is on the screen. */
+export const isGuyHere = () => !guyIsOut;
+export function setGuyHere(here: boolean): void {
+  if (here !== guyIsOut) return;
+  guyIsOut = !here;
+  tell();
 }
