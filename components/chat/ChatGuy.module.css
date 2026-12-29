@@ -1,8 +1,8 @@
-/* He stands with his feet at the bottom of the screen and the bubble over his head, from 80rem up in the margin. Only his own shape and the
+/* He shows from the waist up at the bottom of the screen with the bubble over his head, from 80rem up in the margin. Only his own shape and the
    bubble take clicks. Where that is on a link, a field, a button or another of him, data-place makes him smaller or moves him (ChatGuy.tsx). */
 .guy {
   --m: 5.4rem;
-  --shows: calc((var(--height) + var(--below)) * var(--m)); /* how much of the picture is on the screen */
+  --shows: calc(var(--m) * 1.1); /* how much of the picture is on the screen: to the waist */
   position: fixed;
   right: calc(0.25rem + env(safe-area-inset-right));
   bottom: calc(var(--shows) - var(--height) * var(--m) + env(safe-area-inset-bottom));
@@ -53,8 +53,8 @@
   }
 
   .guy {
-    /* His feet, 1.99 down in his pictures, at the bottom of the screen: under this edge are the home bar and, while it is big, Safari's toolbar. */
-    --shows: calc(var(--m) * 1.99 - env(safe-area-inset-bottom) - (100lvh - 100dvh));
+    /* To the waist above Safari's toolbar. The rest of him goes on behind it. */
+    --shows: calc(var(--m) * 1.02);
     position: sticky;
     flex: none;
     bottom: calc(var(--shows) - var(--height) * var(--m));
