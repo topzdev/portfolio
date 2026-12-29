@@ -1,20 +1,21 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { Icon } from "@/components/icons/Icons";
+import { LazyPhoto } from "@/components/photos/LazyPhoto";
 import styles from "@/components/photos/PhotoMap.module.css";
 import { PhotoViewer } from "@/components/photos/PhotoViewer";
-import { PH_VIEWBOX } from "@/lib/data/philippinesMap";
 import { albums } from "@/lib/data/photos";
-import { clampView, fitGroup, groupPins, MAX_ZOOM, pinsOf, WHOLE, zoomAt, type View } from "@/lib/photoMap";
+import { clampView, fitGroup, groupPins, MAP, MAX_ZOOM, pinsOf, WHOLE, zoomAt, type View } from "@/lib/photoMap";
+import { photoUrl } from "@/lib/photoUrl";
 import { endHold, prefersReducedMotion } from "@/lib/utils";
 
-const { width: W, height: H } = PH_VIEWBOX;
+const { width: W, height: H } = MAP;
 const pins = pinsOf(albums);
 const count = (photos: number) => `${photos} ${photos === 1 ? "photo" : "photos"}`;
 
-/** A map with my photos on it, the list of places, and the photos of the chosen place. */
-export function PhotoMap() {
+/** A map with my photos and the places I want to see (`soon`), the list of places with `children` under it, and the photos of the chosen place. */
+export function PhotoMap({ soon, children }: { soon: { place: string; lat: number; lng: number }[]; children: ReactNode }) {
   const [view, setView] = useState(WHOLE);
   const [width, setWidth] = useState(340);
   const [place, setPlace] = useState(albums[0].place);
@@ -57,6 +58,12 @@ export function PhotoMap() {
     return { x: x + ((clientX - box.left) / box.width) * (W / k), y: y + ((clientY - box.top) / box.height) * (H / k) };
   };
 
+  /** Where a point of the map is in the frame, if it is in it. */
+  const where = ({ x, y }: { x: number; y: number }) => {
+    const [left, top] = [((x - view.x) * view.k) / W, ((y - view.y) * view.k) / H];
+    return left < 0 || left > 1 || top < 0 || top > 1 ? null : { left: `${left * 100}%`, top: `${top * 100}%` };
+  };
+
   const glide = (to: View) => {
     cancelAnimationFrame(frame.current);
     if (prefersReducedMotion()) return setView(to);
@@ -72,7 +79,8 @@ export function PhotoMap() {
     };
     frame.current = requestAnimationFrame(step);
   };
-  const zoomBy = (times: number) => glide(zoomAt(view, view.k * times, { x: view.x + W / view.k / 2, y: view.y + H / view.k / 2 }));
+  // The middle of the whole map is sea, so closer from there is the Philippines.
+  const zoomBy = (times: number) => glide(times > 1 && groupPins(pins, view.k, width).length === 1 ? fitGroup(pins) : zoomAt(view, view.k * times, { x: view.x + W / view.k / 2, y: view.y + H / view.k / 2 }));
 
   const onPointerDown = ({ pointerId, clientX, clientY, button, isPrimary }: ReactPointerEvent) => {
     if (button) return;
@@ -123,7 +131,7 @@ export function PhotoMap() {
         <div
           ref={map}
           role="group"
-          aria-label="Map of the Philippines with my photos"
+          aria-label="Map of South East Asia with my photos"
           className={styles.map}
           data-zoomed={view.k > 1 || undefined}
           onPointerDown={onPointerDown}
@@ -131,13 +139,19 @@ export function PhotoMap() {
           onPointerUp={onPointerEnd}
           onPointerCancel={onPointerEnd}
         >
-          <svg viewBox={`${view.x} ${view.y} ${W / view.k} ${H / view.k}`} aria-hidden><use href="/philippines.svg#map" /></svg>
+          <svg viewBox={`${view.x} ${view.y} ${W / view.k} ${H / view.k}`} aria-hidden>
+            <use href="/south-east-asia.svg#map" className={styles.land} />
+            <use href="/philippines.svg#map" />
+          </svg>
+          {pinsOf(soon).map(({ place, x, y }) => {
+            const at = where({ x, y });
+            return at && <p key={place} className={styles.soon} style={at}>{place} <small>Soon here</small></p>;
+          })}
           {groupPins(pins, view.k, width).map((group) => {
             const [first] = group;
-            const [x, y] = [group.reduce((sum, pin) => sum + pin.x, 0) / group.length, group.reduce((sum, pin) => sum + pin.y, 0) / group.length];
+            const at = where({ x: group.reduce((sum, pin) => sum + pin.x, 0) / group.length, y: group.reduce((sum, pin) => sum + pin.y, 0) / group.length });
+            if (!at) return null;
             const total = group.reduce((sum, pin) => sum + pin.photos.length, 0);
-            const [left, top] = [((x - view.x) * view.k) / W, ((y - view.y) * view.k) / H];
-            if (left < 0 || left > 1 || top < 0 || top > 1) return null;
             const alone = group.length === 1;
             const chosen = group.some((pin) => pin.place === place);
             return (
@@ -148,12 +162,12 @@ export function PhotoMap() {
                 data-group={!alone || undefined}
                 data-chosen={chosen || undefined}
                 aria-pressed={alone ? chosen : undefined}
-                aria-label={alone ? `${first.place}, ${count(total)}` : `Zoom in on ${group.map((pin) => pin.place).join(", ")}, ${count(total)}`}
-                style={{ left: `${left * 100}%`, top: `${top * 100}%` }}
+                aria-label={alone ? `${first.place}, ${count(total)}` : `Zoom in on ${group.length === pins.length ? "the Philippines" : group.map((pin) => pin.place).join(", ")}, ${count(total)}`}
+                style={at}
                 onClick={() => (alone ? show(first.place) : glide(fitGroup(group)))}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/photos/${first.photos[0].file}-small.webp`} alt="" width={240} height={240} draggable={false} />
+                <img src={photoUrl(first.photos[0].file, "square")} alt="" width={240} height={240} draggable={false} />
                 <span>{total}</span>
               </button>
             );
@@ -176,13 +190,13 @@ export function PhotoMap() {
             </li>
           ))}
         </ul>
+        {children}
         <h2 ref={heading} tabIndex={-1} className={styles.title}>{place} <span>{count(photos.length)}</span></h2>
         <ul className={styles.grid}>
           {photos.map(({ file, alt }, i) => (
             <li key={file}>
               <button type="button" aria-haspopup="dialog" onClick={() => setOpen(i)}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/photos/${file}-small.webp`} alt={alt} width={240} height={240} loading="lazy" />
+                <LazyPhoto file={file} alt={alt} />
               </button>
             </li>
           ))}

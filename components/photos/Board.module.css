@@ -1,0 +1,116 @@
+/* Two narrow columns on a phone: photos take one, cards both. */
+.board {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 1.25rem 1rem;
+  margin-top: 4rem;
+  padding: 1.5rem 1rem;
+  overflow: clip;
+  content-visibility: auto; /* no work for it until it is near the screen */
+  contain-intrinsic-size: auto 1700px;
+  isolation: isolate; /* what is on top here stays under the header */
+  border-radius: 1.5rem;
+  background: var(--color-sky) radial-gradient(color-mix(in srgb, var(--color-primary) 25%, transparent) 1.5px, transparent 2px) 0 0 / 1.6rem 1.6rem;
+}
+
+.board > * {
+  position: relative;
+  box-shadow: 0 6px 18px rgb(10 16 22 / 0.2);
+}
+
+.board > :nth-child(3n) {
+  rotate: 1.2deg;
+}
+
+.board > :nth-child(3n + 1) {
+  rotate: -1.5deg;
+}
+
+.board > :nth-child(3n + 2) {
+  rotate: 0.7deg;
+}
+
+/* A long card would lean out of the board. */
+.board > .tall {
+  rotate: -0.4deg;
+}
+
+.card {
+  grid-column: 1 / -1;
+  padding: 1.5rem;
+  border-radius: 1rem;
+  background: var(--color-surface);
+}
+
+/* White in both themes, as a printed photo is. */
+.photo {
+  padding: 0.6rem 0.6rem 0.5rem;
+  border-radius: 0.25rem;
+  background: #fff;
+  color: #1d1d1f;
+  font-weight: 600;
+  text-align: center;
+}
+
+.photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  margin-bottom: 0.4rem;
+  background: #dfe7ed;
+  object-fit: cover;
+}
+
+.photo small {
+  display: block;
+  color: #55606b;
+  font-weight: 400;
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+@media (width < 64rem) {
+  .board > * {
+    translate: none !important; /* moved with a mouse in a wider window */
+  }
+}
+
+@media (width >= 64rem) {
+  .board {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 2.5rem 2rem;
+    margin-top: 6rem;
+    padding: 3rem;
+  }
+
+  .card,
+  .wide {
+    grid-column: span 4;
+  }
+
+  .photo:not(.wide) {
+    grid-column: span 3;
+  }
+
+  /* Beside three rows of photos. */
+  .tall {
+    grid-column: 1 / span 6;
+    grid-row: 2 / span 3;
+  }
+}
+
+@media (width >= 64rem) and (hover: hover) and (pointer: fine) {
+  .board > * {
+    cursor: grab;
+    user-select: none;
+  }
+
+  .board > :active {
+    cursor: grabbing;
+    box-shadow: 0 14px 34px rgb(10 16 22 / 0.35);
+  }
+}

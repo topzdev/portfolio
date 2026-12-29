@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import styles from "@/components/draft/PhoneGallery.module.css";
+import { LazyPhoto } from "@/components/photos/LazyPhoto";
 import { PhotoViewer } from "@/components/photos/PhotoViewer";
 import { albums, photos as all } from "@/lib/data/photos";
 
@@ -18,8 +19,7 @@ export function PhoneGallery({ on, onHome }: { on: "phone" | "card"; onHome?: ()
             <div className={styles.grid}>
               {photos.map(({ file, alt }) => (
                 <button key={file} type="button" aria-haspopup="dialog" onClick={() => setOpen(all.findIndex((photo) => photo.file === file))}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`/photos/${file}-small.webp`} alt={alt} width={240} height={240} loading="lazy" />
+                  <LazyPhoto file={file} alt={alt} />
                 </button>
               ))}
             </div>

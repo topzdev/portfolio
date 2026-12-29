@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { Icon } from "@/components/icons/Icons";
 import styles from "@/components/photos/PhotoViewer.module.css";
 import type { Photo } from "@/lib/data/photos";
+import { photoUrl } from "@/lib/photoUrl";
 
 /** One photo over the whole page. The others are beside it in a row that scrolls, so a finger can swipe. The browser's Back closes it too. */
 export function PhotoViewer({ photos, first, onClose }: { photos: (Photo & { place: string })[]; first: number; onClose: () => void }) {
@@ -53,7 +54,7 @@ export function PhotoViewer({ photos, first, onClose }: { photos: (Photo & { pla
           <div key={file}>
             {/* Only this one and its neighbors are fetched. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            {Math.abs(i - at) < 2 && <img src={`/photos/${file}.webp`} alt={alt} draggable={false} />}
+            {Math.abs(i - at) < 2 && <img src={photoUrl(file, "full")} alt={alt} draggable={false} />}
           </div>
         ))}
       </div>

@@ -142,7 +142,7 @@ for (const file of files) {
 
   if (page === "/me") {
     const text = flat(markup.replace(/<[^>]*>/g, " "));
-    for (const fact of [...now, ...nextTrips, ...hobbies.flatMap(({ name, note }) => [name, note]), ...story.flatMap(({ when, title, at }) => [when, title, at])]) assert.ok(text.includes(flat(fact)), `${page}: missing "${fact}"`);
+    for (const fact of [...now, ...nextTrips.map(({ place }) => place), ...hobbies.flatMap(({ name, note }) => [name, note]), ...story.flatMap(({ when, title, at }) => [when, title, at])]) assert.ok(text.includes(flat(fact)), `${page}: missing "${fact}"`);
     for (const { label, count } of tripNumbers) assert.ok(new RegExp(`${label}\\s+${count}\\b`).test(text), `${page}: missing ${count} ${label}`);
     assert.ok(story.every(({ year }, i) => !i || year >= story[i - 1].year), `${page}: the story is out of order`);
   }

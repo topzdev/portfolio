@@ -185,7 +185,7 @@ export const miniGames = answer(
 );
 export const travel = answer(
   `Travel and the outdoors is one of Christian’s hobbies. He has photos from ${albums.length} places in the Philippines, such as ${sentence(albums.slice(0, 4).map(({ place }) => place))}.`,
-  `Next on his list: ${sentence(nextTrips)}.`,
+  `Next on his list: ${sentence(nextTrips.map(({ place }) => place))}.`,
   "[See the photos on a map](/me)",
 );
 export const music = tracks.length

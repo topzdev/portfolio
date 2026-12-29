@@ -1,9 +1,9 @@
-/** Shown on /me and given to the AI assistant. */
-export const hobbies = [
+/** Shown on /me and given to the AI assistant. One with a `photo` (lib/data/photos.ts) gets its own card. */
+export const hobbies: { name: string; note: string; photo?: string }[] = [
   { name: "Gaming", note: "" },
   { name: "Building PCs and tech", note: "" },
   { name: "Travel and the outdoors", note: "" },
-  { name: "Motorcycle riding", note: "Honda ADV 160" },
+  { name: "Motorcycle riding", note: "Honda ADV 160", photo: "baguio-2023-11-28-2" },
   { name: "3D printing", note: "Planning to get into it" },
 ];
 

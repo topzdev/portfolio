@@ -4,12 +4,12 @@
   margin-top: 2rem;
 }
 
-/* The whole country, as large as fits on the screen. */
+/* All of the map, as large as fits on the screen. */
 .map {
   position: relative;
-  width: min(100%, (100svh - 9rem) * 310 / 520);
+  width: min(100%, (100svh - 9rem) * 4 / 5);
   min-width: min(100%, 17.5rem);
-  aspect-ratio: 310 / 520;
+  aspect-ratio: 4 / 5;
   margin-inline: auto;
   overflow: hidden;
   border-radius: 1.5rem;
@@ -36,6 +36,47 @@
   stroke: var(--color-primary);
   stroke-width: 1px;
   stroke-linejoin: round;
+}
+
+/* The neighbors, quieter than the Philippines. */
+.land {
+  fill: color-mix(in srgb, var(--color-ink-muted) 22%, var(--color-sky));
+  stroke: var(--color-sky);
+}
+
+/* Where I want to go: its tip points at the place. Dragging and tapping go through it to the map. */
+.soon {
+  position: absolute;
+  padding: 0.25rem 0.6rem 0.3rem;
+  border-radius: 0.75rem;
+  background: var(--color-spark);
+  box-shadow: 0 2px 8px rgb(10 16 22 / 0.3);
+  color: #1d1d1f;
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.15;
+  pointer-events: none;
+  text-align: center;
+  translate: -50% calc(-100% - 0.5rem);
+  white-space: nowrap;
+}
+
+.soon small {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.soon::after {
+  position: absolute;
+  bottom: -0.35rem;
+  left: 50%;
+  width: 0.75rem;
+  height: 0.75rem;
+  background: inherit;
+  content: "";
+  rotate: 45deg;
+  translate: -50%;
 }
 
 .pin {
@@ -108,9 +149,14 @@
   color: var(--color-link);
 }
 
+/* Not over the pins when it has nothing to do. It keeps the keyboard's place. */
 .zoom button[aria-disabled="true"] {
   color: var(--color-ink-muted);
-  opacity: 0.6;
+}
+
+.zoom button[aria-disabled="true"]:not(:focus-visible) {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .places {
@@ -173,6 +219,10 @@
   width: 100%;
   height: auto;
   border-radius: 0.75rem;
+}
+
+.grid img {
+  background: var(--color-sky);
 }
 
 @media (width >= 40rem) {

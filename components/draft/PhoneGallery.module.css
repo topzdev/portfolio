@@ -59,6 +59,7 @@ button.home[aria-label] {
   display: block;
   width: 100%;
   height: auto;
+  background: rgb(127 127 127 / 0.25);
   border-radius: 0.25rem;
 }
 

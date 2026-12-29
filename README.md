@@ -26,16 +26,20 @@ The AI assistant reads these same files, so it stays in step with the page.
 
 ## Add travel photos
 
-They are on the map of `/me` and on the desk’s phone. The originals never go in this repo.
+They are on the map of `/me` and on the desk’s phone. The files are on Cloudinary: no photo goes in this repo.
 
 1. Add the photo to the list in `scripts/build-photos.ts`, with a box over anything private on it: car plates, names,
    ticket codes, children’s faces.
 2. Add it to its place in `lib/data/photos.ts`, with a few words that say what it shows. The first photo of a place is the
    one on the map. A new place also needs its `island`, and `lat` and `lng`: of the town or island, never of an exact spot, and nothing near home.
-3. Run `bun scripts/build-photos.ts <folder of the originals>`, which writes small copies without metadata to
-   `public/photos`. Look at each new one, then run `bun scripts/check-photos.ts`.
+3. Run `bun scripts/build-photos.ts <folder of the originals>`, which writes copies without metadata to `ready/<place>` in
+   that folder. Look at each new one.
+4. Run `bun scripts/upload-photos.ts <folder of the originals> <file with the Cloudinary keys> <photo> ...` for the new ones.
+   It puts them in `portfolio/travel/<place>` on Cloudinary and checks every address. The keys never go in this repo.
+5. Run `bun scripts/check-photos.ts`.
 
-The map is `public/philippines.svg`, drawn from Natural Earth (public domain).
+A photo is called `<place>-<date>-<number>`. Its address is made in `lib/photoUrl.ts`.
+The map is `public/philippines.svg` and `public/south-east-asia.svg`, drawn from Natural Earth (public domain).
 
 ## Write a blog post
 

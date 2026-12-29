@@ -11,7 +11,16 @@ export const tripNumbers = [
 /** In my own words. */
 export const now = ["Studying automation", "Exploring local AI models", "Working with Blender", "Game development", "Planning to build my home server", "Planning to buy a MacBook"];
 
-export const nextTrips = ["Vietnam", "Thailand", "Hong Kong"];
+/** `lat` and `lng`: where its "Soon here" stands on the map. */
+export const nextTrips = [
+  { place: "Vietnam", lat: 11.9, lng: 108.4 },
+  { place: "Thailand", lat: 17.5, lng: 100.2 },
+  { place: "Hong Kong", lat: 22.35, lng: 114.15 },
+];
+
+/** Lying on the board, all of me. */
+const ON_BOARD = ["bukidnon-2025-11-02-6", "camiguin-2025-11-04-6", "samal-2024-05-12-1", "el-nido-2025-05-17-4", "guimaras-2025-02-09-2", "iloilo-2025-02-09-13"];
+export const boardPhotos = photos.filter(({ file }) => ON_BOARD.includes(file));
 
 const [degree, ict] = education;
 const [webdev, freelance] = jobs;
