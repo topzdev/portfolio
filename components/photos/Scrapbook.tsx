@@ -29,14 +29,15 @@ export function Scrapbook({ children }: { children: ReactNode }) {
       const [on, now] = [book.getBoundingClientRect(), item.getBoundingClientRect()];
       const want = { x: Math.min(on.right - 24, Math.max(on.left + 24, x + dx)), y: Math.min(on.bottom - 24, Math.max(on.top + 24, y + dy)) };
       const [left = 0, down = 0] = item.style.translate.split(" ").map((part) => parseFloat(part) || 0);
-      item.style.translate = `${left + want.x - (now.left + now.width / 2)}px ${down + want.y - (now.top + now.height / 2)}px`;
+      const by = Number(item.closest<HTMLElement>("[data-scale]")?.dataset.scale ?? 1); // what lies on the map is as large as that is zoomed
+      item.style.translate = `${left + (want.x - (now.left + now.width / 2)) / by}px ${down + (want.y - (now.top + now.height / 2)) / by}px`;
     };
     // At the top and bottom of the screen the page moves on, as the finger that holds a paper can't scroll it.
     const follow = () => {
       if (!held) return;
       const edge = Math.min(120, window.innerHeight / 5);
       const past = held.y < edge ? held.y - edge : Math.max(0, held.y - window.innerHeight + edge);
-      if (past) window.scrollBy({ top: past / 6, behavior: "instant" });
+      if (past && document.documentElement.style.overflow !== "hidden") window.scrollBy({ top: past / 6, behavior: "instant" });
       place();
       frame = requestAnimationFrame(follow);
     };

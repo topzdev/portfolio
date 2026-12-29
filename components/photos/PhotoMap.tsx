@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { Icon } from "@/components/icons/Icons";
+import { Sticker } from "@/components/photos/Decor";
 import styles from "@/components/photos/PhotoMap.module.css";
 import { lastStops, ReplayBar, replayView, StopPhoto, TripLine, useReplay, Vehicle } from "@/components/photos/Replay";
-import scrapbook from "@/components/photos/Scrapbook.module.css";
+import { useFullMap } from "@/components/photos/useFullMap";
 import { albums } from "@/lib/data/photos";
 import { projectPH } from "@/lib/data/philippinesMap";
 import { clampView, CLOSE, DETAIL, fitGroup, groupPins, growthOf, HOME, homeOf, MAP, MAX_ZOOM, middleOf, pinsOf, scaleOf, zoomAt, type Frame, type View } from "@/lib/photoMap";
@@ -38,15 +39,24 @@ const DRAWINGS = [
   { name: "turtle", x: 118, y: 372, width: 42 },
   { name: "plane", x: 14, y: 22, width: 62, turn: -28 },
 ];
+/** What I left on the map: the middle, the width and the turn, in map points. In the empty seas and lands: never on a pin. */
+const THINGS = [
+  { name: "wps", x: -42, y: 245, width: 150, turn: -5 },
+  { name: "obj-compass", x: -270, y: 130, width: 200, turn: -10 },
+  { name: "obj-magnifier", x: -405, y: 335, width: 170, turn: -12 },
+  { name: "obj-pencil", x: -150, y: 175, width: 80, turn: 6 },
+  { name: "obj-luggage-tag", x: 405, y: 105, width: 170, turn: -7 },
+  { name: "obj-shells", x: -65, y: 440, width: 105, turn: 0 },
+];
 const FLIGHT = "M130 205Q110 60-70-33";
 /** A line every five degrees. */
 const GRID = [90, 95, 100, 105, 110, 115, 120, 125, 130, 135].map((lng) => `M${projectPH(0, lng).x} ${MAP.top}v${MAP.height}`).join("") + [25, 20, 15, 10, 5, 0].map((lat) => `M${MAP.left} ${projectPH(lat, 0).y}h${MAP.width}`).join("");
 const count = (photos: number) => `${photos} ${photos === 1 ? "photo" : "photos"}`;
 
-type Props = { soon: { place: string; lat: number; lng: number }[]; place: string | null; onPlace: (place: string) => void };
+type Props = { soon: { place: string; lat: number; lng: number }[]; place: string | null; onPlace: (place: string) => void; children: ReactNode };
 
-/** An old paper map to move around in, with my photos and the places I want to see (`soon`). It can also play my trips. */
-export function PhotoMap({ soon, place, onPlace }: Props) {
+/** An old paper map to move around in, with my photos and the places I want to see (`soon`). It can also play my trips and fill the screen. `children` hang on its bottom edge. */
+export function PhotoMap({ soon, place, onPlace, children }: Props) {
   /** Null is how the map opens. */
   const [own, setOwn] = useState<View | null>(null);
   /** Null until it is measured: the server does not know the screen. */
@@ -56,6 +66,8 @@ export function PhotoMap({ soon, place, onPlace }: Props) {
   const [late, setLate] = useState(false);
   const replay = useReplay();
   const { stop } = replay;
+  const sheet = useRef<HTMLDivElement>(null);
+  const { full, toggle } = useFullMap(sheet, replay.playing);
   const map = useRef<HTMLDivElement>(null);
   const gliding = useRef(0);
   const fingers = useRef(new Map<number, { x: number; y: number }>());
@@ -147,6 +159,7 @@ export function PhotoMap({ soon, place, onPlace }: Props) {
     return left < 0 || left > 1 || top < 0 || top > 1 ? null : { left: `${left * 100}%`, top: `${top * 100}%` };
   };
 
+  const pictures = late || (frame && frame.width > 700);
   const groups = frame && !replay.playing ? groupPins(pins, view.k, size) : [];
   const grown = growthOf(groups, view.k, size);
 
@@ -214,7 +227,7 @@ export function PhotoMap({ soon, place, onPlace }: Props) {
   const onPointerEnd = ({ pointerId }: ReactPointerEvent) => void fingers.current.delete(pointerId);
 
   return (
-    <div className={styles.sheet}>
+    <div ref={sheet} className={cn(styles.sheet, full && styles.full)}>
       <h2 className="sr-only">Where I’ve been</h2>
       <div
         ref={map}
@@ -231,7 +244,7 @@ export function PhotoMap({ soon, place, onPlace }: Props) {
         onPointerLeave={() => (wheel.current = false)}
       >
         <svg viewBox={frame ? `${view.x} ${view.y} ${size.width / scale} ${size.height / scale}` : `${HOME.left} ${HOME.top} ${HOME.width} ${HOME.height}`} preserveAspectRatio="xMaxYMid slice" aria-hidden>
-          {(late || (frame && frame.width > 700)) && <image href="/map-asia.webp" x={MAP.left} y={MAP.top} width={MAP.width} height={MAP.height} preserveAspectRatio="none" />}
+          {pictures && <image href="/map-asia.webp" x={MAP.left} y={MAP.top} width={MAP.width} height={MAP.height} preserveAspectRatio="none" />}
           {closer && <image href="/map-philippines.webp" x={DETAIL.left} y={DETAIL.top} width={DETAIL.width} height={DETAIL.height} preserveAspectRatio="none" />}
           <path d={GRID} className={styles.grid} vectorEffect="non-scaling-stroke" />
           <use href="/south-east-asia.svg#map" className={styles.borders} />
@@ -246,10 +259,17 @@ export function PhotoMap({ soon, place, onPlace }: Props) {
             </text>
           ))}
           {/* Folded and carried around for years: a part of the map, so it moves and grows with it. */}
-          {(late || (frame && frame.width > 700)) && <image href="/map-folds.webp" x={MAP.left} y={MAP.top} width={MAP.width} height={MAP.height} preserveAspectRatio="none" className={styles.folds} />}
+          {pictures && <image href="/map-folds.webp" x={MAP.left} y={MAP.top} width={MAP.width} height={MAP.height} preserveAspectRatio="none" className={styles.folds} />}
           <TripLine {...replay} />
         </svg>
         <Compass />
+        {/* In map points, and as large as the map is zoomed. A mouse drags them and not the map; a finger moves the map, or picks one up when it stays. */}
+        {frame && pictures && (
+          <div className={styles.things} data-scale={scale} data-close={view.k > 5 || undefined} style={{ transform: `translate(${-view.x * scale}px, ${-view.y * scale}px) scale(${scale})` }}
+            onPointerDown={(event) => { if (event.pointerType === "mouse") event.stopPropagation(); }}>
+            {THINGS.map(({ name, x, y, width, turn }) => <Sticker key={name} name={name} style={{ left: x - width / 2, top: y - width / 2, width, rotate: `${turn}deg` }} />)}
+          </div>
+        )}
         {frame && pinsOf(soon).map(({ place, x, y }) => {
           const at = where({ x, y });
           return at && <p key={place} className={styles.soon} data-under={parseFloat(at.top) < 9 || undefined} style={at}>{place} <small>Soon here</small></p>;
@@ -290,9 +310,15 @@ export function PhotoMap({ soon, place, onPlace }: Props) {
             <button type="button" aria-label="Zoom in" aria-disabled={view.k >= MAX_ZOOM} onClick={() => zoomBy(2)}><Icon name="plus" /></button>
             <button type="button" aria-label="Zoom out" aria-disabled={view.k <= 1} onClick={() => zoomBy(0.5)}><Icon name="minus" /></button>
             <button type="button" aria-label="Show the whole map" aria-disabled={!own} onClick={() => glide(null)}><Icon name="shrink" /></button>
+            <button type="button" data-full aria-label={full ? "Leave full screen" : "Full screen"} title={full ? "Leave full screen" : "Full screen"} onClick={(event) => {
+              event.stopPropagation(); // my trips play on
+              event.currentTarget.focus({ preventScroll: true }); // Safari doesn't, and it gets the focus back afterwards
+              toggle();
+            }}><Icon name={full ? "close" : "expand"} /></button>
           </div>
         </div>
       </div>
+      <div className={styles.edge}>{children}</div>
       <p className={styles.credit}><span>Tap a photo to see the rest of that place. <span className={styles.mouse}>Drag the map to move it. Click it once, then scroll to zoom.</span></span> <span>Mountains and seas: Mapzen, USGS, NASA, NOAA</span></p>
     </div>
   );

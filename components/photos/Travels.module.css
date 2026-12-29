@@ -5,43 +5,53 @@
   margin: 1.5rem 0.6rem 0;
 }
 
-/* A phone has no room for these on the map, so they only lean over its edges. */
+/* Over the edges of the map and not in it, so they stay when it moves. On a phone these only touch it. */
 .ticket {
   position: relative;
-  z-index: 1;
+  z-index: 3;
   width: calc(203 * var(--mm));
   margin: 0 auto -1rem;
   rotate: -2deg;
 }
 
 .passport {
-  position: relative;
-  z-index: 1;
+  position: absolute;
+  top: -1.4rem;
+  right: 0.5rem;
   width: calc(88 * var(--mm));
-  margin: 0.75rem 0.5rem 0 auto;
-  rotate: 7deg;
+  rotate: 5deg;
 }
 
-/* What I forgot on the map. A phone only has room for two, under it. */
-.things img {
-  display: none;
+/* A paper clip over the edge that they share with the map. */
+.ticket::after,
+.passport::after {
+  position: absolute;
+  z-index: 1;
+  width: 1.25rem;
+  height: 3.4rem;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 54' fill='none' stroke-linecap='round'%3E%3Cpath id='a' d='M6 15v24a4 4 0 0 0 8 0V9a6 6 0 0 0-12 0v34a8 8 0 0 0 16 0V14' stroke='%23455460' stroke-width='2.6'/%3E%3Cpath d='M6 15v24a4 4 0 0 0 8 0V9a6 6 0 0 0-12 0v34a8 8 0 0 0 16 0V14' stroke='%23dfe7ec' stroke-width='1.2'/%3E%3C/svg%3E") center / contain no-repeat;
+  content: "";
+  filter: drop-shadow(0 1px 1px rgb(10 16 22 / 0.45));
+  pointer-events: none;
 }
 
-/* Open, so twice as wide as it is. */
-.things .obj-compass {
-  bottom: calc(55 * var(--mm));
-  left: 0;
-  display: block;
-  width: calc(105 * var(--mm));
-  rotate: -14deg;
+.ticket::after {
+  bottom: -1.9rem;
+  left: 24%;
 }
 
-.things .wps {
-  bottom: 0;
-  left: 1rem;
-  display: block;
-  width: calc(75 * var(--mm));
-  rotate: -5deg;
+.passport::after {
+  top: -1.4rem;
+  left: 22%;
+}
+
+/* Half on the map and half off it. */
+.glasses {
+  --wide: calc(92 * var(--mm));
+  top: calc(var(--wide) / -2);
+  left: 17%;
+  width: var(--wide);
+  rotate: 5deg;
 }
 
 @media (width >= 64rem) {
@@ -49,82 +59,46 @@
     --mm: min(0.19vw, 3.78px);
   }
 
-  .spot > :is(.things, .ticket, .passport) {
+  .spot :is(.ticket, .passport, .glasses) {
     transition: opacity 400ms, visibility 400ms;
   }
 
   /* Out of the way while my trips play. */
-  .spot:has([data-travelling]) > :is(.things, .ticket, .passport) {
+  .spot:has([data-travelling]) :is(.ticket, .passport, .glasses) {
     opacity: 0;
     visibility: hidden;
   }
 
-  .things img {
-    display: block;
-  }
-
-  /* Around the islands and in the empty seas: never on a pin, a yellow label or a button. */
-  .things .obj-compass {
-    top: 22%;
-    bottom: auto;
-    left: 14%;
-    rotate: -10deg;
-  }
-
-  .things .obj-magnifier {
-    bottom: 1.75rem;
-    left: -0.25rem;
-    width: calc(120 * var(--mm));
-    rotate: -12deg;
-  }
-
-  .things .obj-shells {
-    bottom: 2rem;
-    left: 42%;
-    width: calc(60 * var(--mm));
-  }
-
-  /* In its sea. */
-  .things .wps {
-    top: 42%;
-    bottom: auto;
-    left: 38%;
-  }
-
-  .things .obj-pencil {
-    top: calc(-26 * var(--mm));
-    left: 48%;
-    width: calc(85 * var(--mm));
-    rotate: 6deg;
-  }
-
-  .things .obj-luggage-tag {
-    top: -5.5rem;
-    left: 63%;
-    width: calc(110 * var(--mm));
-    rotate: -7deg;
-  }
-
-  .things .obj-aviators {
-    top: 7.5rem;
-    right: -0.25rem;
-    width: calc(140 * var(--mm));
-    rotate: 5deg;
-  }
-
   .ticket {
     position: absolute;
-    top: -0.25rem;
+    top: 0.5rem;
     left: -0.5rem;
     margin: 0;
     rotate: -5deg;
   }
 
+  .ticket::after {
+    top: -1.1rem;
+    bottom: auto;
+    left: 58%;
+  }
+
   .passport {
-    position: absolute;
-    right: 0.5rem;
-    bottom: -3.5rem;
-    margin: 0;
+    top: auto;
+    bottom: -1.25rem;
     rotate: 10deg;
+  }
+
+  .passport::after {
+    top: auto;
+    bottom: -1.2rem;
+    left: 30%;
+    rotate: 180deg;
+  }
+
+  /* A bit right of the compass rose. */
+  .glasses {
+    --wide: calc(140 * var(--mm));
+    left: 13%;
   }
 }
