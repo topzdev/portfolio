@@ -41,6 +41,12 @@ export const SCENES = {
   fly: { size: { width: 1.16, above: 2.5, below: 0 }, count: 11, play: run(3, 10), still: 3 },
   /** Three poses before he is gone, three pictures each: a third of the way there, nearly there and there. 0 to 2: on one leg with a finger sign, 3 to 5: a side lunge with a finger at his lips, 6 to 8: two fingers at his forehead. */
   teleport: { size: { width: 2.2, above: 2.05, below: 0 }, count: 9, play: [], still: 2 },
+  /** The corner again, while music plays: 0 to 7 sway with his fists up, 8 to 15 point to the sky and down, and 16 and 17 are the way there from how he stands. */
+  dance: { size: { width: 1.16, above: 0.98, below: 1.12 }, count: 18, play: [...times(2, run(0, 7)), ...times(2, run(8, 15))], still: 0 },
+  /** The corner again, after a long quiet time: 0 to 4 nod off, and 5 to 8 breathe. */
+  doze: { size: { width: 1.16, above: 0.98, below: 1.12 }, count: 9, play: [5, 6, 7, 8, 7, 6].flatMap((frame) => hold(frame, 4)), still: 5 },
+  /** Down a rope into a section. The rope goes on over the picture (ChatGuy.module.css). */
+  rope: { size: { width: 1, above: 2.2, below: 0 }, count: 6, play: run(0, 5), still: 0 },
 } satisfies Record<string, Scene>;
 
 /** Where he looks in the pictures of `gaze`: from the visitor's left to right, and from up to level. The middle of the bottom row is how he stands in the corner. */
@@ -59,7 +65,14 @@ export const REACTIONS = {
   /** Comes up again after his flight. */
   landing: { scene: "corner", play: [...COME, ...hold(6, 14)], line: "Ta-da!" },
   fly: { scene: "fly", play: SCENES.fly.play, line: "Up we go!" },
+  /** Comes up again when the chat closes. */
+  goodbye: { scene: "corner", play: [...COME, 8, 9, 10, ...times(3, [11, 12, 13, 12, 11, 14, 15, 14]), 11, 10, 9, 8], line: "See you!" },
+  asleep: { scene: "doze", play: SCENES.doze.play, line: "Zzz..." },
+  awake: { scene: "doze", play: run(4, 0), line: "I'm awake!" },
 } satisfies Record<string, Reaction>;
+
+export const [DANCE_IN, DANCE_OUT] = [[16, 17], [17, 16]];
+export const NOD_OFF = run(0, 4).flatMap((frame) => hold(frame, 2));
 
 export const LIFT = 1.5;
 

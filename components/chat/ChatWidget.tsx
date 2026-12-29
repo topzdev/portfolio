@@ -12,7 +12,7 @@ export function ChatWidget() {
   const pathname = usePathname();
   const { isOpen, opener, openChat, closeChat } = useChat();
   const [mounted, setMounted] = useState(false);
-  const [askBarVisible, setAskBarVisible] = useState(false);
+  const [askBarVisible, setAskBarVisible] = useState(true); // until the first look, or he comes up and loads all his pictures for nothing
   const launcherRef = useRef<HTMLButtonElement>(null);
   const wasOpen = useRef(false);
   const launcherHidden = useRef(false);

@@ -57,7 +57,7 @@ async function draw() {
   const outlines: Record<string, string> = only.length ? { ...before } : { portrait: outline([0], () => portrait.render(0, true)) };
 
   /** Pixels in a metre: about one and a half times what the page shows at most. */
-  const DETAIL = { projects: 270, skills: 300, music: 200, testimonials: 270, contact: 180, corner: 200, lift: 240, gaze: 200, antics: 200, fly: 200, teleport: 200 };
+  const DETAIL = { projects: 270, skills: 300, music: 200, testimonials: 270, contact: 180, corner: 200, lift: 240, gaze: 200, antics: 200, fly: 200, teleport: 200, dance: 200, doze: 200, rope: 200 };
   const draw = createScenes(portrait);
   /** Where his head is in every picture: see `draw` in render-me.scenes.ts. */
   const heads: Record<string, number[][]> = { ...headsBefore };
@@ -78,7 +78,7 @@ async function draw() {
       pen.drawImage(canvas, 0, 0, canvas.width, canvas.height, i * width, 0, width, height);
     }
     // Whatever he does in the corner, a click only counts where he stands.
-    if (name !== "gaze" && name !== "antics") outlines[name] = outline(name === "corner" ? [still, ...Array.from({ length: count - 8 }, (_, i) => i + 8)] : [still], (i) => draw(name, i));
+    if (!["gaze", "antics", "dance", "doze"].includes(name)) outlines[name] = outline(name === "corner" ? [still, ...Array.from({ length: count - 8 }, (_, i) => i + 8)] : [still], (i) => draw(name, i));
     await send(`peek-${name}.webp`, await sheet.convertToBlob({ type: "image/webp", quality: name === "gaze" || name === "lift" ? 0.7 : 0.76 }));
   }
   await send("outlines.json", JSON.stringify(outlines, null, 2) + "\n");

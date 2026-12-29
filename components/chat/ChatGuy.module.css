@@ -207,6 +207,24 @@
   transform: scaleX(-1);
 }
 
+/* What he slides down on. In his picture it goes on, in the colour of scripts/render-me.scenes.ts. */
+.rope {
+  position: absolute;
+  left: 0;
+  bottom: 100%;
+  width: calc(0.042 * var(--m));
+  height: 200vh;
+  margin-left: calc(-0.021 * var(--m));
+  background: #b08a57;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Not even there while he is in the corner, or it would make the page longer. */
+.guy:not([data-at]) .rope {
+  display: none;
+}
+
 /* The streaks around him as he comes and goes. */
 .guy::before {
   --streak: linear-gradient(var(--color-primary), var(--color-primary));

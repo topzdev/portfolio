@@ -1,5 +1,5 @@
 // How he moves in the scenes of components/fx/scenes.ts, for scripts/render-me.page.ts.
-import { BoxGeometry, DirectionalLight, Matrix4, Mesh, MeshBasicMaterial, Quaternion, SkinnedMesh, Vector3, type Object3D } from "three";
+import { BoxGeometry, CylinderGeometry, DirectionalLight, Matrix4, Mesh, MeshBasicMaterial, Quaternion, SkinnedMesh, Vector3, type Object3D } from "three";
 import { FIST, pose, type Pose } from "../components/draft/buildMe";
 import type { Portrait } from "../components/draft/createPortrait";
 import { FRAME, GAZE, LIFT, SCENES } from "../components/fx/scenes";
@@ -167,6 +167,18 @@ export function createScenes({ stage, look }: Portrait) {
       frown: true,
     },
   ];
+  /** An arm that has gone `share` of the way from his side to a pose. */
+  const toward = (to: Pose, share: number): Pose => ({
+    at: HANGING.at.clone().lerp(to.at, share).add(new Vector3(0.05, 0, 0.12).multiplyScalar(Math.sin(share * Math.PI))), // round his chest, not through it
+    turn: HANGING.turn.clone().slerp(to.turn, share),
+    elbow: HANGING.elbow.clone().lerp(to.elbow, share),
+    bends: HANGING.bends.map((bend, k) => mix(bend, to.bends[k], share)),
+    drop: mix(HANGING.drop, to.drop, share),
+  });
+  // What he slides down on. The rest of it, over the picture, is in ChatGuy.module.css, in the same colour.
+  const rope = new Mesh(new CylinderGeometry(0.02, 0.02, 6, 12), new MeshBasicMaterial({ color: "#b08a57", toneMapped: false }));
+  rope.position.set(0.25, 0, 0.26);
+  scene.add(rope);
   /** What he does in `antics`, nine pictures each and ten for the yawn: the number of a flex in buildMe.ts, or null for the yawn. */
   const FORMS = [0, 2, null];
 
@@ -363,14 +375,7 @@ export function createScenes({ stage, look }: Portrait) {
       const { root, turn, right, left, legR, legL, frown } = POSES[Math.floor(i / 3)];
       me.position.set(...(root.map((far) => far * share) as Spot));
       me.rotation.set(...(turn.map((angle) => angle * share) as Spot));
-      const half = (to: Pose): Pose => ({
-        at: HANGING.at.clone().lerp(to.at, share).add(new Vector3(0.05, 0, 0.12).multiplyScalar(Math.sin(share * Math.PI))), // round his chest, not through it
-        turn: HANGING.turn.clone().slerp(to.turn, share),
-        elbow: HANGING.elbow.clone().lerp(to.elbow, share),
-        bends: HANGING.bends.map((bend, k) => mix(bend, to.bends[k], share)),
-        drop: mix(HANGING.drop, to.drop, share),
-      });
-      rig.strike([half(right), half(left)]);
+      rig.strike([toward(right, share), toward(left, share)]);
       if (frown) rig.act("sulk");
       look(0, 0);
       return {
@@ -384,6 +389,69 @@ export function createScenes({ stage, look }: Portrait) {
               hangs: to.hangs * share,
             });
           }
+        },
+      };
+    },
+    // 0 to 7: from one foot to the other with his fists up. 8 to 15: a finger to the sky, and down across him. 16 and 17 are a third and two thirds of the way to 0.
+    dance: (i) => {
+      const edge = inCorner(false);
+      const share = i > 15 ? (i - 15) / 3 : 1;
+      const beat = i > 15 ? 0 : ((i % 8) / 8) * Math.PI * 2;
+      const [side, bob] = [Math.sin(beat), (1 - Math.cos(beat * 2)) / 2];
+      const disco = i > 7 && i < 16;
+      me.position.set(0.04 + side * 0.06, -(0.03 + bob * 0.05) * share, 0);
+      me.rotation.set(0, -0.12 + side * 0.22, side * -0.07);
+      const up = (1 + Math.cos(beat)) / 2;
+      const fist = (way: 1 | -1) => arm(way, [me.position.x + way * 0.27, 1.17 - bob * 0.04 + way * side * 0.13, 0.27], [way * -0.1, 1, 0.1], [-way, 0, 0.2], [way, -1, -0.1], FIST);
+      const right = disco ? arm(-1, [mix(0.02, -0.36, up), mix(0.86, 1.68, up), mix(0.34, 0.14, up)], [mix(0.7, -0.45, up), mix(-0.7, 1, up), 0.15], [0, 0, 1], [-1, mix(-0.4, -0.6, up), 0.1], ONE) : fist(-1);
+      const left = disco ? arm(1, [me.position.x + 0.27, 0.93 - bob * 0.05, 0.14], [-0.8, -0.5, 0.2], [-0.4, 0, -1], [1, 0, -0.5], FIST) : fist(1);
+      rig.strike([toward(right, share), toward(left, share)]);
+      look(side * 0.5 - 0.25, disco ? -up : 0);
+      return {
+        edge,
+        legs: () => {
+          for (const [end, way] of [["L", 1], ["R", -1]] as const) {
+            const lifted = Math.max(0, -way * side);
+            step(end, { ankle: [FEET[end][0] + way * 0.05 * share, FEET[end][1] + lifted * 0.07, FEET[end][2]], knee: [way * 0.45, 0, 1], out: 0.3 * share, hangs: lifted * 0.5 });
+          }
+        },
+      };
+    },
+    // Nods off on his feet: his head sinks to his chest and to one side, and goes up and down a little as he breathes.
+    doze: (i) => {
+      const edge = inCorner(true);
+      const share = smooth((i + 1) / 5);
+      const breath = i > 4 ? (i - 5) / 3 : 0;
+      me.rotation.set(0.07 * share - breath * 0.02, -0.12, -0.05 * share);
+      me.position.set(0.04, -0.02 * share + breath * 0.006, -0.04 * share);
+      rig.strike(null);
+      look(-0.25 * (1 - share), 0);
+      return {
+        edge,
+        shut: i > 1,
+        legs: () => {
+          swing("head", -0.5 * share + breath * 0.07);
+          me.getObjectByName("head")!.rotateZ(-0.2 * share);
+          for (const [end, way] of [["L", 1], ["R", -1]] as const) step(end, { ankle: FEET[end], knee: [way * 0.2, 0, 1], out: 0.15, hangs: 0 });
+        },
+      };
+    },
+    // Slides down with both hands on the rope and his feet round it, and swings a little.
+    rope: (i) => {
+      const sway = Math.sin((i / SCENES.rope.count) * Math.PI * 2);
+      me.rotation.set(-0.05, 0.1, sway * 0.03);
+      me.position.set(-0.03 + sway * 0.012, 0.12, 0);
+      const hold = [65, 150, 190, 65, 150, 190, 65, 150, 190, 65, 150, 190, 20, 40, 60, 10];
+      rig.strike([
+        arm(-1, [0.16, 1.42, 0.31], [0.8, 0.6, 0.1], [0.5, -0.4, 0.8], [-1, -0.7, 0.2], hold, 0),
+        arm(1, [0.28, 1.88, 0.2], [-0.2, 1, 0.1], [-0.7, 0, 0.7], [1, -0.2, 0.2], hold, -12),
+      ]);
+      look(0.3, -0.4);
+      return {
+        edge: 0,
+        legs: () => {
+          step("L", { ankle: [0.32, 0.42 + sway * 0.015, 0.2], knee: [0.9, 0.1, 0.7], out: 0.2, hangs: 0.9 });
+          step("R", { ankle: [0.17, 0.33 - sway * 0.015, 0.27], knee: [-0.7, 0.1, 0.8], out: -0.2, hangs: 0.9 });
         },
       };
     },
@@ -434,7 +502,8 @@ export function createScenes({ stage, look }: Portrait) {
     const { edge, door = edge, legs, shut, frames = 0, begin } = act[name](i, come, beat, busy);
 
     const front = name === "music" ? 0.36 : 0.1;
-    ledge.visible = !["projects", "fly", "corner", "gaze", "antics", "teleport"].includes(name);
+    ledge.visible = !["projects", "fly", "corner", "gaze", "antics", "teleport", "dance", "doze", "rope"].includes(name);
+    rope.visible = name === "rope";
     ledge.position.set(0, name === "skills" || name === "contact" || name === "lift" ? door + 3 : door - 3, front - 0.5);
 
     const [top, bottom] = [edge + size.above, edge - size.below];
@@ -455,12 +524,12 @@ export function createScenes({ stage, look }: Portrait) {
       if (shut) rig.update(start + 2.45, false);
     } else {
       rig.update(time, false);
-      const blink = i === 7 && name !== "lift" && name !== "teleport";
+      const blink = i === 7 && !["lift", "teleport", "dance"].includes(name);
       rig.update(time + (blink ? 2.45 : 1), !blink);
     }
     Math.random = random;
     legs?.();
-    for (const { light, full } of behind) light.intensity = name === "teleport" && i > 2 && i < 6 ? full * 0.1 : name === "lift" || name === "fly" || name === "teleport" ? full * 0.3 : full; // or they shine on his seat, between his knees
+    for (const { light, full } of behind) light.intensity = name === "rope" || (name === "teleport" && i > 2 && i < 6) ? full * 0.1 : name === "dance" || name === "lift" || name === "fly" || name === "teleport" ? full * 0.3 : full; // or they shine on his seat, between his knees
     renderer.render(scene, camera);
     return findHead(name);
   };

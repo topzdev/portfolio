@@ -6,8 +6,9 @@ import { usePathname } from "next/navigation";
 import { anotherPose, claimed, lifter, nextPlace, setGuyHere, spots, subscribe, teleports, type Place, type Spot } from "@/components/fx/onStage";
 import heads from "@/components/fx/heads.json";
 import outlines from "@/components/fx/outlines.json";
-import { COME, FRAME, GAZE, gazeAt, GO, LIFT_OFF, pictureAt, playScene, REACTIONS, SCENES, type Reaction, type Scene } from "@/components/fx/scenes";
+import { COME, DANCE_IN, DANCE_OUT, FRAME, GAZE, gazeAt, GO, LIFT_OFF, NOD_OFF, pictureAt, playScene, REACTIONS, SCENES, type Reaction, type Scene } from "@/components/fx/scenes";
 import { Icon } from "@/components/icons/Icons";
+import { useMusic } from "@/components/providers/MusicProvider";
 import { cn, prefersReducedMotion } from "@/lib/utils";
 import styles from "./ChatGuy.module.css";
 
@@ -95,13 +96,15 @@ function label(actor: HTMLElement, name: Sheet, frame: number) {
   });
 }
 
+let sway = [0, 0]; // how far the bubble goes to the left and right of its place in what he does now, in pixels
+
 /** Moves the bubble to the side as far as it would be off the screen there. */
 function keepIn(actor: HTMLElement) {
   const button = actor.parentElement!;
   const bubble = button.lastElementChild as HTMLElement;
   bubble.style.removeProperty("--nudge");
   const left = button.getBoundingClientRect().left + bubble.offsetLeft - bubble.offsetWidth / 2;
-  const nudge = Math.max(6, Math.min(left, document.documentElement.clientWidth - bubble.offsetWidth - 6)) - left;
+  const nudge = Math.max(10 - sway[0], Math.min(left, document.documentElement.clientWidth - bubble.offsetWidth - 10 - sway[1])) - left; // it gets bigger for a moment as it pops up
   if (nudge) bubble.style.setProperty("--nudge", `${nudge}px`);
 }
 
@@ -115,6 +118,7 @@ const FLY = SCENES.fly.size;
 /** Where a picture of him flying is: its left top corner, and how big a metre of his is. */
 type Box = { x: number; y: number; m: number };
 const PAUSE = 250; // how long the page has to be still before he sets off
+const QUIET = 45_000; // how long nobody has to touch the page before he nods off
 
 /** What he does at a section for as long as he is there: his scene without the way in and out, and a rest. */
 const stay = ({ play }: Scene) => [...play.slice(COME.length, -GO.length), ...Array.from({ length: 30 }, () => 6), 7, 7];
@@ -170,6 +174,9 @@ function perform(actor: HTMLElement, name: Sheet, frames: number[], options?: Ke
     const { x, y } = headAt(name, frame);
     return { translate: `calc(-50% + ${x - end.x} * var(--m)) calc(${end.y - y} * var(--m))`, easing: "step-end" };
   });
+  const far = frames.map((frame) => ((headAt(name, frame).x - end.x) * actor.offsetWidth) / SCENES[name].size.width);
+  sway = [Math.min(0, ...far), Math.max(0, ...far)];
+  keepIn(actor);
   bubble.animate(way, { id: "follow", duration: frames.length * FRAME, ...options });
   return playScene(actor, SCENES[name], frames, { fill: "none", ...options });
 }
@@ -200,8 +207,19 @@ const AHEAD = { x: GAZE.x.length >> 1, y: GAZE.y.length - 1 };
 
 let greeted = false; // he waves once for each visit
 
-/** While he stands in the corner: his head and eyes follow the mouse or the last touch, he blinks and glances around, and now and then he does one of REACTIONS. Returns how to stop that. */
-function live(actor: HTMLElement) {
+/** Tells `music` whether any plays. On its own, as the player tells its time four times a second. */
+function Ears({ music }: { music: RefObject<boolean> }) {
+  const { playing } = useMusic();
+  useEffect(() => {
+    // Between two songs it stops for a moment.
+    const timer = setTimeout(() => { music.current = playing; }, playing ? 0 : 1500);
+    return () => clearTimeout(timer);
+  }, [music, playing]);
+  return null;
+}
+
+/** While he stands in the corner: his head and eyes follow the mouse or the last touch, he blinks and glances around, and now and then he does one of REACTIONS. He dances to `music`, and sleeps while he is `tired`. Returns how to stop that. */
+function live(actor: HTMLElement, music: RefObject<boolean>, tired: RefObject<boolean>) {
   const button = actor.parentElement!;
   const pointer = { x: 0, y: 0, at: -Infinity, touch: false };
   const now = { ...AHEAD };
@@ -213,12 +231,53 @@ function live(actor: HTMLElement) {
   let next: Reaction | null = null;
   let scrolledAt = performance.now();
   let shown = -1;
+  let mode: "" | "dance" | "asleep" = "";
+  const sheets = new Map<Sheet, boolean>();
+  /** Whether a sheet is there. Gets it if not. */
+  const have = (name: Sheet) => {
+    if (!sheets.has(name)) {
+      sheets.set(name, false);
+      load(name).then(() => sheets.set(name, true), () => {});
+    }
+    return sheets.get(name);
+  };
 
   const follow = (event: PointerEvent) => Object.assign(pointer, { x: event.clientX, y: event.clientY, at: performance.now(), touch: event.pointerType !== "mouse" });
   const scrolled = () => { scrolledAt = performance.now(); };
   const tick = () => {
-    if (document.hidden || actor.getAnimations().length || button.dataset.moving !== undefined || button.dataset.flying !== undefined || button.dataset.at) {
+    if (document.hidden) return;
+    if (button.dataset.moving !== undefined || button.dataset.flying !== undefined || button.dataset.at) {
       shown = -1;
+      mode = "";
+      return;
+    }
+    if (mode === "asleep" && !tired.current) {
+      mode = "";
+      return react(actor, fits(actor, REACTIONS.awake.line) ? REACTIONS.awake : { ...REACTIONS.awake, line: ASK });
+    }
+    if (mode === "dance" && !music.current) {
+      mode = "";
+      perform(actor, "dance", DANCE_OUT).onfinish = () => show(actor, "corner", still);
+      return;
+    }
+    if (actor.getAnimations().length) {
+      shown = -1;
+      return;
+    }
+    if (tired.current && have("doze")) {
+      if (mode !== "asleep") perform(actor, "doze", NOD_OFF);
+      else {
+        const { scene, play, line } = REACTIONS.asleep;
+        perform(actor, scene, play, { iterations: Infinity });
+        say(actor, line);
+      }
+      mode = "asleep";
+      return;
+    }
+    if (music.current && have("dance")) {
+      if (mode !== "dance") perform(actor, "dance", DANCE_IN);
+      else perform(actor, "dance", SCENES.dance.play, { iterations: Infinity });
+      mode = "dance";
       return;
     }
     const time = performance.now();
@@ -314,6 +373,7 @@ function glide(taken: () => boolean) {
 export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open: boolean; onClick: () => void; ref: RefObject<HTMLButtonElement | null> }) {
   const me = useRef<HTMLSpanElement>(null);
   const guy = useRef<HTMLButtonElement>(null);
+  const line = useRef<HTMLSpanElement>(null); // the rope
   const [ready, setReady] = useState(false);
   const [focused, setFocused] = useState(false);
   const [place, setPlace] = useState<"out" | "corner" | "away">("out"); // "away" is at a section, or in the air
@@ -325,6 +385,10 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
   const abort = useRef<(() => void) | null>(null);
   const quiet = useRef(false); // he is in the corner already, and does not come up
   const lastPose = useRef(-1);
+  const music = useRef(false);
+  const tired = useRef(false); // nobody touched the page for QUIET
+  const closed = useRef({ open, at: -Infinity }); // when the chat was
+  const ride = useRef<{ to: Place; rope: boolean }>({ to: "out", rope: false }); // how he goes to a section he does not teleport to
   /** How he stands in the corner, in metres: how far his head is from the right of the screen, and lower than in a pose. */
   const stance = useRef({ right: 0.6, low: 1.2 });
   const can = useRef({ corner, open });
@@ -346,7 +410,8 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
       at: at.current,
       claimed: claimed(),
       still,
-      spots: [...spots].map(([name, element]) => {
+      // Tired, he goes to the corner and sleeps there.
+      spots: tired.current ? [] : [...spots].map(([name, element]) => {
         const { top, bottom, height } = element.getBoundingClientRect();
         return { name, seen: bottom > 0 && top < window.innerHeight, clear: Math.max(0, Math.min(bottom, floor) - Math.max(top, 104)) / height };
       }),
@@ -355,7 +420,8 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
 
   /** Whether the pictures for the way to `to` are there. Gets them if not, and looks again then. */
   const hasPictures = (to: Place) => {
-    const by: Sheet[] = prefersReducedMotion() ? [] : !teleports(at.current, to) ? ["fly"] : at.current === "out" ? [] : ["teleport"];
+    if (isSpot(to) && ride.current.to !== to) ride.current = { to, rope: Math.random() < 0.5 };
+    const by: Sheet[] = prefersReducedMotion() ? [] : !teleports(at.current, to) ? [isSpot(to) && ride.current.rope ? "rope" : "fly"] : at.current === "out" ? [] : ["teleport"];
     const sheets: Sheet[] = [...(isSpot(to) ? [to] : []), ...by];
     for (const name of sheets) {
       if (loaded.current.has(name)) continue;
@@ -363,7 +429,10 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
       load(name).then(() => {
         loaded.current.set(name, true);
         again.current();
-      }, () => loaded.current.delete(name));
+      }, () => {
+        loaded.current.delete(name);
+        if (name === "rope") ride.current.rope = false; // he flies then
+      });
     }
     return sheets.every((name) => loaded.current.get(name));
   };
@@ -392,7 +461,7 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
     for (const [key, value] of Object.entries({ width, height: above, below })) button.style.setProperty(`--${key}`, `${value}`);
     for (const key of ["--m", "--x", "--y", "--cut"]) button.style.removeProperty(key);
     (actor.nextElementSibling as HTMLElement).style.clipPath = outlines.corner;
-    [button, actor].forEach((one) => one.getAnimations().forEach((move) => { if (!(move instanceof CSSTransition)) move.cancel(); }));
+    [button, actor, line.current!].forEach((one) => one.getAnimations().forEach((move) => { if (!(move instanceof CSSTransition)) move.cancel(); }));
     actor.parentElement!.lastElementChild!.getAnimations().forEach((move) => { if (move.id === "follow") move.cancel(); });
     say(actor);
     show(actor, "corner", to === "corner" && placeBefore.current === "corner" ? still : 0); // stopped before he had left
@@ -489,9 +558,52 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
       return !stopped;
     };
 
+    const arrive = (to: Spot) => {
+      button.getAnimations().forEach((move) => move.cancel());
+      putAt(to);
+      button.animate([{ translate: "0 -1rem" }, { translate: "0 0.25rem", offset: 0.6 }, { translate: "0 0" }], { duration: 300, easing: "ease-in-out" });
+      perform(actor, to, stay(SCENES[to]), { iterations: Infinity });
+      return true;
+    };
+
+    /** Down a rope from the top of the screen, until his head is where it is at the section. */
+    const slide = async (to: Spot) => {
+      if (from !== "out") await until(perform(actor, from, GO, { duration: (GO.length * FRAME) / 2, fill: "both" }));
+      if (stopped || !spots.has(to)) return;
+      const rope = line.current!;
+      const { size } = SCENES.rope;
+      const { left, top, width } = spots.get(to)!.getBoundingClientRect();
+      const m = width / SCENES[to].size.width;
+      const [[x, y], [ropeX, ropeY]] = [heads[to][SCENES[to].still], heads.rope[0]];
+      const end = { x: left + window.scrollX + x * width - ropeX * size.width * m, y: top + window.scrollY + (SCENES[to].size.above - y - size.above + ropeY) * m, m };
+      /** The rope stays where it is on the page, whatever box he has. */
+      const hang = (box: { x: number; y: number }) => Object.assign(rope.style, { left: `${end.x + 0.76 * size.width * m - box.x}px`, bottom: `calc(100% - ${end.y + (size.above + 0.2) * m - box.y}px)` });
+      put("rope", end);
+      hang(end);
+      const high = end.y - window.scrollY + size.above * m - 2; // from there he is just over the screen
+      const [above, there] = [{ translate: `0 ${-high}px` }, { translate: "0 0" }];
+      flushSync(() => setPlace("away"));
+      perform(actor, "rope", SCENES.rope.play, { iterations: Infinity });
+      say(actor, "Wheee!");
+      const waits = button.animate([above, above], { fill: "both" });
+      await until(rope.animate([{ opacity: 1, translate: `0 ${-0.2 * m}px` }, { opacity: 1, translate: `0 ${high}px` }], { duration: 280, easing: "ease-in", fill: "both" }));
+      if (stopped) return;
+      waits.cancel();
+      const options = { duration: 900, easing: "cubic-bezier(0.4, 0, 0.3, 1)", fill: "both" } as const;
+      await until(button.animate([above, there], options), rope.animate([{ opacity: 1, translate: `0 ${high}px` }, { opacity: 1, translate: "0 0" }], options));
+      if (stopped || !spots.has(to)) return;
+      rope.getAnimations().forEach((move) => move.cancel());
+      arrive(to);
+      const { left: nowLeft, top: nowTop } = spots.get(to)!.getBoundingClientRect();
+      hang({ x: nowLeft + window.scrollX, y: nowTop + window.scrollY });
+      rope.animate([{ opacity: 1, translate: "0 0" }, { opacity: 1, translate: `0 ${-high - m}px` }], { duration: 400, easing: "ease-in" });
+      return true;
+    };
+
     const go = async () => {
       while (button.dataset.moving !== undefined) await wait(50); // on his way to the other side
       if (along || teleports(from, to)) return teleport();
+      if (isSpot(to) && ride.current.rope) return slide(to);
       let start: Box;
       const m = from === "corner" ? 0 : cornerMetre();
       if (isSpot(from)) {
@@ -517,18 +629,16 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
       fly();
       await until(button.animate(flight(start, end), { duration: Math.min(1300, Math.max(750, 400 + Math.hypot(start.x - end.x, start.y - end.y))) , fill: "both" }));
       if (stopped || !isSpot(to) || !spots.has(to)) return;
-      button.getAnimations().forEach((move) => move.cancel());
-      putAt(to);
-      button.animate([{ translate: "0 -1rem" }, { translate: "0 0.25rem", offset: 0.6 }, { translate: "0 0" }], { duration: 300, easing: "ease-in-out" });
-      perform(actor, to, stay(SCENES[to]), { iterations: Infinity });
-      return true;
+      return arrive(to);
     };
     const there = await go();
+    ride.current.to = "out";
     abort.current = null;
     if (!guy.current) return;
     if (!there) {
-      if (stopped && (button.dataset.at === "fly" || button.dataset.at === "teleport")) await button.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, fill: "both" }).finished.catch(() => {});
+      if (stopped && ["fly", "teleport", "rope"].includes(button.dataset.at ?? "")) await button.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, fill: "both" }).finished.catch(() => {});
       at.current = "out";
+      flying.current = false; // he picks his place in the corner now
       settle(next(false) === "corner" ? "corner" : "out");
     }
     flying.current = false;
@@ -570,6 +680,15 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
   useEffect(() => {
     can.current = { corner, open };
     if (at.current === "corner" && (open || !corner)) abort.current?.();
+    if (closed.current.open !== open) {
+      closed.current = { open, at: open ? -Infinity : performance.now() };
+      // At a section he goes on, and only says it.
+      if (!open && isSpot(at.current) && !flying.current && !prefersReducedMotion()) {
+        const actor = me.current!;
+        say(actor, REACTIONS.goodbye.line);
+        setTimeout(() => { if (actor.parentElement!.lastElementChild!.textContent === REACTIONS.goodbye.line) say(actor); }, 2500);
+      }
+    }
     look.current = (still) => {
       if (!guy.current || !ready || flying.current || rising.current) return;
       const from = at.current;
@@ -611,7 +730,8 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
     const isLost = () => {
       if (!abort.current) return false;
       if (isSpot(at.current) && !spots.has(at.current)) return true;
-      return [guy.current!, spots.get(at.current as Spot)].some((one) => {
+      // On the rope he starts over the screen.
+      return [guy.current!.dataset.at === "rope" ? null : guy.current!, spots.get(at.current as Spot)].some((one) => {
         const box = one?.getBoundingClientRect();
         return box && (box.bottom < 0 || box.top > window.innerHeight);
       });
@@ -625,7 +745,7 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
     };
     again.current = () => { window.setTimeout(() => look.current(still())); };
     const moved = () => {
-      movedAt = performance.now();
+      movedAt = Math.max(movedAt, performance.now()); // later while he wakes up
       soon();
       if (isLost()) abort.current!();
       else if (guy.current!.dataset.at) look.current(false);
@@ -643,8 +763,24 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
       if (!flying.current && spots.has(at.current as Spot)) putAt(at.current as Spot);
       soon();
     };
+    let touchedAt = performance.now();
+    const wake = (event: Event) => {
+      if (event instanceof MouseEvent && event.type === "pointermove" && !event.movementX && !event.movementY) return; // the page moved, not the mouse
+      touchedAt = performance.now();
+      if (!tired.current) return;
+      tired.current = false;
+      movedAt = touchedAt + 900; // first he wakes up, and then he goes back to the section
+      window.setTimeout(() => again.current(), 1200);
+    };
+    const bored = setInterval(() => {
+      if (music.current || document.hidden) touchedAt = performance.now();
+      if (tired.current || performance.now() - touchedAt < QUIET || at.current === "out" || flying.current || rising.current || can.current.open || prefersReducedMotion()) return;
+      tired.current = true;
+      again.current();
+    }, 1000);
     const listening = new AbortController();
     const options = { passive: true, signal: listening.signal };
+    for (const type of ["pointermove", "pointerdown", "touchstart", "wheel", "scroll", "keydown"]) window.addEventListener(type, wake, options);
     window.addEventListener("scroll", moved, options);
     for (const type of ["touchstart", "touchend", "touchcancel"] as const) window.addEventListener(type, touched, options);
     window.addEventListener("resize", shifted, options);
@@ -653,6 +789,7 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
     const stopListening = subscribe(changed);
     return () => {
       clearTimeout(timer);
+      clearInterval(bored);
       listening.abort();
       size.disconnect();
       stopListening();
@@ -677,8 +814,8 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
         return;
       }
       const areas = covered(button);
-      // A longer line than usual can be what is in the way.
-      if (areas[at] && button.lastElementChild!.textContent !== ASK) {
+      // A long line can be what is in the way. The short ones are hardly wider than usual.
+      if (areas[at] && button.lastElementChild!.textContent!.length > REACTIONS.goodbye.line.length) {
         actor.getAnimations().forEach((one) => one.cancel());
         show(actor, "corner", still);
         say(actor);
@@ -740,7 +877,10 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
     if (prefersReducedMotion()) show(actor, "corner", up ? still : 0);
     else if (up && quiet.current) show(actor, "corner", still);
     else if (up && landed.current) react(actor, REACTIONS.landing);
-    else if (up) perform(actor, "corner", COME);
+    else if (up && performance.now() - closed.current.at < 1500) {
+      greeted = true;
+      react(actor, REACTIONS.goodbye);
+    } else if (up) perform(actor, "corner", COME);
     else if (before === "corner") {
       // From how far he had come up.
       const { backgroundImage, backgroundPositionX } = getComputedStyle(actor);
@@ -769,7 +909,7 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
     if (!up || !actor || prefersReducedMotion()) return;
     let stop: (() => void) | undefined;
     let gone = false;
-    Promise.all((["gaze", "antics"] as const).map(load)).then(() => { if (!gone) stop = live(actor); }, () => {});
+    Promise.all((["gaze", "antics"] as const).map(load)).then(() => { if (!gone) stop = live(actor, music, tired); }, () => {});
     return () => {
       gone = true;
       stop?.();
@@ -865,6 +1005,7 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
       rise.cancel();
       if (guy.current) {
         landed.current = land && next(false) === "corner";
+        flying.current = false;
         settle(landed.current ? "corner" : "out");
       }
     }
@@ -878,6 +1019,7 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
     <>
       {/* His flight is fetched only when the button is reached for. */}
       <ToTop alone={!up} onClick={goUp} onIntent={() => { if (!prefersReducedMotion()) load("fly").catch(() => {}); }} />
+      <Ears music={music} />
       <div className={styles.layer}>
         <button
           ref={(button) => {
@@ -894,6 +1036,7 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
           className={cn(styles.guy, up && styles.up, ready && ((place !== "out" && !open) || focused) && styles.asks, "print:hidden")}
           style={{ "--width": size.width, "--height": size.above, "--below": size.below } as CSSProperties}
         >
+          <span ref={line} className={styles.rope} />
           <span ref={me} className={styles.me} style={{ backgroundSize: `${SCENES.corner.count * 100}% 100%`, backgroundPositionX: 0 }} />
           <span className={styles.touch} style={{ clipPath: outlines.corner }} />
           <span className={styles.bubble}>{ASK}</span>
