@@ -61,6 +61,19 @@
         position: static;
       }
     }
+
+    /* Never on an iPhone: Safari cuts what is sticky off at its toolbar and at the clock, and here that is the whole page. */
+    @supports (-webkit-touch-callout: none) {
+      .hold {
+        --slow: 0px;
+        --from: calc(var(--at) - 30vh);
+        --lifting: 30vh;
+      }
+
+      .held {
+        position: static;
+      }
+    }
   }
 }
 

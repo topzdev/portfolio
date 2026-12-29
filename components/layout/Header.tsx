@@ -8,6 +8,7 @@ import { ShareButton } from "@/components/layout/ShareButton";
 import { SiteLogo } from "@/components/layout/SiteLogo";
 import { useTheme } from "@/components/providers/ThemeProvider";
 import { cn } from "@/lib/utils";
+import styles from "./Header.module.css";
 
 const LINKS = [
   { href: "/#projects", label: "Projects" },
@@ -65,17 +66,17 @@ export function Header({ links = LINKS, home = "/", action }: { links?: typeof L
     <header
       data-scrolled={below || undefined}
       className={cn(
-        "fixed inset-x-0 top-0 z-30 border-b pt-[env(safe-area-inset-top)] transition-[color,background-color,border-color,opacity,translate] print:hidden",
-        // On phones it floats, also at the top of the page: Safari paints the strip behind the clock solid for good
+        "fixed top-[calc(1.25rem+env(safe-area-inset-top))] [@media(max-height:500px)]:top-[calc(0.75rem+env(safe-area-inset-top))] right-[max(0.5rem,env(safe-area-inset-right))] left-[max(0.5rem,env(safe-area-inset-left))] z-30 mx-auto max-w-[71rem] rounded-3xl border transition-[color,background-color,border-color,box-shadow,opacity,translate] print:hidden",
+        // It floats, also at the top of the page: Safari paints the strip behind the clock solid for good
         // once anything fixed and wide has been within 4px of the top edge, even if it is see-through.
-        "max-lg:top-[calc(0.75rem+env(safe-area-inset-top))] max-lg:right-[max(0.5rem,env(safe-area-inset-right))] max-lg:left-[max(0.5rem,env(safe-area-inset-left))] max-lg:rounded-2xl max-lg:border max-lg:pt-0",
-        scrolled || open ? "border-border bg-surface max-lg:shadow-lg" : "border-transparent",
+        scrolled || open ? styles.glass : "border-transparent",
+        open && styles.open,
         // It fades and stays under those 4px. The keyboard still gets to it.
         away && !open && "max-lg:not-has-focus-visible:pointer-events-none max-lg:not-has-focus-visible:-translate-y-1.5 max-lg:not-has-focus-visible:opacity-0",
       )}
     >
       <div className={cn(
-        "wrap flex h-16 items-center gap-2 max-lg:h-14 max-lg:px-3 sm:max-lg:px-6 md:max-[54rem]:gap-1",
+        "wrap flex h-14 items-center gap-2 px-3 sm:px-6 md:max-[54rem]:gap-1",
         hasAction && "max-[26rem]:gap-0 max-[22rem]:px-1",
       )}>
         <SiteLogo href={home} compact={hasAction} />
@@ -124,8 +125,8 @@ export function Header({ links = LINKS, home = "/", action }: { links?: typeof L
           <Icon name={open ? "close" : "menu"} className="h-6 w-6" />
         </button>}
       </div>
-      <nav id="mobile-menu" aria-label="Main" hidden={!open} className={cn("max-h-[calc(100dvh-4rem)] max-lg:max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain border-t border-border", hideOnWide)}>
-        <ul className="wrap py-3 max-lg:px-3 sm:max-lg:px-6">
+      <nav id="mobile-menu" aria-label="Main" hidden={!open} className={cn("rounded-b-3xl max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain", hideOnWide)}>
+        <ul className="wrap px-3 py-3 sm:px-6">
           {links.map((link) => (
             <li key={link.href}>
               <Link href={link.href} onClick={() => setOpen(false)} className="block py-3 text-xl font-semibold">{link.label}</Link>

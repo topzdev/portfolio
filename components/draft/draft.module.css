@@ -193,7 +193,7 @@
 
 .back {
   position: absolute;
-  top: 5rem;
+  top: 5.5rem;
   left: max(1.25rem, env(safe-area-inset-left));
   z-index: 2;
   min-height: 2.75rem;
@@ -207,7 +207,7 @@
 /* Full screen, and in it Reset view and Exit. */
 .screenBar {
   position: absolute;
-  top: 5rem;
+  top: 5.5rem;
   right: max(1.25rem, env(safe-area-inset-right));
   z-index: 2;
   display: flex;
@@ -519,7 +519,7 @@
 .loading {
   --glow: #f4f1ea;
   position: absolute;
-  top: 5.5rem;
+  top: 6rem;
   right: 1.25rem;
   z-index: 1;
   width: min(14.5rem, 17vw);
@@ -2426,6 +2426,10 @@
 
   .over {
     padding-top: 5rem;
+  }
+
+  :is(.back, .screenBar) {
+    top: 5rem;
   }
 
   /* Back is on the right here. */
