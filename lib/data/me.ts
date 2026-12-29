@@ -17,9 +17,10 @@ const [degree, ict] = education;
 const [webdev, freelance] = jobs;
 const years = (text: string) => text.match(/\d{4}/g)!.map(Number);
 
-/** My story, oldest first, all of it from career.ts. What starts in the same year stays in the order given here. */
+/** My story, oldest first, all from career.ts but the last. What starts in the same year stays in the order given here. */
 export const story = [
   ...[ict, freelance].map((item) => ({ when: item.period, year: years(item.period)[0], title: item.title, at: "place" in item ? item.place : item.company })),
   ...awards.map(({ title, from, year }) => ({ when: year, year: years(year)[0], title, at: from })),
   ...[degree, webdev].map((item) => ({ when: item.period, year: years(item.period)[0], title: item.title, at: "place" in item ? item.place : item.company })),
+  { when: "Current", year: Infinity, title: "Surviving", at: "" },
 ].sort((a, b) => a.year - b.year);

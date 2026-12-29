@@ -68,7 +68,7 @@ export default function MePage() {
                 <p className="font-semibold text-link">{when}</p>
                 <div>
                   <h3 className="text-xl">{title}</h3>
-                  <p className="mt-1 text-ink-muted">{at}</p>
+                  {at && <p className="mt-1 text-ink-muted">{at}</p>}
                 </div>
               </li>
             ))}
