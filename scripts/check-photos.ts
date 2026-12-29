@@ -33,4 +33,25 @@ const closer = zoomAt(view, 4, point);
 assert.ok(Math.abs((point.x - view.x) * view.k - (point.x - closer.x) * closer.k) < 1e-9);
 assert.deepEqual(zoomAt(closer, 0.5, point), WHOLE);
 
+// Each pin's nearest outline on the drawn map: two places are on the same island only if they are on the same outline. Boracay is too small to have one.
+const outlines = readFileSync("public/philippines.svg", "utf8").match(/ d="([^"]+)"/)![1].split("z").filter(Boolean).map((line) => {
+  const [[x, y], ...steps] = line.slice(1).split(/[l ]/).map(Number).reduce<number[][]>((all, n, i) => (i % 2 ? all.at(-1)!.push(n) : all.push([n]), all), []);
+  return steps.reduce((all, [dx, dy]) => [...all, [all.at(-1)![0] + dx, all.at(-1)![1] + dy]], [[x, y]]);
+});
+const outlineOf = ({ x, y }: { x: number; y: number }) => {
+  const away = outlines.map((points) => {
+    let inside = false;
+    const near = points.map(([ax, ay], i) => {
+      const [bx, by] = points[(i + 1) % points.length];
+      if (ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) inside = !inside;
+      const t = Math.min(1, Math.max(0, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2 || 1)));
+      return Math.hypot(ax + t * (bx - ax) - x, ay + t * (by - ay) - y);
+    });
+    return inside ? 0 : Math.min(...near);
+  });
+  return away.indexOf(Math.min(...away));
+};
+const drawn = pins.filter(({ island }) => island !== "Boracay");
+for (const a of drawn) for (const b of drawn) assert.equal(a.island === b.island, outlineOf(a) === outlineOf(b), `${a.place} (${a.island}) and ${b.place} (${b.island}): the map says otherwise`);
+
 console.log(`${listed.length / 2} photos: OK`);

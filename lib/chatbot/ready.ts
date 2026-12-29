@@ -326,8 +326,8 @@ const TOPICS: Topic[] = [
   topic("travel", a.travel, ["travel", "traveling", "travelling", "traveled", "travelled", "trip", "trips", "outdoors", "where have been"],
     "travel traveling travelling traveled travelled trip trips outdoors where been like love favorite place places visit visited go next enjoy",
     { block: /\b(?:can|will|would|could) (?:you|he) travel\b/ }),
-  topic("hobbies", a.offWork, ["hobby", "hobbies", "free time", "spare time", "fun", "outside work", "interests", "like to do", "love to do", "enjoy doing", "when not"],
-    "hobby hobbies interest interests free time spare fun outside work like love enjoy doing when not working other", { block: /\bfun (?:at|to)\b/ }),
+  topic("hobbies", a.offWork, ["motorcycle", "motorcycles", "motorbike", "3d printing", "3d printer", "hobby", "hobbies", "free time", "spare time", "fun", "outside work", "interests", "like to do", "love to do", "enjoy doing", "when not"],
+    "motorcycle motorcycles motorbike ride riding 3d printing printer have own hobby hobbies interest interests free time spare fun outside work like love enjoy doing when not working other", { block: /\bfun (?:at|to)\b/ }),
 ];
 
 /* Typos. Only slips a hand really makes are read as a known word. */

@@ -6,11 +6,11 @@ export type Photo = {
 };
 
 /** `lat` and `lng`: the town or island, never closer than that. The first photo is the one on the map. */
-export type Album = { place: string; lat: number; lng: number; photos: Photo[] };
+export type Album = { place: string; island: string; lat: number; lng: number; photos: Photo[] };
 
 /** My travel photos, by place. On the desk's phone and on the map of /me. */
 export const albums: Album[] = [
-  { place: "Coron", lat: 12, lng: 120.2, photos: [
+  { place: "Coron", island: "Busuanga", lat: 12, lng: 120.2, photos: [
     { file: "coron-2", alt: "A blue lagoon with boats at a wooden walkway, seen from above" },
     { file: "coron-1", alt: "Outrigger boats between steep limestone cliffs under a blue sky" },
     { file: "coron-3", alt: "Swimming in a cave lit in blue and gold" },
@@ -27,7 +27,7 @@ export const albums: Album[] = [
     { file: "coron-14", alt: "The hill with the cross and the Coron sign above the harbor" },
     { file: "coron-15", alt: "A woman cracking cashew nuts by hand" },
   ] },
-  { place: "El Nido", lat: 11.18, lng: 119.39, photos: [
+  { place: "El Nido", island: "Palawan", lat: 11.18, lng: 119.39, photos: [
     { file: "el-nido-2", alt: "Limestone cliffs over dark water, seen from the front of a boat" },
     { file: "el-nido-1", alt: "The El Nido welcome arch over a street hung with colorful ribbons" },
     { file: "el-nido-3", alt: "A hotel and its pool among palm trees at night" },
@@ -44,7 +44,7 @@ export const albums: Album[] = [
     { file: "el-nido-14", alt: "A signpost with the names of shops next to a painted jeepney at night" },
     { file: "el-nido-15", alt: "Curry, rice and a mango drink on a full table" },
   ] },
-  { place: "Puerto Princesa", lat: 9.74, lng: 118.74, photos: [
+  { place: "Puerto Princesa", island: "Palawan", lat: 9.74, lng: 118.74, photos: [
     { file: "puerto-princesa-1", alt: "Ropes and a bamboo ladder climbing to the light inside a cave" },
     { file: "puerto-princesa-2", alt: "The welcome sign of the Underground River among tropical trees" },
     { file: "puerto-princesa-3", alt: "Three photos of lit rocks inside a dark cave" },
@@ -53,7 +53,7 @@ export const albums: Album[] = [
     { file: "puerto-princesa-6", alt: "Rough cave rock in a strip of daylight" },
     { file: "puerto-princesa-7", alt: "Joke posters and notices on the wall of a burger place" },
   ] },
-  { place: "Cebu", lat: 10.32, lng: 123.89, photos: [
+  { place: "Cebu", island: "Cebu", lat: 10.32, lng: 123.89, photos: [
     { file: "cebu-2", alt: "Clear turquoise water and a bamboo pier at Sumilon Island" },
     { file: "cebu-1", alt: "Looking out over the city lights at night" },
     { file: "cebu-3", alt: "Tumalog Falls in Oslob, with people in the pool below" },
@@ -68,7 +68,7 @@ export const albums: Album[] = [
     { file: "cebu-12", alt: "Me with open arms in the pool under Tumalog Falls" },
     { file: "cebu-13", alt: "Floating down a turquoise river between rock walls in Badian" },
   ] },
-  { place: "Camiguin", lat: 9.17, lng: 124.73, photos: [
+  { place: "Camiguin", island: "Camiguin", lat: 9.17, lng: 124.73, photos: [
     { file: "camiguin-1", alt: "A tall waterfall behind a stack of balanced stones" },
     { file: "camiguin-2", alt: "The big white cross of the Sunken Cemetery, standing in the sea" },
     { file: "camiguin-3", alt: "A blue and white ferry at the Port of Benoni" },
@@ -78,7 +78,7 @@ export const albums: Album[] = [
     { file: "camiguin-7", alt: "A painted map of Camiguin island" },
     { file: "camiguin-8", alt: "A souvenir stall with key rings, wood carvings and a misspelled sign" },
   ] },
-  { place: "Bukidnon", lat: 8.37, lng: 124.86, photos: [
+  { place: "Bukidnon", island: "Mindanao", lat: 8.37, lng: 124.86, photos: [
     { file: "bukidnon-1", alt: "Green mountain ridges in the sun under a deep blue sky" },
     { file: "bukidnon-2", alt: "Me under the sign of Dahilayan Adventure Park" },
     { file: "bukidnon-3", alt: "Zip lines between tall pine trees in the mist" },
@@ -88,7 +88,7 @@ export const albums: Album[] = [
     { file: "bukidnon-7", alt: "Green mountains behind a big tree and a pond" },
     { file: "bukidnon-8", alt: "Me with my head down on a toilet in a bamboo hut, with a view of the valley" },
   ] },
-  { place: "Cagayan de Oro", lat: 8.48, lng: 124.65, photos: [
+  { place: "Cagayan de Oro", island: "Mindanao", lat: 8.48, lng: 124.65, photos: [
     { file: "cdo-1", alt: "A giant statue of Jesus above a garden, with the words Jesus I trust in you" },
     { file: "cdo-2", alt: "Me with a paddle on my shoulder next to a brown river and yellow rafts" },
     { file: "cdo-3", alt: "Four photos of a Filipino restaurant: the food, two paintings and me" },
@@ -98,31 +98,31 @@ export const albums: Album[] = [
     { file: "cdo-7", alt: "Me in a sun hat with a big backpack, flexing in a mirror" },
     { file: "cdo-8", alt: "The counter of Milestone Coffee" },
   ] },
-  { place: "Iloilo", lat: 10.7, lng: 122.56, photos: [
+  { place: "Iloilo", island: "Panay", lat: 10.7, lng: 122.56, photos: [
     { file: "iloilo-1", alt: "The Iloilo sign in front of a long bronze mural and palm trees" },
   ] },
-  { place: "Boracay", lat: 11.97, lng: 121.92, photos: [
+  { place: "Boracay", island: "Boracay", lat: 11.97, lng: 121.92, photos: [
     { file: "boracay-1", alt: "Friends in a circle, looking down at the camera" },
   ] },
-  { place: "Puerto Galera", lat: 13.5, lng: 120.95, photos: [
+  { place: "Puerto Galera", island: "Mindoro", lat: 13.5, lng: 120.95, photos: [
     { file: "puerto-galera-1", alt: "The Port of Puerto Galera, seen from a ferry" },
   ] },
-  { place: "Batangas", lat: 13.76, lng: 121.06, photos: [
+  { place: "Batangas", island: "Luzon", lat: 13.76, lng: 121.06, photos: [
     { file: "batangas-1", alt: "Free diving in deep blue water with white fins" },
   ] },
-  { place: "Laguna", lat: 14.27, lng: 121.46, photos: [
+  { place: "Laguna", island: "Luzon", lat: 14.27, lng: 121.46, photos: [
     { file: "laguna-1", alt: "A waterfall coming down a rock wall into a dark pool" },
     { file: "laguna-2", alt: "Tall halo-halo and purple rice cake on a banana leaf" },
     { file: "laguna-3", alt: "Iced coffees with friends around a small table outside" },
     { file: "laguna-4", alt: "Sitting in a big cave where sunlight falls in from above" },
     { file: "laguna-5", alt: "Three photos of me in a red helmet in a cave with water" },
   ] },
-  { place: "Rizal", lat: 14.5, lng: 121.29, photos: [
+  { place: "Rizal", island: "Luzon", lat: 14.5, lng: 121.29, photos: [
     { file: "rizal-2", alt: "Four domes of fried rice with eggs, chicken and vegetables" },
     { file: "rizal-1", alt: "Three motorcycles parked under a blue sky" },
     { file: "rizal-3", alt: "Three of us in front of a waterfall and a green pool" },
   ] },
-  { place: "Baguio", lat: 16.41, lng: 120.6, photos: [
+  { place: "Baguio", island: "Luzon", lat: 16.41, lng: 120.6, photos: [
     { file: "baguio-1", alt: "Friends on pedal go-karts" },
   ] },
 ];

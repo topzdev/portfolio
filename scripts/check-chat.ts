@@ -75,7 +75,7 @@ const SHOULD: Record<string, string[]> = {
     "can I message you", "where can I email you", "emial",
   ],
   resume: ["can I see your resume?", "resume", "CV", "download resume", "do you have a CV", "resmue", "send me your resume"],
-  hobbies: ["what are your hobbies?", "hobbies", "what do you do for fun", "what do you do in your free time", "what do you do outside work", "what do you like to do", "hobies", "interests", "what do you do when not working"],
+  hobbies: ["do you ride a motorcycle?", "what motorcycle do you have", "do you have a 3d printer", "3d printing", "what are your hobbies?", "hobbies", "what do you do for fun", "what do you do in your free time", "what do you do outside work", "what do you like to do", "hobies", "interests", "what do you do when not working"],
   gaming: ["What games do you play?", "do you play games", "are you a gamer", "favorite game", "gaming"],
   "mini-games": ["can I play a game?", "mini games", "what games are on this site", "is there a game here"],
   music: ["what music do you like?", "What music does Christian like?", "favorite songs", "playlist", "what do you listen to", "who is your favorite artist", "do you like music", "muisc"],

@@ -1,8 +1,10 @@
-/** Shown in the Off work section and given to the AI assistant. */
+/** Shown on /me and given to the AI assistant. */
 export const hobbies = [
   { name: "Gaming", note: "" },
   { name: "Building PCs and tech", note: "" },
   { name: "Travel and the outdoors", note: "" },
+  { name: "Motorcycle riding", note: "Honda ADV 160" },
+  { name: "3D printing", note: "Planning to get into it" },
 ];
 
 export type Place = { name: string; region: string; note: string; lat: number; lng: number };

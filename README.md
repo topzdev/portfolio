@@ -18,6 +18,7 @@ bun run build
 | Jobs, education, awards | `lib/data/career.ts` |
 | Hobbies and trip ideas | `lib/data/hobbies.ts` |
 | Contact links, testimonials | `lib/data/socials.ts` |
+| My trips, what I do now and my story on `/me` | `lib/data/me.ts` |
 | Travel photos (`/me` and the desk’s phone) | `lib/data/photos.ts` |
 
 A skill is linked to a project when its name matches an entry in that project's `stack`.
@@ -30,7 +31,7 @@ They are on the map of `/me` and on the desk’s phone. The originals never go i
 1. Add the photo to the list in `scripts/build-photos.ts`, with a box over anything private on it: car plates, names,
    ticket codes, children’s faces.
 2. Add it to its place in `lib/data/photos.ts`, with a few words that say what it shows. The first photo of a place is the
-   one on the map. A new place also needs `lat` and `lng`: of the town or island, never of an exact spot, and nothing near home.
+   one on the map. A new place also needs its `island`, and `lat` and `lng`: of the town or island, never of an exact spot, and nothing near home.
 3. Run `bun scripts/build-photos.ts <folder of the originals>`, which writes small copies without metadata to
    `public/photos`. Look at each new one, then run `bun scripts/check-photos.ts`.
 
