@@ -22,11 +22,12 @@ const askAside = () => new Promise<string | null>((done) => {
   }
 });
 
-let fast: Promise<boolean> | undefined;
+export type Graphics = "card" | "software" | "none";
+let found: Promise<Graphics> | undefined;
 
-/** False without WebGL 2 or a graphics card: the 3D would then freeze the page. Not `failIfMajorPerformanceCaveat`: Chrome's SwiftShader passes it. */
-export const drawsFast = () => fast ??= askAside().then((aside) => {
+/** What draws the 3D: a graphics card, the processor (slow, it can freeze the page) or, without WebGL 2, nothing. Not `failIfMajorPerformanceCaveat`: Chrome's SwiftShader passes it. */
+export const graphics = () => found ??= askAside().then((aside) => {
   // A spare canvas, so three.js neither logs nor throws where there is no WebGL.
   const name = aside ?? cardName(document.createElement("canvas"));
-  return name !== null && !isSoftware(name);
+  return name === null ? "none" : isSoftware(name) ? "software" : "card";
 });

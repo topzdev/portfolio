@@ -4,7 +4,7 @@ import { Icon } from "@/components/icons/Icons";
 import { Doodle, Sticker } from "@/components/photos/Decor";
 import styles from "@/components/photos/Intro.module.css";
 import shared from "@/components/photos/Scrapbook.module.css";
-import { photoUrl } from "@/lib/photoUrl";
+import { topPhoto } from "@/lib/photoUrl";
 import { cn } from "@/lib/utils";
 
 const DOODLES = ["mountains", "palm"];
@@ -34,7 +34,7 @@ export function Intro({ photos }: { photos: { file: string; alt: string; place: 
         {photos.map(({ file, alt, place, when }, i) => (
           <figure key={file} data-loose className={cn(shared.polaroid, shared.tape, styles.photo)}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img srcSet={`${photoUrl(file, "small")} 320w, ${photoUrl(file, "top")} 480w`} sizes="(width >= 40rem) clamp(11rem, 17vw, 15.25rem), 44vw" src={photoUrl(file, "top")} alt={alt} width={240} height={240} fetchPriority={i ? "auto" : "high"} draggable={false} />
+            <img srcSet={`${topPhoto(file, "small")} 320w, ${topPhoto(file, "top")} 480w`} sizes="(width >= 40rem) clamp(11rem, 17vw, 15.25rem), 44vw" src={topPhoto(file, "top")} alt={alt} width={240} height={240} fetchPriority={i ? "auto" : "high"} draggable={false} />
             <figcaption className={shared.caption}>{place}<small>{when}</small></figcaption>
             <Doodle name={DOODLES[i]} className={styles.doodle} />
           </figure>

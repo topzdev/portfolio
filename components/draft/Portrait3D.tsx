@@ -3,10 +3,10 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import type { Portrait } from "@/components/draft/createPortrait";
 import type { Pose } from "@/components/draft/walk";
-import { drawsFast } from "@/lib/graphics";
+import { loadsAlone } from "@/lib/slow";
 import { cn, prefersReducedMotion } from "@/lib/utils";
 
-/** Christian in 3D, from the waist up, with a canvas that goes on below the box for his legs (the parent clips it). A still picture of the same scene shows until he is ready, and stays if the browser cannot draw him or the visitor wants less motion. `pose` is how he walks right now, and `greet` makes him nod and think. */
+/** Christian in 3D, from the waist up, with a canvas that goes on below the box for his legs (the parent clips it). A still picture of the same scene shows until he is ready, and stays if the device is slow, the browser cannot draw him or the visitor wants less motion. `pose` is how he walks right now, and `greet` makes him nod and think. */
 export function Portrait3D({ className, pose, greet, onLive }: { className?: string; pose: RefObject<Pose>; greet: RefObject<(() => void) | null>; onLive: () => void }) {
   const box = useRef<HTMLDivElement>(null);
   const [live, setLive] = useState(false);
@@ -28,7 +28,7 @@ export function Portrait3D({ className, pose, greet, onLive }: { className?: str
     let seen: IntersectionObserver | undefined;
 
     const start = async () => {
-      if (!(await drawsFast()) || signal.aborted) return;
+      if (!(await loadsAlone()) || signal.aborted) return;
       const { createPortrait, FULL } = await import("@/components/draft/createPortrait");
       if (signal.aborted) return;
       const portrait = await createPortrait(canvas);

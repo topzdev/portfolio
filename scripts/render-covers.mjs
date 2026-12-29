@@ -1,5 +1,6 @@
 // Run with: bun scripts/render-covers.mjs [names of pictures]
 // Draws the blog covers (1200 x 630) and the desk pictures inside the posts, all from the 3D desk, into public/blog, and the link preview public/seo-cover.jpg.
+// "home-setup" draws only the stills of /setup, "home" those and the ones of the home page.
 // "home" draws the stills that show while the home page loads its 3D, in every size, into public/desk. Run it again when the desk looks different.
 // "share-video" draws the tall video for sharing, public/share-video.mp4. It needs ffmpeg.
 // Uses Chrome or Edge on this computer: set CHROME to its path if it is not found.
@@ -7,7 +8,7 @@ import { copyFileSync, existsSync, mkdtempSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import sharp from "sharp";
-import { STILLS, stillFile } from "../components/draft/stills";
+import { SETUP_STILLS, STILLS, stillFile } from "../components/draft/stills";
 
 const browser = [
   process.env.CHROME, "C:/Program Files/Google/Chrome/Application/chrome.exe", "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
@@ -41,7 +42,7 @@ const server = Bun.serve({
         await ffmpeg.stdin.flush();
       } else if (pathname.startsWith("/home-")) {
         const [, look, name] = pathname.slice(1).split("-");
-        const { shape, widths } = STILLS.find((still) => still.name === name);
+        const { shape, widths } = (look === "setup" ? SETUP_STILLS : STILLS).find((still) => still.name === name);
         await Promise.all(widths.map(async (width) => {
           const file = stillFile(look, name, width);
           // The big ones are for screens with small dots, which hide more.

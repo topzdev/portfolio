@@ -3,9 +3,9 @@
   "version": "3.0.0",
   "private": true,
   "scripts": {
-    "predev": "node scripts/build-tracks.mjs",
+    "predev": "node scripts/build-tracks.mjs && bun scripts/get-top-photos.ts",
     "dev": "next dev",
-    "prebuild": "node scripts/build-tracks.mjs",
+    "prebuild": "node scripts/build-tracks.mjs && bun scripts/get-top-photos.ts",
     "build": "next build",
     "start": "next start",
     "lint": "next lint"

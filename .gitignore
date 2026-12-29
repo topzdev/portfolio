@@ -44,3 +44,6 @@ next-env.d.ts
 
 # speed test reports
 /.lighthouse/
+
+# personal photos: the build gets them from Cloudinary
+/public/travel/

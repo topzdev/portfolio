@@ -2,12 +2,13 @@
 import { BufferAttribute, Color, MathUtils, Mesh, MeshStandardMaterial, PerspectiveCamera, PointLight, Quaternion, Scene, WebGLRenderer, type Object3D } from "three";
 import { buildMe, LAP, type Action, type Me } from "../components/draft/buildMe";
 import { createHome } from "../components/draft/setup/home";
+import { createSetup } from "../components/draft/setup/scene";
 import { profile } from "../lib/data/profile";
 import { furnish } from "../components/draft/setup/furnish";
 import { picture } from "../components/draft/setup/kit";
 import { lightRoom } from "../components/draft/setup/light";
 import { setLight } from "../components/draft/setup/rgb";
-import { STILLS } from "../components/draft/stills";
+import { SETUP_STILLS, STILLS } from "../components/draft/stills";
 import { createArms } from "./render-me.scenes";
 
 type Spot = [x: number, y: number, z: number];
@@ -197,6 +198,24 @@ async function drawStills() {
       home.dispose();
       home.renderer.forceContextLoss();
     }
+  for (const { name, shape, widths } of SETUP_STILLS) {
+    const file = `home-setup-${name}`;
+    if (!named(file)) continue;
+    const width = Math.min(8192, Math.max(...widths) * 2);
+    const canvas = document.createElement("canvas");
+    const setup = await createSetup(canvas);
+    setup.resize(width, Math.round(width / shape));
+    setup.night(true);
+    setup.look("all");
+    await setup.ready(new AbortController().signal);
+    setup.render(0);
+    await new Promise((done) => setTimeout(done, 1500)); // as above
+    setup.render(0);
+    const body = await new Promise<Blob | null>((done) => canvas.toBlob(done));
+    await fetch(`/${file}`, { method: "POST", body });
+    setup.dispose();
+    setup.renderer.forceContextLoss();
+  }
 }
 
 /* The video for sharing: he codes, turns round, waves and goes back to his code. Its end runs on into its start. */

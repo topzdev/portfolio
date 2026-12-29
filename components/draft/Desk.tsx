@@ -7,7 +7,9 @@ import { Alexa } from "@/components/draft/Alexa";
 import { DeskCamera } from "@/components/draft/DeskCamera";
 import { DeskGame, type GameHands } from "@/components/draft/DeskGame";
 import { DeskScene } from "@/components/draft/DeskScene";
-import { Hand, HowTo } from "@/components/draft/HowTo";
+import { HowTo } from "@/components/draft/HowTo";
+import { Invite } from "@/components/draft/Invite";
+import type { Waiting } from "@/components/draft/whenAsked";
 import { LeBron } from "@/components/draft/LeBron";
 import { MoreButton } from "@/components/draft/MoreButton";
 import { APPS, CARDS, DRINKS, HEROES, KOFI, LIGHTS, LOOKS, PLAQUES, SCHOOL, STACK, type AppId, type Drink, type Hero, type Look, type Plaque } from "@/components/draft/deskApps";
@@ -196,7 +198,7 @@ export function Desk() {
   const refocus = useRef<string | null>(null); // where focus goes if the focused control leaves the page
   const [live, setLive] = useState(false);
   const [still, setStill] = useState(false); // there will be no 3D, only the picture
-  const [waiting, setWaiting] = useState(false); // on a phone, for the touch that starts the 3D
+  const [waiting, setWaiting] = useState<Waiting | null>(null); // for the touch or press that starts the 3D
   const [all, setAll] = useState(false);
   const [loading, setLoading] = useState<{ step: LoadStep; done: number; total: number; name: string } | null>(null); // null until the 3D is on its way
   const [on, setOn] = useState(true);
@@ -535,7 +537,11 @@ export function Desk() {
       <div className={styles.stage} data-close={live ? view !== "home" : Boolean(card)}>
         {/* The 3D wall and its still picture show the name. */}
         <h1 tabIndex={-1} className="sr-only">Christian Lugod</h1>
-        <DeskScene home={home} night={resolvedTheme === "dark"} listening={musicOn && playing} loud={loud} song={song} onPick={pick} onWait={setWaiting} onProgress={(step, done, total, name) => setLoading({ step, done, total, name })} onLive={(ready) => {
+        <DeskScene home={home} night={resolvedTheme === "dark"} listening={musicOn && playing} loud={loud} song={song} onPick={pick} onWait={(what) => {
+          setWaiting(what);
+          if (!what) keepFocus("h1"); // from the button, which goes
+          setStill(Boolean(what?.press || what?.failed)); // may never be pressed, so the things are buttons until then
+        }} onProgress={(step, done, total, name) => setLoading({ step, done, total, name })} onLive={(ready) => {
           setLive(ready);
           setStill(!ready);
           if (!ready) return;
@@ -563,9 +569,10 @@ export function Desk() {
         {live && player && <MusicApp key={view} on={view === "tall" ? "tall" : "phone"} box={glass} onStop={stopMusic} />}
         {live && gallery && <div key="photos" ref={glass} className={styles.app} data-on="phone" data-small="true"><Suspense><PhoneGallery on="phone" onHome={() => showPhotos(false)} /></Suspense></div>}
       </div>
-      {loading && !live && !still && view === "home" && <Loading {...loading} />}
+      {loading && !live && !still && !waiting && view === "home" && <Loading {...loading} />}
       <div className={styles.over}>
         {/* With the 3D desk the things themselves are the buttons. These are for the keyboard and screen readers. Without 3D everyone sees the main ones. */}
+        {(waiting?.press || waiting?.failed) && view === "home" && <Invite {...waiting} />}
         <ThingRow still={still} home={view === "home"}>
           {live && <button type="button" data-thing="computer" aria-pressed={view === "computer"} onClick={showComputer}>My Computer</button>}
           <button type="button" data-thing="screen" aria-pressed={view === "screen"} onClick={() => openApp(null)}>{still && <Drawing name="wide" />}My desktop</button>
@@ -613,7 +620,7 @@ export function Desk() {
               <MoreButton />
             </div>
           )}
-          {waiting && view === "home" && <p className={styles.invite}><svg viewBox="0 0 24 24" aria-hidden><Hand /></svg>Tap or swipe for 3D</p>}
+          {waiting && !waiting.press && !waiting.failed && view === "home" && <Invite {...waiting} />}
           {/* On a phone these are out of the picture, so nobody could tap them. */}
           {live && view === "home" && (
             <div className={`${styles.controls} ${styles.nearby}`}>

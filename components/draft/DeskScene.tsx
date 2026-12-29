@@ -2,12 +2,13 @@
 
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { preload } from "react-dom";
-import { breathe, whenIdle, whenLoaded } from "@/components/draft/breathe";
+import { breathe } from "@/components/draft/breathe";
 import type { Home, Pick, Progress } from "@/components/draft/setup/home";
 import type { Song } from "@/components/draft/setup/song";
 import styles from "@/components/draft/draft.module.css";
 import { STILLS, stillFile, stillSet } from "@/components/draft/stills";
-import { drawsFast } from "@/lib/graphics";
+import { whenAsked, type Waiting } from "@/components/draft/whenAsked";
+import { watchStutter } from "@/lib/slow";
 import { prefersReducedMotion } from "@/lib/utils";
 
 type Props = {
@@ -19,19 +20,15 @@ type Props = {
   song: Song | null;
   /** Called with true once the 3D desk is on the page, and with false when there is none. */
   onLive: (live: boolean) => void;
-  /** On a phone: true while it waits for the first touch. */
-  onWait: (waiting: boolean) => void;
+  /** What it waits for, on a phone or a slow device. Null once it no longer does. */
+  onWait: (waiting: Waiting | null) => void;
   onPick: (pick: Pick) => void;
   onProgress: Progress;
 };
 
 const TALL = STILLS[STILLS.length - 1];
 
-/** A phone, held either way. Building the desk freezes one for seconds, so there it waits to be asked. */
-const PHONE = "(pointer: coarse) and (max-width: 48rem), (pointer: coarse) and (max-height: 32rem)";
-let touched = false; // once is enough: coming back from another page does not wait again
-
-/** The 3D desk. A still picture of it shows until it is ready (on a phone, built only after a touch or scroll), and stays if the browser cannot draw it, has no graphics card to draw it with, or the visitor wants less motion. */
+/** The 3D desk. A still picture of it shows until it is ready (on a phone built only after a touch or scroll, on a slow device after a press on a button), and stays if the browser cannot draw it or the visitor wants less motion. */
 export function DeskScene({ home, night, listening, loud, song, onLive, onWait, onPick, onProgress }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const latest = useRef({ night, listening, loud, song, onLive, onWait, onPick, onProgress });
@@ -62,8 +59,6 @@ export function DeskScene({ home, night, listening, loud, song, onLive, onWait, 
     const tell: Progress = (...now) => { if (!signal.aborted) latest.current.onProgress(...now); };
     const announce = () => tell("engine", 0, 1, "Getting the 3D tools"); // the loading bar shows from here
     const start = async () => {
-      if (!(await drawsFast())) throw new Error("No graphics card to draw it with.");
-      if (signal.aborted) return;
       // Asked for beside the 3D code, not after it. Each has to be asked the way three.js asks, or it comes down twice.
       for (const name of ["wide", "tall", "phone-lock", "phone-start"]) preload(`/desk/${name}.webp`, { as: "image", crossOrigin: "anonymous", fetchPriority: "low" });
       for (const name of ["me", "head"]) preload(`/desk/${name}.glb`, { as: "fetch", crossOrigin: "anonymous", fetchPriority: "low" });
@@ -108,6 +103,7 @@ export function DeskScene({ home, night, listening, loud, song, onLive, onWait, 
       latest.current.onLive(true);
 
       /* Draws less sharply when the device can't keep up. */
+      const watch = watchStutter();
       let counted = 0;
       let since = 0;
       let before = 0;
@@ -138,6 +134,11 @@ export function DeskScene({ home, night, listening, loud, song, onLive, onWait, 
           allowed = 0;
           since = time;
         }
+        // Far too slow, and for longer: one more step down.
+        if (watch.stutters(time, step)) {
+          sharpness = 0.75;
+          fit();
+        }
         room.update(time / 1000);
         room.render(time / 1000);
       };
@@ -150,6 +151,7 @@ export function DeskScene({ home, night, listening, loud, song, onLive, onWait, 
         allowed = 0;
         wake();
         since = before = performance.now();
+        watch.reset(before);
         if (onScreen && !lost && !document.hidden) frame = requestAnimationFrame(tick);
       };
       resized = new ResizeObserver(() => {
@@ -182,44 +184,20 @@ export function DeskScene({ home, night, listening, loud, song, onLive, onWait, 
       }, { signal, passive: true });
     };
 
-    /* The words and buttons come first: the 3D loads when the page has finished and the browser has time. */
-    const go = () => {
-      if (!signal.aborted) start().catch((error) => {
-        console.warn("The 3D desk can't be shown here.", error);
-        canvas.remove();
-        if (!signal.aborted) latest.current.onLive(false);
-      });
-    };
-    const begin = () => {
-      if (touched) requestAnimationFrame(() => setTimeout(go)); // the bar is drawn first, so the touch is seen to count
-      else whenIdle(go);
-    };
-    if (touched || !window.matchMedia(PHONE).matches) {
-      announce();
-      whenLoaded(begin, signal);
-    } else {
-      const asked = new AbortController();
-      const ask = ({ type, target }: Event) => {
-        // A tap on a link that leaves the page is not for the desk. A swipe that starts on one still scrolls.
-        if (type === "pointerdown" && (target as Element).closest("a[href]:not([href^='#'])")) return;
-        asked.abort();
-        latest.current.onWait(false);
-        touched = true;
-        announce();
-        whenLoaded(begin, signal);
-      };
-      signal.addEventListener("abort", () => asked.abort());
-      // No label where the touch would bring no 3D. Finding out would slow the first load, so it waits.
-      whenLoaded(() => whenIdle(async () => {
-        if (asked.signal.aborted) return;
-        const fast = await drawsFast();
-        if (asked.signal.aborted) return; // touched in the meantime
-        if (fast) return latest.current.onWait(true);
-        asked.abort();
-        latest.current.onLive(false);
-      }), signal);
-      for (const type of ["pointerdown", "touchmove", "scroll", "keydown"]) window.addEventListener(type, ask, { signal: asked.signal, capture: true, passive: true });
-    }
+    whenAsked(signal, {
+      onWait: (waiting) => latest.current.onWait(waiting),
+      onAsked: announce,
+      onNever: () => latest.current.onLive(false),
+      go: () => {
+        if (!signal.aborted) start().catch((error) => {
+          console.warn("The 3D desk can't be shown here.", error);
+          canvas.remove();
+          if (signal.aborted) return;
+          latest.current.onLive(false);
+          latest.current.onWait({ failed: true });
+        });
+      },
+    });
 
     return () => {
       stop.abort();

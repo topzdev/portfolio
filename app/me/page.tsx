@@ -18,7 +18,7 @@ import { lifts } from "@/lib/data/lifts";
 import { boardPhotos, nextTrips, now, story } from "@/lib/data/me";
 import { photos } from "@/lib/data/photos";
 import { profile } from "@/lib/data/profile";
-import { PHOTO_HOST } from "@/lib/photoUrl";
+import { PHOTO_HOST, TOP_PHOTOS } from "@/lib/photoUrl";
 import { pageMeta } from "@/lib/seo";
 import { trips } from "@/lib/trips";
 
@@ -35,8 +35,7 @@ const altOf = (name: string) => photos.find(({ file }) => file === name)!.alt;
 const whenOf = (name: string) => trips.flatMap((trip) => trip.photos).find(({ file }) => file === name)!.when;
 
 /** At the top of the page, so not on the board again. */
-const TOP = ["bukidnon-2025-11-02-6", "el-nido-2025-05-17-4"];
-const intro = TOP.map((name) => ({ ...boardPhotos.find(({ file }) => file === name)!, when: whenOf(name) }));
+const intro = TOP_PHOTOS.map((name) => ({ ...boardPhotos.find(({ file }) => file === name)!, when: whenOf(name) }));
 
 const print = ({ file, alt, place }: (typeof boardPhotos)[number]) => (
   <div key={file} className={notes.spot}>
@@ -186,7 +185,7 @@ export default function MePage() {
                   </div>
                 </section>
                 <div className={notes.prints}>
-                  {boardPhotos.filter(({ file }) => !TOP.includes(file)).map(print)}
+                  {boardPhotos.filter(({ file }) => !TOP_PHOTOS.includes(file)).map(print)}
                 <div className={`${notes.spot} ${notes.booth}`}>
                   <div data-loose><LazyPhoto file="photo-booth" alt="Photo booth print with four pictures of the two of us, and the letters C and K with a heart" size="card" /></div>
                 </div>

@@ -64,8 +64,9 @@ export async function createSetup(canvas: HTMLCanvasElement) {
     camera.position.sub(controls.target).multiplyScalar((name === "all" ? Math.max(camera.aspect > 2 ? 1.5 : 1.15, 1.4 / camera.aspect) : Math.max(1, 1.35 / camera.aspect))).add(controls.target);
     controls.update();
   };
-  const resize = (width: number, height: number) => {
-    renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.5 : 2));
+  /** `detail` under 1 draws less sharply. */
+  const resize = (width: number, height: number, detail = 1) => {
+    renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.5 : 2) * detail);
     renderer.setSize(width, height, false);
     const turned = camera.aspect < 1 !== width < height;
     camera.aspect = width / height;
