@@ -102,7 +102,7 @@ export function TripLine(replay: Replay) {
   );
 }
 
-/** A jeepney on the same island, a plane over the sea. `where` puts a point of the map in the frame. */
+/** My motorcycle on the same island, a plane over the sea. `where` puts a point of the map in the frame. */
 export function Vehicle({ replay, where }: { replay: Replay; where: (point: { x: number; y: number }) => { left: string; top: string } | null }) {
   const leg = legTo(replay.at);
   const here = whereabouts(replay);
@@ -110,11 +110,12 @@ export function Vehicle({ replay, where }: { replay: Replay; where: (point: { x:
   if (!leg || !at) return null;
   const [dx, dy] = [leg.to.x - leg.from.x, leg.to.y - leg.from.y];
   const drives = leg.from.island === leg.to.island;
-  // The jeepney is drawn to the left and the plane to the right, its nose a little down.
-  const turn = drives ? 0 : Math.max(-40, Math.min(40, (Math.atan2(dy, Math.abs(dx)) * 180) / Math.PI)) - 8;
+  const back = dx < 0;
+  // Both are drawn to the right. The plane has a picture for each way, or its name would be mirrored.
+  const turn = drives ? 0 : Math.max(-40, Math.min(40, (Math.atan2(dy, Math.abs(dx)) * 180) / Math.PI)) * (back ? -1 : 1);
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={`/scrapbook/${drives ? "jeepney" : "map-plane"}.webp`} alt="" draggable={false} className={styles.vehicle} data-drives={drives || undefined} style={{ ...at, transform: `scaleX(${dx < 0 === drives ? 1 : -1}) rotate(${turn}deg)` }} />
+    <img src={`/scrapbook/${drives ? "motorcycle" : back ? "trip-plane-left" : "trip-plane"}.webp`} alt="" draggable={false} className={styles.vehicle} data-drives={drives || undefined} style={{ ...at, transform: drives && back ? "scaleX(-1)" : `rotate(${turn}deg)` }} />
   );
 }
 
