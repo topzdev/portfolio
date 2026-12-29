@@ -18,16 +18,23 @@ bun run build
 | Jobs, education, awards | `lib/data/career.ts` |
 | Hobbies and trip ideas | `lib/data/hobbies.ts` |
 | Contact links, testimonials | `lib/data/socials.ts` |
-| Photos on the desk’s phone | `lib/data/photos.ts` |
+| Travel photos (`/me` and the desk’s phone) | `lib/data/photos.ts` |
 
 A skill is linked to a project when its name matches an entry in that project's `stack`.
 The AI assistant reads these same files, so it stays in step with the page.
 
-## Photos on the desk’s phone
+## Add travel photos
 
-The originals never go in this repo. Add a photo to the list in `scripts/build-photos.ts`, with a box over anything
-private on it (car plates, names, codes), and to `lib/data/photos.ts`. Then run `bun scripts/build-photos.ts <folder of the
-originals>`, which writes small copies without metadata to `public/photos`, and `bun scripts/check-photos.ts`.
+They are on the map of `/me` and on the desk’s phone. The originals never go in this repo.
+
+1. Add the photo to the list in `scripts/build-photos.ts`, with a box over anything private on it: car plates, names,
+   ticket codes, children’s faces.
+2. Add it to its place in `lib/data/photos.ts`, with a few words that say what it shows. The first photo of a place is the
+   one on the map. A new place also needs `lat` and `lng`: of the town or island, never of an exact spot, and nothing near home.
+3. Run `bun scripts/build-photos.ts <folder of the originals>`, which writes small copies without metadata to
+   `public/photos`. Look at each new one, then run `bun scripts/check-photos.ts`.
+
+The map is `public/philippines.svg`, drawn from Natural Earth (public domain).
 
 ## Write a blog post
 

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { AboutPortrait } from "@/components/sections/AboutPortrait";
 import { PicturedAward } from "@/components/sections/Certificate";
 import { awards, education, jobs } from "@/lib/data/career";
@@ -13,6 +14,7 @@ export function AboutSection() {
             {profile.bio.map((paragraph) => (
               <p key={paragraph} className="mt-6 max-w-[36rem] text-lg sm:text-xl">{paragraph}</p>
             ))}
+            <p className="mt-6"><Link href="/me" className="link">See my travel photos on a map</Link></p>
           </div>
           <AboutPortrait />
         </div>

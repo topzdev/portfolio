@@ -1,0 +1,199 @@
+.layout {
+  display: grid;
+  gap: 2rem;
+  margin-top: 2rem;
+}
+
+/* The whole country, as large as fits on the screen. */
+.map {
+  position: relative;
+  width: min(100%, (100svh - 9rem) * 310 / 520);
+  min-width: min(100%, 17.5rem);
+  aspect-ratio: 310 / 520;
+  margin-inline: auto;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  background: var(--color-sky);
+  touch-action: pan-y; /* one finger scrolls the page until the map is zoomed in */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.map[data-zoomed] {
+  cursor: grab;
+  touch-action: none;
+}
+
+.map svg {
+  display: block;
+}
+
+.map > svg {
+  width: 100%;
+  height: 100%;
+  fill: color-mix(in srgb, var(--color-primary) 32%, var(--color-surface));
+  stroke: var(--color-primary);
+  stroke-width: 1px;
+  stroke-linejoin: round;
+}
+
+.pin {
+  position: absolute;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 2px solid #fff;
+  border-radius: 0.75rem;
+  background: var(--color-action);
+  box-shadow: 0 2px 8px rgb(10 16 22 / 0.35);
+  translate: -50% -50%;
+}
+
+/* A group looks like a pile. */
+.pin[data-group] {
+  box-shadow: 4px 4px 0 -1px #fff, 4px 4px 0 0 var(--color-primary), 0 3px 10px rgb(10 16 22 / 0.4);
+}
+
+.pin[data-chosen] {
+  z-index: 1;
+  border-color: var(--color-spark);
+}
+
+.pin:is(:hover, :focus-visible) {
+  z-index: 2;
+}
+
+.pin img {
+  width: 100%;
+  height: 100%;
+  border-radius: 0.6rem;
+  object-fit: cover;
+}
+
+.pin span {
+  position: absolute;
+  top: -0.6rem;
+  right: -0.6rem;
+  min-width: 1.4rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: var(--color-action);
+  color: var(--color-on-action);
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.4rem;
+}
+
+/* At the top: "Ask me" stands over the bottom of the screen. */
+.zoom {
+  position: absolute;
+  z-index: 3;
+  top: 0.75rem;
+  right: 0.75rem;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.zoom button {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-surface);
+}
+
+.zoom button:hover {
+  color: var(--color-link);
+}
+
+.zoom button[aria-disabled="true"] {
+  color: var(--color-ink-muted);
+  opacity: 0.6;
+}
+
+.places {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.places button {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.places button:hover {
+  border-color: var(--color-ink);
+}
+
+.places button > span {
+  margin-left: 0.15rem;
+  color: var(--color-ink-muted);
+  font-weight: 400;
+}
+
+.places button[aria-pressed="true"] {
+  border-color: var(--color-action);
+  background: var(--color-action);
+  color: var(--color-on-action);
+}
+
+.places button[aria-pressed="true"] > span {
+  color: inherit;
+}
+
+.title {
+  margin-top: 2rem;
+  scroll-margin-top: 6rem;
+  font-size: 1.75rem;
+}
+
+.title span {
+  color: var(--color-ink-muted);
+  font-size: 1rem;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.375rem;
+  margin-top: 1rem;
+}
+
+.grid button,
+.grid img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.75rem;
+}
+
+@media (width >= 40rem) {
+  .grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.5rem;
+  }
+}
+
+@media (width >= 56rem) {
+  .layout {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: 3rem;
+  }
+}
+
+/* The map stays while the photos scroll, where all of it fits. */
+@media (width >= 56rem) and (height >= 36rem) {
+  .side {
+    position: sticky;
+    top: 6rem;
+    align-self: start;
+  }
+}

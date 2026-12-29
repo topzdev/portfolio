@@ -51,7 +51,7 @@ const isType = (node: Node | undefined, type: string) => [node?.["@type"]].flat(
 const files = readdirSync(app, { recursive: true, encoding: "utf8" })
   .map((file) => file.replaceAll("\\", "/"))
   .filter((file) => file.endsWith(".html") && !file.startsWith("_not-found"));
-for (const file of ["index.html", "hire.html", "chat.html", "work.html", "setup.html"])
+for (const file of ["index.html", "hire.html", "chat.html", "me.html", "work.html", "setup.html"])
   assert.ok(files.includes(file), `${file}: page was not built`);
 
 const robots = read("robots.txt.body");
