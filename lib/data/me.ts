@@ -9,7 +9,7 @@ export const tripNumbers = [
 ];
 
 /** In my own words. */
-export const now = ["Studying automation", "Exploring local AI models", "Working with Blender", "Game development", "Planning building my home server", "Planning to buy a MacBook"];
+export const now = ["Studying automation", "Exploring local AI models", "Working with Blender", "Game development", "Planning to build my home server", "Planning to buy a MacBook"];
 
 export const nextTrips = ["Vietnam", "Thailand", "Hong Kong"];
 
