@@ -53,12 +53,18 @@
   }
 
   .guy {
-    /* To the waist above Safari's toolbar. The rest of him goes on behind it. */
-    --shows: calc(var(--m) * 1.02);
     position: sticky;
     flex: none;
     bottom: calc(var(--shows) - var(--height) * var(--m));
     margin-bottom: calc(var(--below) * var(--m));
+  }
+
+  /* iPhone: his feet at the bottom of the screen, his waist about at the top of Safari's see-through toolbar. The second part keeps him there
+     when the toolbar shrinks. Measured on a 430x932 iPhone. */
+  @supports (-webkit-touch-callout: none) {
+    .guy {
+      --shows: calc(var(--m) * 0.9 + (100dvh - 100svh));
+    }
   }
 
   .guy[data-place^="left"] {
