@@ -2,6 +2,7 @@
 import { createPortrait, FULL } from "../components/draft/createPortrait";
 import { SHEET } from "../components/draft/walk";
 import before from "../components/fx/outlines.json";
+import headsBefore from "../components/fx/heads.json";
 import { SCENES } from "../components/fx/scenes";
 import { createScenes } from "./render-me.scenes";
 
@@ -56,18 +57,24 @@ async function draw() {
   const outlines: Record<string, string> = only.length ? { ...before } : { portrait: outline([0], () => portrait.render(0, true)) };
 
   /** Pixels in a metre: about one and a half times what the page shows at most. */
-  const DETAIL = { projects: 270, skills: 300, music: 200, testimonials: 270, contact: 180, corner: 200, lift: 240, gaze: 200, antics: 200, fly: 200 };
+  const DETAIL = { projects: 270, skills: 300, music: 200, testimonials: 270, contact: 180, corner: 200, lift: 240, gaze: 200, antics: 200, fly: 200, teleport: 200 };
   const draw = createScenes(portrait);
+  /** Where his head is in every picture: see `draw` in render-me.scenes.ts. */
+  const heads: Record<string, number[][]> = { ...headsBefore };
   for (const name of Object.keys(SCENES) as (keyof typeof SCENES)[]) {
-    if (only.length && !only.includes(name)) continue;
     const { size, count, still } = SCENES[name];
+    if (only.length && !only.includes(name)) {
+      if (only.includes("heads")) heads[name] = Array.from({ length: count }, (_, i) => draw(name, i));
+      continue;
+    }
     const [width, height] = [size.width, size.above + size.below].map((metres) => Math.round(metres * DETAIL[name]));
     const sheet = new OffscreenCanvas(width * count, height);
     const pen = sheet.getContext("2d")!;
     pen.imageSmoothingQuality = "high";
     portrait.resize((width * 2) / ratio, (height * 2) / ratio);
+    heads[name] = [];
     for (let i = 0; i < count; i++) {
-      draw(name, i);
+      heads[name].push(draw(name, i));
       pen.drawImage(canvas, 0, 0, canvas.width, canvas.height, i * width, 0, width, height);
     }
     // Whatever he does in the corner, a click only counts where he stands.
@@ -75,6 +82,7 @@ async function draw() {
     await send(`peek-${name}.webp`, await sheet.convertToBlob({ type: "image/webp", quality: name === "gaze" || name === "lift" ? 0.7 : 0.76 }));
   }
   await send("outlines.json", JSON.stringify(outlines, null, 2) + "\n");
+  await send("heads.json", `{\n${Object.keys(SCENES).filter((name) => heads[name]).map((name) => `  "${name}": ${JSON.stringify(heads[name])}`).join(",\n")}\n}\n`);
 }
 
 draw().then(() => send("finished", ""), (error) => send("failed", String(error?.stack ?? error)));

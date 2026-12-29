@@ -1,5 +1,6 @@
 // Run with: bun scripts/render-me.mjs, or with the names of scenes to draw only those: bun scripts/render-me.mjs corner
-// Draws the pictures of him in public/desk again: portrait.webp, face.webp (the chat), walk.webp and peek-*.webp, and his outlines for clicks in components/fx/outlines.json. Needed after any change to how he looks.
+// "heads" as a name only measures where his head is in every scene (components/fx/heads.json) and draws nothing.
+// Draws the pictures of him in public/desk again: portrait.webp, face.webp (the chat), walk.webp and peek-*.webp, and his outlines for clicks in components/fx/outlines.json. Where his head is goes in heads.json, next to it. Needed after any change to how he looks.
 // Uses Chrome or Edge on this computer: set CHROME to its path if it is not found.
 import { existsSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";

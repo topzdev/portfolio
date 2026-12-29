@@ -51,9 +51,9 @@
   clip-path: var(--outline);
 }
 
-/* Beside his head. */
+/* His hair starts at 4% of the picture. */
 .ask {
-  inset: 5% auto 6% 66%;
+  inset: calc(4% - 2.4rem) 0 6%;
 }
 
 /* He flies to the top of the page (ChatGuy.tsx). */

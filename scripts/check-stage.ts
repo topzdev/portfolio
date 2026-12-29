@@ -1,6 +1,6 @@
 // Run with: bun scripts/check-stage.ts
 import assert from "node:assert/strict";
-import { nextPlace, type Place, type View } from "../components/fx/onStage";
+import { anotherPose, nextPlace, teleports, type Place, type View } from "../components/fx/onStage";
 
 const spot = (name: View["name"], clear: number, seen = clear > 0): View => ({ name, clear, seen });
 const ask = (at: Place, more: Partial<Parameters<typeof nextPlace>[0]> = {}) => nextPlace({ at, claimed: false, corner: true, open: false, still: true, spots: [], ...more });
@@ -21,4 +21,12 @@ assert.equal(ask("corner", { corner: false }), "out", "the hero asks already");
 assert.equal(ask("corner", { open: true, spots: [spot("skills", 1)] }), "out", "makes way for the chat");
 assert.equal(ask("skills", { open: true, spots: [spot("skills", 0.4)] }), "skills", "at a section he is not in its way");
 for (const at of ["out", "corner", "skills"] as const) for (const still of [true, false]) for (const open of [true, false]) assert.equal(ask(at, { claimed: true, still, open, spots: [spot("skills", 1)] }), "out", "never a second one of him beside About me or the footer");
+
+assert.deepEqual([teleports("corner", "skills"), teleports("skills", "corner"), teleports("music", "testimonials"), teleports("out", "projects")], [true, true, true, true]);
+assert.deepEqual([teleports("corner", "music"), teleports("contact", "corner"), teleports("music", "contact")], [false, false, false], "still flies to some");
+for (const random of [0, 0.34, 0.5, 0.67, 0.999]) {
+  assert.ok([0, 1, 2].includes(anotherPose(-1, random)));
+  for (const last of [0, 1, 2]) assert.ok([0, 1, 2].includes(anotherPose(last, random)) && anotherPose(last, random) !== last, "another pose every time");
+}
+for (const last of [0, 1, 2]) assert.notEqual(anotherPose(last, 0), anotherPose(last, 0.999), "either of the other two");
 console.log("stage ok");

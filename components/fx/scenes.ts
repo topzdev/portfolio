@@ -39,6 +39,8 @@ export const SCENES = {
   antics: { size: { width: 1.16, above: 0.98, below: 1.12 }, count: 28, play: [], still: 5 },
   /** Flies up the screen, his right fist first, when the page goes back to the top. 0 to 2 are how he takes off (LIFT_OFF). */
   fly: { size: { width: 1.16, above: 2.5, below: 0 }, count: 11, play: run(3, 10), still: 3 },
+  /** Three poses before he is gone, three pictures each: a third of the way there, nearly there and there. 0 to 2: on one leg with a finger sign, 3 to 5: a side lunge with a finger at his lips, 6 to 8: two fingers at his forehead. */
+  teleport: { size: { width: 2.2, above: 2.05, below: 0 }, count: 9, play: [], still: 2 },
 } satisfies Record<string, Scene>;
 
 /** Where he looks in the pictures of `gaze`: from the visitor's left to right, and from up to level. The middle of the bottom row is how he stands in the corner. */

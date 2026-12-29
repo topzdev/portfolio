@@ -200,13 +200,12 @@
   pointer-events: auto;
 }
 
-/* Beside his feet, which stay where they are, and higher as long as those are below the screen. */
+/* From over his head down: `lift` in heads.json says how far that is under the door. */
 .ask {
-  display: flex;
-  align-items: flex-end;
-  top: calc(0.3 * var(--m));
-  height: calc(1.75 * var(--m));
-  left: calc(var(--left) + var(--me) * 0.66);
+  top: calc(0.145 * var(--m) - 2.4rem);
+  left: var(--left);
+  width: var(--me);
+  height: calc(1.9 * var(--m));
 }
 
 /* He flies to the top of the page (ChatGuy.tsx). */
@@ -224,8 +223,14 @@
       animation-range: exit;
     }
 
+    .ask {
+      animation: rise linear both;
+      animation-timeline: --lift;
+      animation-range: exit;
+    }
+
     /* Nothing with the focus is behind the door. */
-    .footer:has(:focus-visible) :is(.door, .sheet) {
+    .footer:has(:focus-visible) :is(.door, .sheet, .ask) {
       animation: none;
     }
   }
@@ -236,6 +241,14 @@
     top: 0;
     left: 0;
   }
+}
+
+/* His head on the way up: out of the squat, a dip to get under it, and up. The other end stays, or the page gets longer. */
+@keyframes rise {
+  0% { top: calc(0.73 * var(--m) - 2.4rem); height: calc(1.315 * var(--m)); }
+  30% { top: calc(0.16 * var(--m) - 2.4rem); height: calc(1.885 * var(--m)); }
+  56% { top: calc(0.31 * var(--m) - 2.4rem); height: calc(1.735 * var(--m)); }
+  74%, 100% { top: calc(0.145 * var(--m) - 2.4rem); height: calc(1.9 * var(--m)); }
 }
 
 @media print {

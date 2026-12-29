@@ -1,5 +1,5 @@
 // How he moves in the scenes of components/fx/scenes.ts, for scripts/render-me.page.ts.
-import { BoxGeometry, DirectionalLight, Mesh, MeshBasicMaterial, Quaternion, Vector3, type Object3D } from "three";
+import { BoxGeometry, DirectionalLight, Matrix4, Mesh, MeshBasicMaterial, Quaternion, SkinnedMesh, Vector3, type Object3D } from "three";
 import { FIST, pose, type Pose } from "../components/draft/buildMe";
 import type { Portrait } from "../components/draft/createPortrait";
 import { FRAME, GAZE, LIFT, SCENES } from "../components/fx/scenes";
@@ -21,6 +21,13 @@ type Drawn = {
   begin?: () => void;
 };
 
+/** Next to his leg, as he stands. */
+const HANGING = pose([0.27, 0.477, 0.03], [0.04, -1, 0.12], [-1, 0, 0], [0.3, 0, -1], 14, 6);
+/** One finger straight, or two, and the others in a fist. */
+const ONE = [0, 3, 6, ...FIST.slice(3)];
+const TWO = [0, 3, 6, 0, 3, 6, ...FIST.slice(6)];
+/** A leg: where its ankle is, where its knee points, how far the foot is turned out, and how much it hangs from the ankle instead of standing on the floor. */
+type Leg = { ankle: Spot; knee: Spot; out: number; hangs: number };
 const FLAT = [0, 5, 8, -2, 4, 7, 0, 5, 8, 3, 8, 12, -8, -5, 0, 20];
 
 /** What puts his arms where a scene wants them. Also for the video of scripts/render-covers.page.ts. */
@@ -63,6 +70,16 @@ export function createScenes({ stage, look }: Portrait) {
   const ANKLE = me.getObjectByName("footL")!.getWorldPosition(new Vector3()).y;
   const SOLES = { L: me.getObjectByName("footL")!.getWorldQuaternion(new Quaternion()), R: me.getObjectByName("footR")!.getWorldQuaternion(new Quaternion()) };
 
+  const FEET = { L: where("footL").toArray(), R: where("footR").toArray() };
+  /** The turn that has -y along a bone and +z on the side its knee points to. */
+  const along = (way: Vector3, knee: Vector3) => {
+    const y = way.clone().normalize().negate();
+    const x = y.clone().cross(knee).normalize();
+    return new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(x, y, x.clone().cross(y)));
+  };
+  const straight = (bone: string, next: string) => along(where(next).sub(where(bone)), new Vector3(0, 0, 1)).invert().multiply(me.getObjectByName(bone)!.getWorldQuaternion(new Quaternion()));
+  const LEGS = { L: [straight("thighL", "shinL"), straight("shinL", "footL")], R: [straight("thighR", "shinR"), straight("shinR", "footR")] };
+
   /** Fingers over an edge: they go on and then bend down round it. */
   const GRIP = [30, 70, 95, 28, 70, 95, 28, 70, 95, 30, 70, 95, 5, 15, 25, 10];
 
@@ -92,6 +109,28 @@ export function createScenes({ stage, look }: Portrait) {
       foot.quaternion.copy(foot.parent!.getWorldQuaternion(new Quaternion()).invert()).multiply(new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), side * 0.3)).multiply(SOLES[end]);
     }
   };
+  /** Puts a leg where it should be, and turns it so that its knee bends the way it points. */
+  const step = (end: "L" | "R", { ankle, knee: points, out, hangs }: Leg) => {
+    const [hip, knee, foot] = [`thigh${end}`, `shin${end}`, `foot${end}`].map(where);
+    const [thigh, shin] = [hip.distanceTo(knee), knee.distanceTo(foot)];
+    const way = new Vector3(...ankle).sub(hip);
+    const far = Math.min(way.length(), thigh + shin - 0.001);
+    way.normalize();
+    const forward = new Vector3(...points);
+    forward.addScaledVector(way, -forward.dot(way)).normalize();
+    const share = (thigh ** 2 - shin ** 2 + far ** 2) / (2 * far);
+    const bent = way.clone().multiplyScalar(share).addScaledVector(forward, Math.sqrt(thigh ** 2 - share ** 2));
+    const turns = [along(bent, forward), along(way.multiplyScalar(far).sub(bent), forward)];
+    const put = (bone: string, turn: Quaternion) => {
+      const one = me.getObjectByName(bone)!;
+      one.quaternion.copy(one.parent!.getWorldQuaternion(new Quaternion()).invert()).multiply(turn);
+    };
+    put(`thigh${end}`, turns[0].clone().multiply(LEGS[end][0]));
+    put(`shin${end}`, turns[1].clone().multiply(LEGS[end][1]));
+    const flat = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), out * (end === "L" ? 1 : -1));
+    const hanging = turns[1].multiply(new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), 0.5));
+    put(`foot${end}`, flat.slerp(hanging, hangs).multiply(SOLES[end]));
+  };
   /** He stands behind the bottom of the screen. `firm` keeps his arms from coming through his shirt where they hang next to it, but hides a hand in front of it. */
   const inCorner = (firm: boolean) => {
     me.traverse((part) => {
@@ -101,6 +140,33 @@ export function createScenes({ stage, look }: Portrait) {
     me.rotation.set(0, -0.12, 0);
     return 1.08;
   };
+  /** The poses of `teleport`: how his body moves and turns from standing, his arms (the visitor's left first), his legs, and if his brows frown. */
+  const POSES: { root: Spot; turn: Spot; right: Pose; left: Pose; legR: Leg; legL: Leg; frown: boolean }[] = [
+    {
+      root: [0, 0, 0], turn: [0, 0, 0],
+      right: pose([0.0, 1.07, 0.25], [0, 1, -0.05], [-1, 0, 0.1], [1, -0.55, 0.1], ONE, 0),
+      left: pose([0.115, 1.03, 0.31], [-1, 0.25, 0.1], [0, 0, -1], [1, -0.35, 0.1], [40, 85, 125, 40, 85, 125, 40, 85, 125, 40, 85, 125, 0, -15, -20, 0], 0),
+      legR: { ankle: [0.03, 0.5, 0.12], knee: [-1, 0.1, 0.45], out: 0, hangs: 1 },
+      legL: { ankle: [0.05, FEET.L[1], FEET.L[2]], knee: [0, 0, 1], out: 0.15, hangs: 0 },
+      frown: false,
+    },
+    {
+      root: [0.09, -0.45, -0.1], turn: [0.1, 0, 0.05],
+      right: pose([0.0, 1.07, 0.23], [0, 1, -0.05], [-1, 0, 0.1], [0.9, -0.8, 0.2], ONE, 0),
+      left: pose([0.68, 0.93, 0.08], [1, -0.05, 0.05], [0, -1, 0], [0, -0.3, -1], ONE, 0),
+      legR: { ankle: [-0.2, FEET.R[1], 0], knee: [-0.8, 0, 0.8], out: 0.7, hangs: 0 },
+      legL: { ankle: [0.88, FEET.L[1], -0.08], knee: [0.2, 0.3, 1], out: 0.5, hangs: 0 },
+      frown: false,
+    },
+    {
+      root: [0, 0, 0], turn: [0, 0, 0],
+      right: pose([0.185, 1.23, 0.245], [-0.58, 0.88, -0.2], [-0.65, -0.4, -0.75], [0.8, -1, 0.3], TWO, 0),
+      left: HANGING,
+      legR: { ankle: [FEET.R[0] - 0.04, FEET.R[1], FEET.R[2]], knee: [0, 0, 1], out: 0.2, hangs: 0 },
+      legL: { ankle: [FEET.L[0] + 0.04, FEET.L[1], FEET.L[2]], knee: [0, 0, 1], out: 0.2, hangs: 0 },
+      frown: true,
+    },
+  ];
   /** What he does in `antics`, nine pictures each and ten for the yawn: the number of a flex in buildMe.ts, or null for the yawn. */
   const FORMS = [0, 2, null];
 
@@ -290,13 +356,72 @@ export function createScenes({ stage, look }: Portrait) {
         },
       };
     },
+    // Three poses before he teleports: on one leg with a finger sign, a side lunge with a finger at his lips, and two fingers at his forehead.
+    teleport: (i) => {
+      const edge = inCorner(false) - 1.12; // as low as in `fly`
+      const share = [0.36, 0.8, 1][i % 3];
+      const { root, turn, right, left, legR, legL, frown } = POSES[Math.floor(i / 3)];
+      me.position.set(...(root.map((far) => far * share) as Spot));
+      me.rotation.set(...(turn.map((angle) => angle * share) as Spot));
+      const half = (to: Pose): Pose => ({
+        at: HANGING.at.clone().lerp(to.at, share).add(new Vector3(0.05, 0, 0.12).multiplyScalar(Math.sin(share * Math.PI))), // round his chest, not through it
+        turn: HANGING.turn.clone().slerp(to.turn, share),
+        elbow: HANGING.elbow.clone().lerp(to.elbow, share),
+        bends: HANGING.bends.map((bend, k) => mix(bend, to.bends[k], share)),
+        drop: mix(HANGING.drop, to.drop, share),
+      });
+      rig.strike([half(right), half(left)]);
+      if (frown) rig.act("sulk");
+      look(0, 0);
+      return {
+        edge,
+        legs: () => {
+          for (const [end, to] of [["L", legL], ["R", legR]] as const) {
+            step(end, {
+              ankle: FEET[end].map((from, k) => mix(from, to.ankle[k], share)) as Spot,
+              knee: [0, 0, 1].map((from, k) => mix(from, to.knee[k], share)) as Spot,
+              out: to.out * share,
+              hangs: to.hangs * share,
+            });
+          }
+        },
+      };
+    },
   };
 
   // The lights behind him, that draw a line round him.
   const behind = scene.children.filter((one): one is DirectionalLight => one instanceof DirectionalLight && one.position.z < 0).map((light) => ({ light, full: light.intensity }));
   const random = Math.random;
   let time = 100;
-  /** Leaves picture `i` of a scene on the canvas. */
+  // Everything on his head hangs on its bone, but for the skin: of that only the part that doesn't bend with his neck counts.
+  const head = me.getObjectByName("head")!;
+  const scalp: Vector3[] = [];
+  me.traverse((part) => {
+    if (!(part instanceof SkinnedMesh)) return;
+    const { position, skinIndex, skinWeight } = part.geometry.attributes;
+    const bone = part.skeleton.bones.findIndex((one) => one === head);
+    const place = part.skeleton.boneInverses[bone].clone().multiply(part.bindMatrix);
+    for (let k = 0; k < position.count; k++) if (skinIndex.getX(k) === bone && skinWeight.getX(k) > 0.99) scalp.push(new Vector3().fromBufferAttribute(position, k).applyMatrix4(place));
+  });
+  /** Where his head is in the picture that was just drawn: its middle, as a share of the width, and how many metres its highest point is above the edge. Upside down in `skills` that is its lowest point. */
+  const findHead = (name: Name): [x: number, y: number] => {
+    const { size } = SCENES[name];
+    const point = new Vector3();
+    let [left, right, low, high] = [Infinity, -Infinity, Infinity, -Infinity];
+    const count = (place: Matrix4) => {
+      point.applyMatrix4(place).project(camera);
+      [left, right, low, high] = [Math.min(left, point.x), Math.max(right, point.x), Math.min(low, point.y), Math.max(high, point.y)];
+    };
+    for (const spot of scalp) { point.copy(spot); count(head.matrixWorld); }
+    head.traverseVisible((part) => {
+      if (!(part instanceof Mesh)) return;
+      const { position } = part.geometry.attributes;
+      for (let k = 0; k < position.count; k++) { point.fromBufferAttribute(position, k); count(part.matrixWorld); }
+    });
+    const y = ((name === "skills" ? low : high) + 1) / 2;
+    return [Number(((left + right) / 4 + 0.5).toFixed(3)), Number((y * (size.above + size.below) - size.below).toFixed(3))];
+  };
+  /** Leaves picture `i` of a scene on the canvas, and returns where his head is in it. */
   const draw = (name: Name, i: number) => {
     const { size } = SCENES[name];
     rig.stand(1);
@@ -309,7 +434,7 @@ export function createScenes({ stage, look }: Portrait) {
     const { edge, door = edge, legs, shut, frames = 0, begin } = act[name](i, come, beat, busy);
 
     const front = name === "music" ? 0.36 : 0.1;
-    ledge.visible = !["projects", "fly", "corner", "gaze", "antics"].includes(name);
+    ledge.visible = !["projects", "fly", "corner", "gaze", "antics", "teleport"].includes(name);
     ledge.position.set(0, name === "skills" || name === "contact" || name === "lift" ? door + 3 : door - 3, front - 0.5);
 
     const [top, bottom] = [edge + size.above, edge - size.below];
@@ -330,13 +455,14 @@ export function createScenes({ stage, look }: Portrait) {
       if (shut) rig.update(start + 2.45, false);
     } else {
       rig.update(time, false);
-      const blink = i === 7 && name !== "lift";
+      const blink = i === 7 && name !== "lift" && name !== "teleport";
       rig.update(time + (blink ? 2.45 : 1), !blink);
     }
     Math.random = random;
     legs?.();
-    for (const { light, full } of behind) light.intensity = name === "lift" || name === "fly" ? full * 0.3 : full; // or they shine on his seat, between his knees
+    for (const { light, full } of behind) light.intensity = name === "teleport" && i > 2 && i < 6 ? full * 0.1 : name === "lift" || name === "fly" || name === "teleport" ? full * 0.3 : full; // or they shine on his seat, between his knees
     renderer.render(scene, camera);
+    return findHead(name);
   };
   return draw;
 }

@@ -18,6 +18,12 @@ export function nextPlace({ at, claimed, corner, open, still, spots }: { at: Pla
   return corner && !open ? "corner" : "out";
 }
 
+/** He teleports to and from the sections where only half of him is drawn, and flies to the others. */
+export const teleports = (from: Place, to: Place) => [from, to].some((place) => place === "projects" || place === "skills" || place === "testimonials");
+
+/** One of the three poses he teleports in (`teleport` in scenes.ts), never the same one twice in a row. */
+export const anotherPose = (last: number, random = Math.random()) => (last < 0 ? Math.floor(random * 3) : (last + 1 + Math.floor(random * 2)) % 3);
+
 export const spots = new Map<Spot, HTMLElement>();
 const claims = new Map<HTMLElement, "about" | "lift">();
 const listeners = new Set<() => void>();

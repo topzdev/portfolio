@@ -2,7 +2,9 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { flushSync } from "react-dom";
-import { claimed, lifter, nextPlace, setGuyHere, spots, subscribe, type Place, type Spot } from "@/components/fx/onStage";
+import { usePathname } from "next/navigation";
+import { anotherPose, claimed, lifter, nextPlace, setGuyHere, spots, subscribe, teleports, type Place, type Spot } from "@/components/fx/onStage";
+import heads from "@/components/fx/heads.json";
 import outlines from "@/components/fx/outlines.json";
 import { COME, FRAME, GAZE, gazeAt, GO, LIFT_OFF, pictureAt, playScene, REACTIONS, SCENES, type Reaction, type Scene } from "@/components/fx/scenes";
 import { Icon } from "@/components/icons/Icons";
@@ -13,8 +15,8 @@ type Sheet = keyof typeof SCENES;
 const { size, still } = SCENES.corner;
 const ASK = "Ask me";
 
-/** Where he can be, the best first. The "low" ones have the bubble beside his head, to fit between two rows. */
-const PLACES = ["", "small", "left", "left small", "low", "left low"];
+/** Where he can be, the best first. */
+const PLACES = ["", "small", "left", "left small"];
 /** What he must not cover: whatever takes a click, the music player, and him elsewhere, with the legs he walks on. */
 const IN_THE_WAY = 'a[href], button, input, textarea, select, summary, [aria-label="Music player"], [data-state="walking"] :is(canvas, [aria-hidden])';
 
@@ -43,14 +45,14 @@ function covered(guy: HTMLElement, places = PLACES): number[] {
     // The small music player floats at the bottom, on the left or from side to side. Its top is his floor: he stands on it, on the left.
     const dock = document.querySelector<HTMLElement>("[data-dock]");
     const floor = dock?.offsetTop ?? window.innerHeight; // not moved by the card's way in
-    const [x, y] = [box.left + bubble.offsetLeft, box.top + bubble.offsetTop];
+    const [x, y] = [box.left + bubble.offsetLeft - bubble.offsetWidth / 2, box.top + bubble.offsetTop];
     // His own shape in the picture, and the bubble. Offsets leave out its pop.
     const mine = [[box.left + box.width * 0.05, box.top + box.height * 0.08, box.left + box.width * 0.8, floor], [x, y, x + bubble.offsetWidth, y + bubble.offsetHeight]];
     let area = 0;
     for (const [left, top, right, bottom] of mine) {
       for (const other of others) area += Math.max(0, Math.min(right, other.right) - Math.max(left, other.left)) * Math.max(0, Math.min(bottom, other.bottom, floor) - Math.max(top, other.top));
     }
-    return (dock && !place.startsWith("left")) || (phone && /small|low/.test(place)) ? Infinity : area;
+    return (dock && !place.startsWith("left")) || (phone && place.endsWith("small")) ? Infinity : area;
   });
   guy.dataset.place = now;
   return areas;
@@ -73,36 +75,62 @@ const load = (name: Sheet) => {
   return picture.decode();
 };
 
+/** What the bubble is over in a picture: his head, or his hands where they are up over it. How far that is from the left, and above the edge, in metres. While he looks around or flexes it stays where it is. */
+function headAt(name: Sheet, frame: number) {
+  const sheet = name === "gaze" || name === "antics" ? "corner" : name;
+  const [x, y] = heads[sheet][sheet === "corner" ? Math.min(frame, still) : frame];
+  const hands = sheet === "contact" ? 0.06 : sheet === "fly" && frame > 1 ? FLY.above : -Infinity;
+  return { x: x * SCENES[sheet].size.width, y: Math.max(y, hands) };
+}
+
+/** Puts the bubble over his head in one picture of a sheet. */
+function label(actor: HTMLElement, name: Sheet, frame: number) {
+  const { x, y } = headAt(name, frame);
+  const bubble = actor.parentElement!.lastElementChild as HTMLElement;
+  const under = name === "skills"; // upside down
+  Object.assign(bubble.style, {
+    left: `calc(${x} * var(--m) + var(--nudge, 0px))`,
+    top: under ? `calc(${SCENES.skills.size.above - y} * var(--m) + 0.5rem)` : "",
+    bottom: under ? "auto" : `calc(${y} * var(--m) + 0.5rem)`,
+  });
+}
+
+/** Moves the bubble to the side as far as it would be off the screen there. */
+function keepIn(actor: HTMLElement) {
+  const button = actor.parentElement!;
+  const bubble = button.lastElementChild as HTMLElement;
+  bubble.style.removeProperty("--nudge");
+  const left = button.getBoundingClientRect().left + bubble.offsetLeft - bubble.offsetWidth / 2;
+  const nudge = Math.max(6, Math.min(left, document.documentElement.clientWidth - bubble.offsetWidth - 6)) - left;
+  if (nudge) bubble.style.setProperty("--nudge", `${nudge}px`);
+}
+
 /** Puts one picture of a sheet on him. */
 function show(actor: HTMLElement, name: Sheet, frame: number) {
+  label(actor, name, frame);
   Object.assign(actor.style, { backgroundImage: `url(${sheetOf(name)})`, backgroundSize: `${SCENES[name].count * 100}% 100%`, backgroundPositionX: pictureAt(SCENES[name], frame) });
 }
 
 const FLY = SCENES.fly.size;
 /** Where a picture of him flying is: its left top corner, and how big a metre of his is. */
 type Box = { x: number; y: number; m: number };
-/** Some scenes show only the half of him that is over an edge. He goes out of sight there first, this way, and the scene brings him in. */
-const DOORS: Partial<Record<Spot, string>> = { projects: "100% 0", skills: "0 -100%", testimonials: "0 100%" };
 const PAUSE = 250; // how long the page has to be still before he sets off
 
 /** What he does at a section for as long as he is there: his scene without the way in and out, and a rest. */
 const stay = ({ play }: Scene) => [...play.slice(COME.length, -GO.length), ...Array.from({ length: 30 }, () => 6), 7, 7];
 
-/** On the page, where he is flying as he comes to a section, or leaves it. */
+/** On the page, where he is flying as he comes to one of the sections he flies to, or leaves it. */
 function flyingAt(name: Spot): Box {
-  const { left, top, width, height } = spots.get(name)!.getBoundingClientRect();
+  const { left, top, width } = spots.get(name)!.getBoundingClientRect();
   const m = width / SCENES[name].size.width;
   const edge = top + SCENES[name].size.above * m;
   const x = left + (width - FLY.width * m) / 2;
-  const at = {
-    projects: { x: document.documentElement.clientWidth - FLY.width * m, y: top + (height - FLY.above * m) / 2 },
-    skills: { x, y: edge },
-    testimonials: { x, y: edge - FLY.above * m },
-    music: { x, y: top - 0.4 * m }, // his head stays where it is
-    contact: { x, y: edge - 0.15 * m }, // his fist is at the line
-  }[name];
-  return { x: at.x + window.scrollX, y: at.y + window.scrollY, m };
+  const y = name === "music" ? top - 0.4 * m : edge - 0.15 * m; // his head stays where it is, or his fist is at the line
+  return { x: x + window.scrollX, y: y + window.scrollY, m };
 }
+
+/** The pages he comes along to. */
+const PAGES = ["/me", "/blog"];
 
 const isSpot = (place: Place): place is Spot => place !== "corner" && place !== "out";
 
@@ -123,16 +151,26 @@ function say(actor: HTMLElement, line = ASK) {
   const bubble = button.lastElementChild!;
   if (bubble.textContent === line) return;
   bubble.textContent = line;
-  button.toggleAttribute("data-says", line !== ASK);
-  bubble.getAnimations().forEach((one) => { if (!(one instanceof CSSTransition)) one.cancel(); });
-  bubble.animate([{ transform: "scale(0.8)" }, { transform: "scale(1.06)", offset: 0.6 }, { transform: "none" }], { duration: 260, easing: "ease-out" });
+  keepIn(actor);
+  bubble.getAnimations().forEach((one) => { if (one.id === "pop") one.cancel(); });
+  bubble.animate([{ transform: "scale(0.8)" }, { transform: "scale(1.06)", offset: 0.6 }, { transform: "none" }], { id: "pop", duration: 260, easing: "ease-out" });
 }
 
 /** Everything he does goes through here: whatever he was at stops, and with it the line he said. */
 function perform(actor: HTMLElement, name: Sheet, frames: number[], options?: KeyframeAnimationOptions) {
   actor.getAnimations().forEach((one) => one.cancel());
+  const last = frames[frames.length - 1];
+  show(actor, name, last);
   say(actor);
-  show(actor, name, frames[frames.length - 1]);
+  // The bubble follows his head.
+  const bubble = actor.parentElement!.lastElementChild!;
+  bubble.getAnimations().forEach((one) => { if (one.id === "follow") one.cancel(); });
+  const end = headAt(name, last);
+  const way = [...frames, last].map((frame) => {
+    const { x, y } = headAt(name, frame);
+    return { translate: `calc(-50% + ${x - end.x} * var(--m)) calc(${end.y - y} * var(--m))`, easing: "step-end" };
+  });
+  bubble.animate(way, { id: "follow", duration: frames.length * FRAME, ...options });
   return playScene(actor, SCENES[name], frames, { fill: "none", ...options });
 }
 
@@ -151,10 +189,8 @@ function fits(actor: HTMLElement, line: string) {
   const button = actor.parentElement!;
   const bubble = button.lastElementChild!;
   bubble.textContent = line;
-  button.toggleAttribute("data-says", true);
   const free = !covered(button)[Math.max(0, PLACES.indexOf(button.dataset.place ?? ""))];
   bubble.textContent = ASK;
-  button.removeAttribute("data-says");
   return free;
 }
 
@@ -284,10 +320,13 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
   const placeBefore = useRef(place);
   const at = useRef<Place>("out");
   const flying = useRef(false);
-  const rising = useRef(false); // from the click on "Back to top" until he has landed
+  const rising = useRef(false); // from the click on "Back to top" until he has landed, or on a new page until he is there
   const landed = useRef(false);
   const abort = useRef<(() => void) | null>(null);
-  const cornerM = useRef(0);
+  const quiet = useRef(false); // he is in the corner already, and does not come up
+  const lastPose = useRef(-1);
+  /** How he stands in the corner, in metres: how far his head is from the right of the screen, and lower than in a pose. */
+  const stance = useRef({ right: 0.6, low: 1.2 });
   const can = useRef({ corner, open });
   const loaded = useRef(new Map<Sheet, boolean>()); // false while it is on its way
   const up = place === "corner";
@@ -309,14 +348,15 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
       still,
       spots: [...spots].map(([name, element]) => {
         const { top, bottom, height } = element.getBoundingClientRect();
-        return { name, seen: bottom > 0 && top < window.innerHeight, clear: Math.max(0, Math.min(bottom, floor) - Math.max(top, 64)) / height };
+        return { name, seen: bottom > 0 && top < window.innerHeight, clear: Math.max(0, Math.min(bottom, floor) - Math.max(top, 104)) / height };
       }),
     });
   };
 
   /** Whether the pictures for the way to `to` are there. Gets them if not, and looks again then. */
   const hasPictures = (to: Place) => {
-    const sheets: Sheet[] = [...(isSpot(to) ? [to] : []), ...(prefersReducedMotion() ? [] : ["fly" as const])];
+    const by: Sheet[] = prefersReducedMotion() ? [] : !teleports(at.current, to) ? ["fly"] : at.current === "out" ? [] : ["teleport"];
+    const sheets: Sheet[] = [...(isSpot(to) ? [to] : []), ...by];
     for (const name of sheets) {
       if (loaded.current.has(name)) continue;
       loaded.current.set(name, false);
@@ -336,6 +376,8 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
     (actor.nextElementSibling as HTMLElement).style.clipPath = outlines[name as keyof typeof outlines];
     delete button.dataset.place;
     button.dataset.at = name;
+    show(actor, name, SCENES[name].still);
+    keepIn(actor);
   };
 
   const putAt = (name: Spot) => {
@@ -348,25 +390,77 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
     const [button, actor] = [guy.current!, me.current!];
     const { width, above, below } = SCENES.corner.size;
     for (const [key, value] of Object.entries({ width, height: above, below })) button.style.setProperty(`--${key}`, `${value}`);
-    for (const key of ["--m", "--x", "--y"]) button.style.removeProperty(key);
+    for (const key of ["--m", "--x", "--y", "--cut"]) button.style.removeProperty(key);
     (actor.nextElementSibling as HTMLElement).style.clipPath = outlines.corner;
     [button, actor].forEach((one) => one.getAnimations().forEach((move) => { if (!(move instanceof CSSTransition)) move.cancel(); }));
+    actor.parentElement!.lastElementChild!.getAnimations().forEach((move) => { if (move.id === "follow") move.cancel(); });
     say(actor);
-    show(actor, "corner", 0);
-    for (const key of ["at", "door", "flying"]) delete button.dataset[key];
+    show(actor, "corner", to === "corner" && placeBefore.current === "corner" ? still : 0); // stopped before he had left
+    for (const key of ["at", "mirrored", "flying"]) delete button.dataset[key];
+    keepIn(actor); // the bubble is still going
     delete document.documentElement.dataset.up;
     at.current = to;
     flushSync(() => setPlace(to));
   };
 
-  /** From where he is to `to`, by air. All in places on the page, so that he goes along when it scrolls. */
-  const travel = async (to: Place) => {
+  /** How big a metre of his is in the corner, while he is somewhere else. */
+  const cornerMetre = () => {
+    const button = guy.current!;
+    const m = button.style.getPropertyValue("--m");
+    button.style.removeProperty("--m");
+    if (document.querySelector("[data-dock]")) button.dataset.place = "left";
+    const metre = button.offsetWidth / Number(button.style.getPropertyValue("--width"));
+    delete button.dataset.place;
+    if (m) button.style.setProperty("--m", m);
+    return metre;
+  };
+
+  /** Gone in a blink, or there. */
+  const blink = (way: "out" | "in") => {
+    const [button, actor] = [guy.current!, me.current!];
+    const options = { duration: 170, easing: "ease-in", direction: way === "out" ? "normal" : "reverse", fill: "both" } as const;
+    button.animate([{ opacity: 0 }, { opacity: 1, offset: 0.3 }, { opacity: 0 }], { pseudoElement: "::before", duration: 340 });
+    button.lastElementChild!.animate([{ opacity: 1 }, { opacity: 0 }], { ...options, id: "follow" });
+    return actor.animate([{ scale: "1", opacity: 1 }, { scale: "0.55 1.15", opacity: 1, offset: 0.5 }, { scale: "0.04 1.3", opacity: 0 }], options);
+  };
+
+  /** One of his poses at the bottom of the screen, or on the music player: up from the corner before he goes, or as he comes back, and then down into it. */
+  const strike = async (until: (...moves: Animation[]) => Promise<unknown>, back: boolean) => {
+    const [button, actor] = [guy.current!, me.current!];
+    const screen = document.documentElement.clientWidth;
+    const dock = document.querySelector<HTMLElement>("[data-dock]")?.offsetTop;
+    const { size } = SCENES.teleport;
+    const [x, y] = heads.corner[still];
+    const box = actor.getBoundingClientRect();
+    const m = back ? cornerMetre() : box.width / SCENES.corner.size.width;
+    let head = NaN;
+    if (!back) {
+      head = box.left + x * box.width;
+      stance.current = { right: (screen - head) / m, low: (box.top - (dock ?? window.innerHeight)) / m + SCENES.corner.size.above - y + heads.teleport[0][1] };
+    }
+    const { right, low } = stance.current;
+    if (back) head = dock ? 0.7 * m : screen - Math.min(right, 1.2) * m;
+    const left = head - (size.width / 2) * m;
+    put("teleport", { x: left + window.scrollX, y: (dock ?? window.innerHeight) - size.above * m + window.scrollY, m });
+    button.style.setProperty("--cut", `${Math.max(0, left + size.width * m - screen)}px`);
+    button.toggleAttribute("data-mirrored", head > screen / 2);
+    flushSync(() => setPlace("away"));
+    const pose = (lastPose.current = anotherPose(lastPose.current)) * 3;
+    const held = perform(actor, "teleport", [...(back ? [] : [pose, pose + 1]), ...Array.from({ length: 6 }, () => pose + 2)]);
+    const [up, down] = [{ translate: "0 0" }, { translate: `0 ${low * m}px` }];
+    if (back) blink("in");
+    else button.animate([down, up], { duration: 200, easing: "ease-out" });
+    await until(held);
+    if (back) await until(button.animate([up, down], { duration: 200, easing: "ease-in", fill: "both" }));
+  };
+
+  /** From where he is to `to`. All in places on the page, so that he goes along when it scrolls. With `along` he comes from the page before. */
+  const travel = async (to: Place, along = false) => {
     const [button, actor, from] = [guy.current!, me.current!, at.current];
     if (prefersReducedMotion()) {
       if (!isSpot(to)) return settle(to);
       at.current = to;
       putAt(to);
-      show(actor, to, SCENES[to].still);
       flushSync(() => setPlace("away"));
       return;
     }
@@ -376,28 +470,38 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
     let stopped = false;
     const halted = new Promise<void>((done) => { abort.current = () => { stopped = true; done(); }; });
     const until = (...moves: Animation[]) => Promise.race([Promise.all(moves.map((move) => move.finished.catch(() => {}))), halted]);
-    const slip = (name: Spot, back: boolean) => {
-      button.dataset.door = "";
-      return until(actor.animate([{ translate: "0 0" }, { translate: DOORS[name] }], { duration: 220, easing: "ease-in", direction: back ? "reverse" : "normal", fill: "both" }));
-    };
     const fly = () => perform(actor, "fly", SCENES.fly.play, { iterations: Infinity });
+
+    const teleport = async () => {
+      if (from === "corner" && !along) await strike(until, false);
+      if (!stopped && from !== "out") await until(blink("out"));
+      if (stopped) return;
+      if (!isSpot(to)) {
+        await strike(until, true);
+        quiet.current = !stopped;
+        return;
+      }
+      if (!spots.has(to)) return;
+      putAt(to);
+      flushSync(() => setPlace("away"));
+      perform(actor, to, stay(SCENES[to]), { iterations: Infinity });
+      await until(blink("in"));
+      return !stopped;
+    };
 
     const go = async () => {
       while (button.dataset.moving !== undefined) await wait(50); // on his way to the other side
+      if (along || teleports(from, to)) return teleport();
       let start: Box;
-      const m = cornerM.current || button.offsetWidth / SCENES.corner.size.width;
+      const m = from === "corner" ? 0 : cornerMetre();
       if (isSpot(from)) {
-        if (DOORS[from]) await until(perform(actor, from, GO, { duration: (GO.length * FRAME) / 2 }));
-        if (stopped || !spots.has(from)) return;
         start = flyingAt(from);
         put("fly", start);
         fly();
-        if (DOORS[from]) await slip(from, true);
-        delete button.dataset.door;
       } else if (from === "corner") {
         const { left, bottom, width } = actor.getBoundingClientRect();
-        cornerM.current = width / SCENES.corner.size.width;
-        start = { x: left + window.scrollX, y: bottom + window.scrollY - FLY.above * cornerM.current, m: cornerM.current };
+        const m = width / SCENES.corner.size.width;
+        start = { x: left + window.scrollX, y: bottom + window.scrollY - FLY.above * m, m };
         put("fly", start);
         flushSync(() => setPlace("away"));
         await until(perform(actor, "fly", LIFT_OFF, { fill: "both" }));
@@ -412,15 +516,10 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
       put("fly", end);
       fly();
       await until(button.animate(flight(start, end), { duration: Math.min(1300, Math.max(750, 400 + Math.hypot(start.x - end.x, start.y - end.y))) , fill: "both" }));
-      if (stopped || !isSpot(to)) return;
-      if (DOORS[to]) await slip(to, false);
-      if (stopped || !spots.has(to)) return;
-      delete button.dataset.door;
+      if (stopped || !isSpot(to) || !spots.has(to)) return;
       button.getAnimations().forEach((move) => move.cancel());
       putAt(to);
-      if (DOORS[to]) await until(perform(actor, to, COME));
-      else button.animate([{ translate: "0 -1rem" }, { translate: "0 0.25rem", offset: 0.6 }, { translate: "0 0" }], { duration: 300, easing: "ease-in-out" });
-      if (stopped) return;
+      button.animate([{ translate: "0 -1rem" }, { translate: "0 0.25rem", offset: 0.6 }, { translate: "0 0" }], { duration: 300, easing: "ease-in-out" });
       perform(actor, to, stay(SCENES[to]), { iterations: Infinity });
       return true;
     };
@@ -428,7 +527,7 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
     abort.current = null;
     if (!guy.current) return;
     if (!there) {
-      if (stopped && button.dataset.at === "fly") await button.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, fill: "both" }).finished.catch(() => {});
+      if (stopped && (button.dataset.at === "fly" || button.dataset.at === "teleport")) await button.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, fill: "both" }).finished.catch(() => {});
       at.current = "out";
       settle(next(false) === "corner" ? "corner" : "out");
     }
@@ -436,13 +535,43 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
     again.current();
   };
 
+  // To Me and Blog he comes along: gone with the page before, and there in one of his poses. The page never waits for him. Before the paint, or he is on his way to the corner already.
+  const path = usePathname();
+  const pathBefore = useRef(path);
+  useLayoutEffect(() => {
+    if (path === pathBefore.current) return;
+    pathBefore.current = path;
+    abort.current?.();
+    if (!PAGES.includes(path) || !ready || rising.current || prefersReducedMotion()) return;
+    rising.current = true;
+    (async () => {
+      const pictures = Promise.race([load("teleport").then(() => true, () => false), wait(1000).then(() => false)]);
+      do await wait(0); while (flying.current);
+      if (guy.current && isSpot(at.current)) settle("out"); // his section went with the page
+      await wait(60); // the new footer says by then whether he is there
+      const come = await pictures;
+      rising.current = false;
+      if (come && guy.current && pathBefore.current === path && next(false) === "corner") travel("corner", true);
+      else again.current();
+    })();
+  });
+  useEffect(() => {
+    const reach = ({ target }: Event) => {
+      const href = (target as Element).closest?.("a")?.getAttribute("href");
+      if (PAGES.includes(href!) && !prefersReducedMotion()) load("teleport").catch(() => {});
+    };
+    window.addEventListener("pointerover", reach, { passive: true });
+    return () => window.removeEventListener("pointerover", reach);
+  }, []);
+
   // Looks where he belongs whenever something can have changed, and brings him there.
   const again = useRef(() => {});
   const look = useRef<(still: boolean) => void>(() => {});
   useEffect(() => {
     can.current = { corner, open };
+    if (at.current === "corner" && (open || !corner)) abort.current?.();
     look.current = (still) => {
-      if (!ready || flying.current || rising.current) return;
+      if (!guy.current || !ready || flying.current || rising.current) return;
       const from = at.current;
       let to = next(still);
       if (still && isSpot(to) && to !== from && !hasPictures(to)) to = next(false);
@@ -451,7 +580,10 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
         const box = spots.get(place as Spot)?.getBoundingClientRect();
         return !!box && box.bottom > 0 && box.top < window.innerHeight;
       };
-      if (seen(to) || (to === "corner" && seen(from))) travel(to);
+      if (seen(to)) travel(to);
+      else if (to === "corner" && seen(from)) {
+        if (hasPictures(to)) travel(to);
+      }
       else if (to === "out" && seen(from) && !prefersReducedMotion()) {
         // About me or the footer comes, and he is gone from the section before.
         flying.current = true;
@@ -546,7 +678,7 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
       }
       const areas = covered(button);
       // A longer line than usual can be what is in the way.
-      if (areas[at] && button.dataset.says !== undefined) {
+      if (areas[at] && button.lastElementChild!.textContent !== ASK) {
         actor.getAnimations().forEach((one) => one.cancel());
         show(actor, "corner", still);
         say(actor);
@@ -574,6 +706,7 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
       // To the other side he ducks away and comes up again there.
       if (first || prefersReducedMotion() || onLeft(next) === onLeft(at)) {
         button.dataset.place = PLACES[next];
+        keepIn(actor);
         return;
       }
       button.dataset.moving = "";
@@ -581,6 +714,7 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
       moving.onfinish = () => {
         // The page can have scrolled while he ducked.
         button.dataset.place = PLACES[onSideOf(next, covered(button))];
+        keepIn(actor);
         delete button.dataset.moving;
         moving!.cancel();
         moving = null;
@@ -588,6 +722,7 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
       };
     };
     makeWay(true);
+    keepIn(actor);
     const every = setInterval(makeWay, 300);
     return () => {
       clearInterval(every);
@@ -603,6 +738,7 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
     if (place !== "out") setGuyHere(true);
     if (place === "away") return;
     if (prefersReducedMotion()) show(actor, "corner", up ? still : 0);
+    else if (up && quiet.current) show(actor, "corner", still);
     else if (up && landed.current) react(actor, REACTIONS.landing);
     else if (up) perform(actor, "corner", COME);
     else if (before === "corner") {
@@ -614,8 +750,18 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
       return;
     }
     landed.current = false;
+    quiet.current = false;
     if (!up) setGuyHere(false);
   }, [place, up]);
+
+  // The keyboard finds the button also while he is not there: the bubble is on the screen then, alone.
+  useEffect(() => {
+    if (!focused || place !== "out") return;
+    const actor = me.current!;
+    actor.parentElement!.lastElementChild!.getAnimations().forEach((move) => { if (move.id === "follow") move.cancel(); });
+    label(actor, "corner", still);
+    keepIn(actor);
+  }, [focused, place]);
 
   // The other pictures only once he is there: nobody waits for them.
   useEffect(() => {
@@ -663,7 +809,9 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
     while (button.dataset.moving !== undefined) await wait(50); // on his way to the other side
     const pictures = Promise.race([load("fly").then(() => true, () => false), wait(800).then(() => false)]);
     if (from === "corner") perform(actor, "corner", [still], { duration: 900 }); // he waits for the pictures
-    if (await pictures) {
+    if (!(await pictures) || !guy.current) {
+      if (guy.current && !taken) window.scrollTo({ top: 0 });
+    } else {
       const { scene, play, line } = REACTIONS.fly;
       // Where he takes off: from where he stands, here or in the footer. Where only half of him is on the screen he leaves, and comes from below.
       let start: Box | null = null;
@@ -673,7 +821,7 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
         const m = width / SCENES[lifts ? "lift" : "corner"].size.width;
         start = { x: left + (width - FLY.width * m) / 2, y: bottom - FLY.above * m, m };
       } else if (from !== "out") {
-        if (DOORS[from]) await perform(actor, from, GO, { duration: (GO.length * FRAME) / 2 }).finished.catch(() => {});
+        if (teleports(from, "corner")) await perform(actor, from, GO, { duration: (GO.length * FRAME) / 2 }).finished.catch(() => {});
         else if (spots.has(from)) {
           const { x, y, m } = flyingAt(from);
           start = { x: x - window.scrollX, y: y - window.scrollY, m };
@@ -681,7 +829,7 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
       }
       const side = button.dataset.place?.startsWith("left") ? 1 : -1; // to the middle of the screen
       delete button.dataset.at;
-      for (const key of ["--m", "--x", "--y"]) button.style.removeProperty(key);
+      for (const key of ["--m", "--x", "--y", "--cut"]) button.style.removeProperty(key);
       button.style.setProperty("--width", `${FLY.width}`);
       button.style.setProperty("--height", `${FLY.above}`);
       button.style.setProperty("--below", `${FLY.below}`);
@@ -693,7 +841,7 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
       const begin = start
         ? { translate: `${start.x - box.left}px ${start.y - box.top}px`, scale: `${(start.m * FLY.width) / box.width}` }
         : { translate: `0 ${window.innerHeight - box.top}px`, scale: "1" };
-      const high = Math.max(0, Math.min(window.innerHeight * 0.44, window.innerHeight - box.height - 96)); // his fist stays under the header
+      const high = Math.max(0, Math.min(window.innerHeight * 0.44, window.innerHeight - box.height - 136)); // the bubble over his fist stays under the header
       if (from === "corner" || lifts) {
         const ready = button.animate([begin, begin], { fill: "both" });
         await perform(actor, scene, LIFT_OFF, { fill: "both" }).finished.catch(() => {});
@@ -701,6 +849,7 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
       }
       perform(actor, scene, play, { iterations: Infinity });
       say(actor, line);
+      keepIn(actor);
       const rise = button.animate([
         { ...begin, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
         { translate: `${side * 0.5}rem ${high * -0.85}px`, scale: "1", offset: 0.45, easing: "ease-in-out" },
@@ -718,7 +867,7 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
         landed.current = land && next(false) === "corner";
         settle(landed.current ? "corner" : "out");
       }
-    } else if (!taken) window.scrollTo({ top: 0 });
+    }
     theirs.forEach((type) => window.removeEventListener(type, takeOver));
     flying.current = false;
     rising.current = false;
