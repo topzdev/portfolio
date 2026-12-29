@@ -73,7 +73,7 @@ export function PhotoMap({ soon, place, onPlace, children }: Props) {
   const gliding = useRef(0);
   const fingers = useRef(new Map<number, { x: number; y: number }>());
   const moved = useRef(false);
-  /** The wheel scrolls the page, until the map is clicked. */
+  /** The wheel scrolls the page, until the map is clicked or fills the screen. */
   const wheel = useRef(false);
 
   const size = frame ?? HOME;
@@ -99,7 +99,7 @@ export function PhotoMap({ soon, place, onPlace, children }: Props) {
       if (event.touches.length > 1 && event.cancelable) event.preventDefault();
     };
     const onWheel = (event: WheelEvent) => {
-      if (!event.ctrlKey && !wheel.current) return;
+      if (!event.ctrlKey && !wheel.current && !full) return;
       event.preventDefault();
       cancelAnimationFrame(gliding.current);
       stop();
@@ -115,7 +115,7 @@ export function PhotoMap({ soon, place, onPlace, children }: Props) {
       box.removeEventListener("touchmove", onTouch);
       box.removeEventListener("wheel", onWheel);
     };
-  }, [stop]);
+  }, [stop, full]);
 
   useEffect(() => {
     const onLoad = () => setLate(true);
