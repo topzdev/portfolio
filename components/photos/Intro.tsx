@@ -29,14 +29,6 @@ export function Intro({ photos }: { photos: { file: string; alt: string; place: 
         </div>
         <p className={styles.hint}>Drag things around. On a phone, press and hold first.</p>
       </div>
-      <div className={styles.gap}>
-        <Sticker name="slogan-out" className={styles.out} />
-        <Sticker name="compass" className={styles.compass} />
-        <Sticker name="jeepney" className={styles.jeepney} />
-        <Sticker name="backpack" className={styles.backpack} />
-        <Sticker name="plane" className={styles.flight} />
-        <Sticker name="laptop" className={styles.laptop} />
-      </div>
       <div className={styles.photos}>
         <Doodle name="planepath" className={styles.plane} />
         {photos.map(({ file, alt, place, when }, i) => (

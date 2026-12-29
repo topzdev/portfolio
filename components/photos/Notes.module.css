@@ -32,6 +32,14 @@
   rotate: -7deg;
 }
 
+/* In the empty corner of my hobbies on a phone, beside them on a wide screen. */
+.motorcycle.motorcycle {
+  right: 0.75rem;
+  bottom: 0.75rem;
+  width: clamp(4.25rem, 45vw - 4.5rem, 7rem);
+  rotate: 5deg;
+}
+
 .notes,
 .prints {
   position: relative;
@@ -41,6 +49,20 @@
 
 .prints {
   grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.jeepney {
+  top: -2.75rem;
+  left: 14%;
+  width: 6.5rem;
+  rotate: -5deg;
+}
+
+.backpack {
+  right: -0.5rem;
+  bottom: 2.5rem;
+  width: 5.5rem;
+  rotate: 9deg;
 }
 
 /* A print of its own, without a frame. */
@@ -59,14 +81,22 @@
   box-shadow: var(--paper-shadow);
 }
 
-/* The end of the page: they stand on the footer, LeBron James with the others under his arms. The powder is over the last photo, and the title beside it. */
-.goats {
-  margin-top: -3.5rem;
+/* The end of the page: they stand on the footer, LeBron James with the others under his arms. */
+.title {
+  position: relative;
+  z-index: 1;
+  width: fit-content;
+  padding-left: 5.25rem;
+}
+
+.goat {
+  top: -2.5rem;
+  left: -0.5rem;
+  width: 6.75rem;
 }
 
 .stand {
   position: relative;
-  margin-top: -7.5rem;
 }
 
 .lebron {
@@ -87,31 +117,33 @@
   object-position: bottom;
 }
 
-.goat {
-  top: 21%;
-  left: 67%;
-  width: 14%;
-}
-
 .kanye {
   left: 6%;
   width: 27%;
 }
 
 .pacquiao {
-  right: -1%;
-  width: 28%;
+  right: -2.5%;
+  width: 32%;
 }
 
+/* The goat goes out of the container as far as the screen has room, and the title with it. */
 @media (width >= 64rem) {
-  .stand {
-    margin-top: -10rem;
+  .title {
+    --room: clamp(0rem, (100vw - 72rem) / 2, 8.5rem);
+    margin-left: calc(var(--room) * -1);
+    padding-left: 8.75rem;
   }
 
   .goat {
-    top: 13%;
-    left: 23%;
-    width: 17%;
+    top: -5.5rem;
+    left: 0;
+    width: 11.75rem;
+  }
+
+  .stand {
+    left: -2.4%;
+    margin-top: -14.5rem;
   }
 }
 
@@ -345,6 +377,10 @@
 }
 
 @media (width >= 40rem) {
+  .motorcycle.motorcycle {
+    display: none;
+  }
+
   .notes {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
@@ -353,6 +389,10 @@
 
   .wide {
     grid-column: 1 / -1;
+  }
+
+  .backpack {
+    right: 24%;
   }
 
   .prints {
@@ -378,16 +418,46 @@
   }
 
   .prints {
-    grid-template-columns: 1fr 1fr 1.15fr 1fr 1fr;
+    --room: clamp(0rem, (100vw - 72rem) / 2, 4.5rem);
+    grid-template-columns: 1fr 1fr 1.16fr 1fr 1fr;
     grid-column: 1 / -1;
-    align-items: center;
-    gap: 1.75rem;
+    align-items: start;
+    gap: 4.4%;
+    margin-inline: calc(var(--room) * -1) calc(var(--room) / -2);
+  }
+
+  /* The outer ones high and the inner ones low, with a sticker over each of those. */
+  .prints > :nth-child(1) {
+    margin-top: 3.8rem;
+  }
+
+  .prints > :nth-child(2) {
+    margin-top: 15.25rem;
+  }
+
+  .prints > :nth-child(3) {
+    margin-top: 12.4rem;
   }
 
   .booth {
+    left: calc(var(--room) / 4); /* under the Walkman */
     grid-row: 1;
     grid-column: 3;
     width: 100%;
+  }
+
+  .jeepney {
+    top: 5rem;
+    left: 21.5%;
+    width: 12%;
+  }
+
+  .backpack {
+    top: 1.5rem;
+    right: auto;
+    bottom: auto;
+    left: 64.5%;
+    width: 9.4%;
   }
 }
 
@@ -398,9 +468,16 @@
   }
 
   .laptop {
-    top: 30%;
+    top: 22%;
     right: auto;
     left: -10rem;
+    width: 9rem;
+  }
+
+  .motorcycle.motorcycle {
+    right: -10rem;
+    bottom: 0;
+    display: block;
     width: 9rem;
   }
 }

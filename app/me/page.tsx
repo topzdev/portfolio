@@ -47,14 +47,13 @@ const print = ({ file, alt, place }: (typeof boardPhotos)[number]) => (
   </div>
 );
 
-/** Stickers around the Walkman. */
+/** Stickers around the Walkman. The bear stands on it. */
 const FANS = [
-  { name: "kanye", alt: "Sticker of Kanye West with his hands in a triangle" },
   { name: "graduation-bear", alt: "Sticker of the bear of Kanye West’s Graduation" },
   { name: "eminem", alt: "Sticker of Eminem reaching out his hand" },
   { name: "drake", alt: "Sticker of Drake looking down" },
 ];
-const fan = ({ name, alt }: (typeof FANS)[number]) => <LazyImage key={name} data-loose src={`/scrapbook/${name}.webp`} alt={alt} width={400} height={480} className={music.sticker} />;
+const fan = ({ name, alt }: (typeof FANS)[number]) => <LazyImage key={name} data-loose src={`/scrapbook/${name}.webp`} alt={alt} width={400} height={480} className={`${music.sticker} ${music[name]}`} />;
 
 /** Kanye West's albums: three covers with the vinyl coming out, and a vinyl alone. */
 const RECORDS = [
@@ -103,7 +102,6 @@ export default function MePage() {
                         {now.map((item) => <li key={item}><Box done={!item.startsWith("Planning")} />{item}</li>)}
                       </ul>
                     </section>
-                    <Sticker name="bulb" style={{ top: "-2.6rem", right: "18%", width: "4.75rem", rotate: "10deg" }} />
                   </div>
                   <div className={notes.spot}>
                     <section data-loose className={`${notes.note} ${notes.next} ${styles.tape}`}>
@@ -122,7 +120,6 @@ export default function MePage() {
                         <LazyPhoto file={photo} alt={altOf(photo)} size="card" />
                         <figcaption className={styles.caption}>{name}<small>{note}</small></figcaption>
                       </figure>
-                      <Sticker name="helmet" style={{ right: "-1.1rem", bottom: "3.75rem", width: "6rem", rotate: "9deg" }} />
                     </div>
                   ))}
                   <div className={notes.spot}>
@@ -139,7 +136,7 @@ export default function MePage() {
                     </section>
                     <Sticker name="controller-sticker" style={{ top: "-1.5rem", right: "-0.9rem", width: "6.5rem", rotate: "12deg" }} />
                     <Sticker name="printer" className={notes.roomy} style={{ bottom: "-5.75rem", left: "5%", width: "7.5rem", rotate: "-6deg" }} />
-                    <Sticker name="motorcycle" className={notes.beside} style={{ right: "-10rem", bottom: "0", width: "9rem", rotate: "5deg" }} />
+                    <Sticker name="motorcycle" className={notes.motorcycle} />
                   </div>
                   <div className={`${notes.spot} ${notes.wide}`}>
                     <section data-loose className={`${notes.lifting} ${styles.tape}`}>
@@ -155,9 +152,7 @@ export default function MePage() {
                     </section>
                     <Sticker name="slogan-lift" style={{ top: "-3.1rem", right: "2%", width: "clamp(5.5rem, 9vw, 8rem)", rotate: "6deg" }} />
                     <Sticker name="kettlebell" className={notes.roomy} style={{ bottom: "-2rem", left: "-1rem", width: "5rem", rotate: "-10deg" }} />
-                    <Sticker name="barbell" className={notes.roomy} style={{ top: "-2.4rem", left: "20%", width: "9rem", rotate: "-9deg" }} />
                     <Sticker name="shaker" className={notes.roomy} style={{ right: "-1.4rem", bottom: "-1.75rem", width: "5.5rem", rotate: "9deg" }} />
-                    <Sticker name="dumbbell" className={notes.roomy} style={{ bottom: "-2.2rem", left: "30%", width: "6rem", rotate: "7deg" }} />
                   </div>
                 </div>
                 <div className={`${notes.spot} ${notes.story}`}>
@@ -177,16 +172,16 @@ export default function MePage() {
                   <Sticker name="coffee" style={{ top: "-2.25rem", right: "6%", width: "clamp(5rem, 8vw, 6.5rem)", rotate: "8deg" }} />
                   <Sticker name="bible" alt="Sticker of a Holy Bible" style={{ right: "23%", bottom: "-2rem", width: "clamp(6.5rem, 9vw, 8.5rem)", rotate: "-5deg" }} />
                   <Sticker name="crucifix" alt="Sticker of a golden crucifix" style={{ right: "-1%", bottom: "-2.25rem", width: "clamp(7rem, 10vw, 9.25rem)", rotate: "4deg" }} />
-                  <Sticker name="slogan-leg" className={notes.beside} style={{ bottom: "14%", left: "-9.75rem", width: "8.5rem", rotate: "-7deg" }} />
+                  <Sticker name="slogan-leg" className={notes.beside} style={{ top: "62%", left: "-9.75rem", width: "8.5rem", rotate: "-7deg" }} />
                 </div>
                 <section className={music.music}>
                   <h2 className={styles.heading}>On repeat</h2>
-                  {FANS.slice(0, 2).map(fan)}
-                  <Walkman />
-                  {FANS.slice(2).map(fan)}
-                  <div className={music.records}>
+                  <div className={music.stage}>
+                    {FANS.slice(0, 1).map(fan)}
+                    <Walkman />
+                    {FANS.slice(1).map(fan)}
                     {RECORDS.map(({ name, title, alone }) => (
-                      <LazyImage key={name} data-loose src={`/scrapbook/record-${name}.webp`} alt={`${alone ? "Vinyl" : "Album cover and vinyl"} of ${title} by Kanye West`} width={alone ? 420 : 560} height={alone ? 420 : 425} className={music.record} />
+                      <LazyImage key={name} data-loose src={`/scrapbook/record-${name}.webp`} alt={`${alone ? "Vinyl" : "Album cover and vinyl"} of ${title} by Kanye West`} width={alone ? 420 : 560} height={alone ? 420 : 425} className={`${music.record} ${music[name]}`} />
                     ))}
                   </div>
                 </section>
@@ -195,17 +190,19 @@ export default function MePage() {
                 <div className={`${notes.spot} ${notes.booth}`}>
                   <div data-loose><LazyPhoto file="photo-booth" alt="Photo booth print with four pictures of the two of us, and the letters C and K with a heart" size="card" /></div>
                 </div>
-                  <Sticker name="jeepney" style={{ top: "-2.75rem", left: "14%", width: "clamp(6.5rem, 10vw, 9rem)", rotate: "-5deg" }} />
-                  <Sticker name="backpack" style={{ right: "-0.75rem", bottom: "-4.25rem", width: "clamp(5rem, 8vw, 7rem)", rotate: "9deg" }} />
+                  <Sticker name="jeepney" className={notes.jeepney} />
+                  <Sticker name="backpack" className={notes.backpack} />
                 </div>
               </div>
             </div>
           </section>
           <section className={`wrap ${notes.goats}`}>
-            <h2 className={styles.heading}>My GOATs</h2>
+            <div className={notes.title}>
+              <h2 className={styles.heading}>My GOATs</h2>
+              <Sticker name="goat" className={notes.goat} />
+            </div>
             <div className={notes.stand}>
               <LazyImage data-loose src="/scrapbook/lebron.webp" alt="Sticker of LeBron James from behind in his number 23 jersey, arms wide, powder in the air above him" width={1720} height={1140} className={notes.lebron} />
-              <Sticker name="goat" className={notes.goat} />
               <Sticker name="kanye-goat" alt="Sticker of Kanye West in a dark sweater" className={notes.kanye} />
               <Sticker name="pacquiao" alt="Sticker of Manny Pacquiao pointing, with a champion’s belt held up and another over his shoulder" className={notes.pacquiao} />
             </div>

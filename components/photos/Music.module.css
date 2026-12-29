@@ -1,15 +1,14 @@
-/* My Walkman with the people I listen to around it: two over and two under it on a phone, two at each side on a computer. */
+/* My Walkman with the people I listen to and their records around it: under it on a phone, at its sides on a computer. */
 .music {
-  display: grid;
   grid-column: 1 / -1;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  place-items: center;
-  gap: 1.25rem;
 }
 
-.music h2 {
-  grid-column: 1 / -1;
-  justify-self: start;
+.stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  place-items: center;
+  gap: 1.5rem 1.25rem;
 }
 
 .walkman {
@@ -36,22 +35,19 @@
   filter: drop-shadow(0 2px 3px rgb(10 16 22 / 0.35));
 }
 
-.sticker:nth-of-type(odd) {
+/* Its feet on the Walkman. */
+.graduation-bear {
+  grid-column: 1 / -1;
+  margin-bottom: -1.6rem;
+  rotate: 4deg;
+}
+
+.eminem {
   rotate: -6deg;
 }
 
-.sticker:nth-of-type(even) {
+.drake {
   rotate: 5deg;
-}
-
-.records {
-  display: grid;
-  grid-column: 1 / -1;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  place-items: center;
-  gap: 1.5rem 1.25rem;
-  width: 100%;
-  margin-top: 1rem;
 }
 
 .record {
@@ -62,7 +58,8 @@
   rotate: -3deg;
 }
 
-.record:nth-child(even) {
+.ye,
+.jesus-is-king {
   rotate: 4deg;
 }
 
@@ -233,26 +230,62 @@
 }
 
 @media (width >= 64rem) {
-  .music {
-    grid-template-columns: 1fr 1fr 18rem 1fr 1fr;
-    gap: 1.5rem;
-  }
-
-  .records {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+  .stage {
+    display: block;
+    margin-top: 4.5rem; /* for the bear */
   }
 
   .walkman {
-    grid-row: 2;
-    grid-column: 3;
+    margin-inline: auto;
   }
 
-  .sticker {
-    width: 100%;
-    max-width: 14rem;
+  .stage > :is(.sticker, .record) {
+    position: absolute;
+    z-index: 1;
+    margin: 0;
   }
 
-  .sticker:nth-of-type(even) {
-    margin-top: 3rem;
+  .graduation-bear {
+    bottom: calc(100% - 0.4rem);
+    left: 41.4%;
+    width: 11rem;
+  }
+
+  .eminem {
+    top: 12.3rem;
+    left: 23.4%;
+    width: 16.6%;
+  }
+
+  .drake {
+    top: 7rem;
+    left: 79.2%;
+    width: 17%;
+  }
+
+  .record {
+    width: 22.3%;
+    height: auto;
+  }
+
+  .graduation {
+    top: 0.5rem;
+    left: 3%;
+  }
+
+  .ye {
+    top: 22rem;
+    left: 0.3%;
+  }
+
+  .mbdtf {
+    top: 20rem;
+    left: 70%;
+  }
+
+  .jesus-is-king {
+    top: -3.5rem;
+    left: 66.4%;
+    width: 17%;
   }
 }

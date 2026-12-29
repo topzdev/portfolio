@@ -156,28 +156,12 @@ img.camera {
   rotate: 60deg;
 }
 
-/* The stickers between the words and the photos: more of them the wider the screen. On a phone two lie beside the words. */
-.gap {
-  display: contents;
-}
-
-.gap img {
-  display: none;
-}
-
-.gap .compass {
-  top: -0.75rem;
-  right: 0.25rem;
-  display: block;
-  width: 5rem;
-  rotate: 12deg;
-}
-
 @media (width >= 40rem) {
   .intro {
     --photo: clamp(11rem, 17vw, 15.25rem);
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: auto auto;
     align-items: center;
+    justify-content: space-between;
     gap: 1rem;
   }
 
@@ -187,84 +171,5 @@ img.camera {
 
   img.camera {
     width: 6.75rem;
-  }
-
-  .gap {
-    position: relative;
-    display: block;
-    align-self: stretch;
-  }
-
-  .gap .compass {
-    display: none;
-  }
-}
-
-@media (width >= 75rem) {
-  .gap {
-    position: static;
-  }
-
-  .gap .compass {
-    top: 2%;
-    right: auto;
-    left: 45.5%;
-    display: block;
-    width: 6.5rem;
-  }
-}
-
-/* The rest lie beside the container. */
-@media (width >= 90rem) {
-  .gap :is(.out, .jeepney, .backpack, .laptop) {
-    display: block;
-  }
-
-  .gap .out {
-    top: 2%;
-    left: -9.75rem;
-    width: 8.5rem;
-    rotate: -7deg;
-  }
-
-  .gap .jeepney {
-    bottom: 4%;
-    left: -10rem;
-    width: 9rem;
-    rotate: 4deg;
-  }
-
-  .gap .backpack {
-    top: 6%;
-    right: -8.75rem;
-    width: 7rem;
-    rotate: 8deg;
-  }
-
-  .gap .laptop {
-    right: -9.5rem;
-    bottom: 2%;
-    width: 8rem;
-    rotate: 6deg;
-  }
-}
-
-@media (width >= 110rem) {
-  .gap .flight {
-    top: 40%;
-    right: -20rem;
-    display: block;
-    width: 10rem;
-    rotate: -10deg;
-  }
-
-  .gap .out {
-    left: -16rem;
-    width: 12rem;
-  }
-
-  .gap .jeepney {
-    left: -15rem;
-    width: 12rem;
   }
 }
