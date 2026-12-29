@@ -88,7 +88,7 @@ export function MusicDock() {
         // Beside the chat panel, not under it.
         chatting ? "sm:w-[clamp(12rem,calc(100vw-28.5rem),26rem)]" : "sm:w-[26rem]",
       )}
-      style={{ marginBottom: "env(safe-area-inset-bottom)" }}
+      style={{ margin: "0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)" }}
     >
       <Card compact onStop={close} />
     </div>

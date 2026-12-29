@@ -35,7 +35,7 @@ export const pose = (at: Spot, fingers: Spot, palm: Spot, elbow: Spot, curl: num
 const DOWN: Spot = [0.35, -1, -0.6];
 const KEYS = pose([0.125, 0.785, 0.185], [-0.2, -0.1, 1], [0, -1, 0], DOWN, 16, 12);
 const MOUSE = pose([0.2, 0.785, 0.24], [-0.1, -0.1, 1], [0, -1, 0], DOWN, 14, 10);
-const LAP = pose([0.16, 0.665, 0.25], [-0.15, -0.12, 1], [0, -1, 0], DOWN, 14, 12);
+export const LAP = pose([0.16, 0.665, 0.25], [-0.15, -0.12, 1], [0, -1, 0], DOWN, 14, 12);
 const CHIN = pose([0.035, 1.055, 0.205], [-0.15, 1, -0.1], [0, 0, -1], [0.5, -1, 0.3], 62, 6);
 const SIDE = pose([0.27, 0.477, 0.03], [0.04, -1, 0.12], [-1, 0, 0], [0.3, 0, -1], 14, 6); // next to his legs, once he stands
 /** How his cup stands while he drinks, seen from him: its foot forward and the straw to his face. */

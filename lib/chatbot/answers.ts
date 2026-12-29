@@ -4,7 +4,9 @@
  */
 import { KOFI } from "@/components/draft/deskApps";
 import { awards, education, jobs } from "@/lib/data/career";
-import { hobbies, places } from "@/lib/data/hobbies";
+import { hobbies } from "@/lib/data/hobbies";
+import { nextTrips } from "@/lib/data/me";
+import { albums } from "@/lib/data/photos";
 import { pcSpecs } from "@/lib/data/pc";
 import { profile } from "@/lib/data/profile";
 import { NDA_NOTE, projectsUsing, sideProjects, workProjects, type SideProject, type WorkProject } from "@/lib/data/projects";
@@ -168,7 +170,7 @@ export const facebook = `Here’s Christian on [Facebook](${social("Facebook")})
 export const resume = `Here’s Christian’s [resume (PDF)](${profile.resumeUrl}).`;
 
 export const offWork = answer(
-  `Outside work, Christian is into:\n${bullets(hobbies.map((h) => h.name))}`,
+  `Outside work, Christian is into:\n${bullets(hobbies.map((h) => (h.note ? `${h.name}: ${h.note}` : h.name)))}`,
   "Ask about his desk, PC or music.",
 );
 export const gaming = answer(
@@ -182,8 +184,9 @@ export const miniGames = answer(
   "[Open the 3D desk](/setup)",
 );
 export const travel = answer(
-  "Travel and the outdoors is one of Christian’s hobbies. The site doesn’t say where he has been.",
-  `Its map has ideas for a next trip, such as ${sentence(places.slice(0, 4).map((place) => place.name))}.`,
+  `Travel and the outdoors is one of Christian’s hobbies. He has photos from ${albums.length} places in the Philippines, such as ${sentence(albums.slice(0, 4).map(({ place }) => place))}.`,
+  `Next on his list: ${sentence(nextTrips.map(({ place }) => place))}.`,
+  "[See the photos on a map](/me)",
 );
 export const music = tracks.length
   ? answer(`Some of Christian’s favorites:\n${bullets(tracks.map((t) => (t.artist ? `${t.title} by ${t.artist}` : t.title)))}`, "[Play them](#music)")

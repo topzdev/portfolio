@@ -14,7 +14,12 @@ export function Hold({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const main = hold.current!.querySelector("main")!;
-    const observer = new ResizeObserver(() => hold.current?.style.setProperty("--main", `${main.getBoundingClientRect().height}px`));
+    const observer = new ResizeObserver(() => {
+      const { current: box } = hold;
+      if (!box) return;
+      if (!box.style.getPropertyValue("--main")) box.dataset.hold = "on";
+      box.style.setProperty("--main", `${main.getBoundingClientRect().height}px`);
+    });
     observer.observe(main);
 
     // A link to a section, the focus of the keyboard and a search in the page.
@@ -46,7 +51,8 @@ export function Hold({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <div ref={hold} data-hold="on" className={styles.hold} style={sizes}>
+    // Not sticky before the whole page is there. While only its first screen is, Safari takes it for a bar at the edge, and keeps the strip under its toolbar solid from then on.
+    <div ref={hold} data-hold="off" className={styles.hold} style={sizes}>
       <div className={styles.held}>{children}</div>
     </div>
   );

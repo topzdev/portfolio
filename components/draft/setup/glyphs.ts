@@ -62,7 +62,7 @@ export function fact(line: string) {
   return at > 0 && label in FACTS ? { label, path: FACTS[label], value: line.slice(at + 2) } : null;
 }
 
-/** One for each thing in "Steal my Setup", on the same grid. The PC parts use the ones above. */
+/** For the things on my desk, in "Steal my Setup" and on the buttons, on the same grid. The PC parts use the ones above. */
 const THINGS: Record<string, string> = {
   desk: "M3 7h18M6 7v13M18 7v13M4 20h4M16 20h4",
   top: "M3 9h18v5H3zM7 11.500h4M14 11.500h3",
@@ -87,7 +87,38 @@ const THINGS: Record<string, string> = {
   phone: "M7 2.500h10v19H7zM10.500 5h3",
   laptop: "M5 5h14v10H5zM2 19h20l-2-4H4z",
   mastery: "M12 6q-4-3-9-1v14q5-2 9 1 4-3 9-1V5q-5-2-9 1zM12 6v14",
+  computer: "M2 5h13v9H2zM8.5 14v4M5 18h7M18 5h4v13h-4zM20 8.5v.1",
+  awards: "M4 3v18M20 3v18M4 8h16M4 14h16M4 20h16M8 8V5M11 8V5M14 14v-3h3v3M8 20v-3h4v3",
+  window: "M4 3h16v18H4zM12 3v18M4 12h16",
+  stand: "M12 2.5a2 2 0 100 4 2 2 0 000-4M12 9v6M7.5 13L12 9l4.5 4M12 15l-3.5 6.5M12 15l3.5 6.5",
+  sit: "M10 2.5a2 2 0 100 4 2 2 0 000-4M10 9v6.5h6V21M10 11.5h5M5.5 9v9H12M6.5 18v3.5",
+  me: "M12 4a4 4 0 100 8 4 4 0 000-8M4 21q1-6 8-6t8 6",
+  pc: "M6 3h12v18H6zM9 6.5h6M12 11a2.5 2.5 0 100 5 2.5 2.5 0 000-5",
+  coffee: "M6.5 8h11L16 21H8zM5 8h14M7 8l1-3h8l1 3M13 5l1-3",
+  clawd: "M5 5h14v10H5zM2 10h3M19 10h3M8 15v4M12 15v4M16 15v4M9 8.5v2M15 8.5v2",
+  figures: "M9 2.5h6V8H9zM7.5 8h9l1.5 8H6zM8 16h8v5.5H8zM12 16v5.5",
+  plant: "M8 15h8l-1 6H9zM12 15V9M12 11Q6 11 6 5q6 0 6 6M12 12q6 0 6-6-6 0-6 6",
+  bible: "M5 4.5A2.5 2.5 0 017.5 2H19v20H7.5A2.5 2.5 0 015 19.5zM12 6v9M9 9h6",
+  bedroom: "M3 5v15M3 16h18v4M21 16v-2a4 4 0 00-4-4h-6v6M7 9.5a2 2 0 100 4 2 2 0 000-4",
+  fan: "M12 2.5a6.5 6.5 0 100 13 6.5 6.5 0 000-13M12 9V5M12 9l3.5 2M12 9l-3.5 2M12 15.5v6M8 21.5h8",
+  aircon: "M3 5h18v7H3zM6.5 9h11M7 15v3M12 15v5M17 15v3",
+  innovation: "M12 3a6 6 0 00-3.5 11v3h7v-3A6 6 0 0012 3zM9.5 21h5",
+  service: "M12 3a5.5 5.5 0 100 11 5.5 5.5 0 000-11M8.5 13L7 21l5-3 5 3-1.5-8",
+  excellence: "M7 3h10v6a5 5 0 01-10 0zM7 5H3.5q0 5 4 5.5M17 5h3.5q0 5-4 5.5M12 14v4M8 21h8M9.5 18h5v3",
+  certificates: "M13 17H3V4h18v11M7 8h10M7 12h4M17 11.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5M15.5 16.5V22l1.5-1 1.5 1v-5.5",
+  capstone: "M12 4L2 9l10 5 10-5zM6 11.5V17q6 4 12 0v-5.5",
+  techvoc: "M15.5 3.5l5 5L18 11l-5-5zM15 8.5L4 19.5",
+  academic: "M12 3l2.7 5.7 6.3.8-4.6 4.3 1.2 6.2-5.6-3-5.6 3 1.2-6.2L3 9.5l6.3-.8z",
+  daredevil: "M6 2.5Q5 6 7 9v6l5 6.5 5-6.5V9q2-3 1-6.5Q16 6 12 6T6 2.5M9 11.5l2 1M15 11.5l-2 1",
+  moonknight: "M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z",
+  ironman: "M12 3a9 9 0 100 18 9 9 0 000-18M12 16.5L7.5 9h9z",
+  loki: "M8 12Q1.5 10 4 2.5q1 5.5 6 6.5h4q5-1 6-6.5Q22.5 10 16 12v5l-4 4.5L8 17z",
+  mystery: "M8 8.5a4 4 0 116 3.4q-2 1.1-2 3.1M12 19v.1",
+  curtain: "M3 3h18M5 3v18q5-3 5-10V3M19 3v18q-5-3-5-10V3",
+  power: "M12 3v9M7 6.3a8 8 0 1010 0",
+  about: "M12 3a9 9 0 100 18 9 9 0 000-18M12 11v5.5M12 7.5v.1",
+  more: "M5 12h.1M12 12h.1M19 12h.1",
 };
 
-/** The picture in front of something for sale: its own, or the one for its line on the PC's card. */
+/** The picture of a thing: its own, or the one for its line on the PC's card. */
 export const thingIcon = (name: string) => FACTS[name] ?? THINGS[name];

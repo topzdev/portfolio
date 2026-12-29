@@ -69,9 +69,9 @@ const K12 = [
 ];
 
 export const awards: Award[] = [
-  { title: "Technology & Automation Excellence Award", from: "WebDev200", year: "2026", plaque: "excellence" },
-  { title: "5 Years of Dedicated Service", from: "WebDev200", year: "2026", plaque: "service" },
-  { title: "Tech-Driven Innovation Award", from: "WebDev200", year: "2024", plaque: "innovation" },
+  { title: "Technology & Automation Excellence Award", from: "WebDev200", year: "Jan 2026", plaque: "excellence" },
+  { title: "5 Years of Dedicated Service", from: "WebDev200", year: "Feb 2026", plaque: "service" },
+  { title: "Tech-Driven Innovation Award", from: "WebDev200", year: "Dec 2024", plaque: "innovation" },
   {
     title: "Best Capstone Project",
     from: "Medical supplies inventory system",

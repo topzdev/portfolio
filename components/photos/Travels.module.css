@@ -1,0 +1,104 @@
+/* The things on the map have their real sizes to each other: one --mm is a millimetre. On a big screen it is a real one. */
+.spot {
+  --mm: min((100vw - 2.5rem) / 203, 2px);
+  position: relative;
+  margin: 1.5rem 0.6rem 0;
+}
+
+/* Over the edges of the map and not in it, so they stay when it moves. On a phone these only touch it. */
+.ticket {
+  position: relative;
+  z-index: 3;
+  width: calc(203 * var(--mm));
+  margin: 0 auto -1rem;
+  rotate: -2deg;
+}
+
+.passport {
+  position: absolute;
+  top: -1.4rem;
+  right: 0.5rem;
+  width: calc(88 * var(--mm));
+  rotate: 5deg;
+}
+
+/* A paper clip over the edge that they share with the map. */
+.ticket::after,
+.passport::after {
+  position: absolute;
+  z-index: 1;
+  width: 1.25rem;
+  height: 3.4rem;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 54' fill='none' stroke-linecap='round'%3E%3Cpath id='a' d='M6 15v24a4 4 0 0 0 8 0V9a6 6 0 0 0-12 0v34a8 8 0 0 0 16 0V14' stroke='%23455460' stroke-width='2.6'/%3E%3Cpath d='M6 15v24a4 4 0 0 0 8 0V9a6 6 0 0 0-12 0v34a8 8 0 0 0 16 0V14' stroke='%23dfe7ec' stroke-width='1.2'/%3E%3C/svg%3E") center / contain no-repeat;
+  content: "";
+  filter: drop-shadow(0 1px 1px rgb(10 16 22 / 0.45));
+  pointer-events: none;
+}
+
+.ticket::after {
+  bottom: -1.9rem;
+  left: 24%;
+}
+
+.passport::after {
+  top: -1.4rem;
+  left: 22%;
+}
+
+/* Half on the map and half off it. */
+.glasses {
+  --wide: calc(92 * var(--mm));
+  top: calc(var(--wide) / -2);
+  left: 17%;
+  width: var(--wide);
+  rotate: 5deg;
+}
+
+@media (width >= 64rem) {
+  .spot {
+    --mm: min(0.19vw, 3.78px);
+  }
+
+  .spot :is(.ticket, .passport, .glasses) {
+    transition: opacity 400ms, visibility 400ms;
+  }
+
+  /* Out of the way while my trips play. */
+  .spot:has([data-travelling]) :is(.ticket, .passport, .glasses) {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .ticket {
+    position: absolute;
+    top: 0.5rem;
+    left: -0.5rem;
+    margin: 0;
+    rotate: -5deg;
+  }
+
+  .ticket::after {
+    top: -1.1rem;
+    bottom: auto;
+    left: 58%;
+  }
+
+  .passport {
+    top: auto;
+    bottom: -1.25rem;
+    rotate: 10deg;
+  }
+
+  .passport::after {
+    top: auto;
+    bottom: -1.2rem;
+    left: 30%;
+    rotate: 180deg;
+  }
+
+  /* A bit right of the compass rose. */
+  .glasses {
+    --wide: calc(140 * var(--mm));
+    left: 13%;
+  }
+}

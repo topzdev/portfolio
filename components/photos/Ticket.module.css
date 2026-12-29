@@ -1,0 +1,174 @@
+/* Everything is a share of its width (cqw), so it scales like a picture. Only the small text stops at 11px. */
+.ticket {
+  container-type: inline-size;
+}
+
+.paper {
+  position: relative;
+  display: grid;
+  grid-template-columns: 35% 65%;
+  border-radius: 2.5cqw;
+  background: var(--paper);
+  box-shadow: 0 1px 2px rgb(10 16 22 / 0.3), 0 6px 14px rgb(10 16 22 / 0.28);
+  color: #242428;
+  font-family: Consolas, "Lucida Console", Menlo, monospace;
+  font-size: max(11px, 2.1cqw);
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.stub,
+.main {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1cqw;
+}
+
+.stub {
+  padding: 3.5cqw 1.5cqw 2.5cqw 8cqw;
+}
+
+.main {
+  padding: 2.2cqw 10cqw 2cqw 2.5cqw;
+  border-left: 1.5px dashed rgb(29 29 31 / 0.22);
+}
+
+/* The small print in red along the side. */
+.rule {
+  position: absolute;
+  top: 3.5cqw;
+  bottom: 3.5cqw;
+  left: 2cqw;
+  width: 5cqw;
+  padding: 0.4cqw;
+  overflow: hidden;
+  border: 1px solid currentColor;
+  color: #b3372f;
+  font: 600 1.1cqw / 1.1 Arial, sans-serif;
+  writing-mode: vertical-rl;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  row-gap: 0.3cqw;
+}
+
+.route {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: end;
+  justify-content: start;
+  gap: 0.6cqw 4cqw;
+  padding-top: 1.3cqw;
+  border-top: 1.5px solid;
+}
+
+.big {
+  font-size: 4.8cqw;
+  line-height: 1;
+}
+
+.cities {
+  font-size: max(11px, 2.3cqw);
+}
+
+.small {
+  font-size: max(11px, 1.75cqw);
+}
+
+.boxes {
+  display: grid;
+  grid-auto-flow: column;
+  justify-content: space-between;
+  padding-bottom: 1.2cqw;
+  border-bottom: 1.5px solid;
+}
+
+.boxes small {
+  display: block;
+  font-size: max(11px, 1.8cqw);
+  letter-spacing: -0.03em;
+}
+
+.boxes b {
+  font-size: max(17px, 4.2cqw);
+  font-weight: 500;
+  line-height: 1;
+}
+
+.logo {
+  align-self: flex-end;
+  width: 25cqw;
+  height: auto;
+  margin: -2.5cqw -8.5cqw 0 0;
+}
+
+.lying {
+  width: 100%;
+  height: 5.5cqw;
+  margin-top: auto;
+}
+
+/* Turned around its corner, so its width is the height of the pass. */
+.standing {
+  position: absolute;
+  top: 3.5cqw;
+  right: 2.2cqw;
+  width: 25cqw;
+  height: 5.5cqw;
+  transform: translateX(100%) rotate(90deg);
+  transform-origin: 0 0;
+}
+
+.stamp {
+  position: absolute;
+  top: 57%;
+  left: 25%;
+  width: 13.5cqw;
+  fill: none;
+  mix-blend-mode: multiply;
+  opacity: 0.75;
+  pointer-events: none;
+  rotate: -14deg;
+  stroke: #15966a;
+  stroke-width: 2;
+}
+
+.stamp path {
+  stroke: none;
+}
+
+.stamp text {
+  fill: #15966a;
+  stroke: none;
+  font: 700 10.5px Arial, sans-serif;
+  text-anchor: middle;
+}
+
+/* No room for these on a narrow one. */
+.group,
+.gates {
+  display: none;
+}
+
+@container (width >= 30rem) {
+  .paper {
+    grid-template-columns: 28% 72%;
+  }
+
+  .stamp {
+    top: 44%;
+    left: 17%;
+  }
+
+  .group {
+    display: block;
+  }
+
+  .gates {
+    display: inline;
+  }
+}

@@ -1,0 +1,17 @@
+# Christian Lugod (TopzDev)
+
+> Portfolio of Christian Lugod, a full-stack web developer in Metro Manila, Philippines, with over 8 years of experience. He designs, builds and looks after web and mobile apps with React, Next.js, Vue and Laravel.
+
+He has worked at WebDev200 since August 2020 and was a freelance front-end developer before that. He is open to full-time remote or hybrid roles.
+
+## Pages
+
+- [Home](https://topz.dev/): projects, skills, testimonials and a contact form, below a 3D model of his desk
+- [Hire Christian Lugod](https://topz.dev/hire): projects, skills, work history, education and awards on one page
+- [Blog](https://topz.dev/blog): posts on how this site was made, his desk and his work
+- [Chat](https://topz.dev/chat): an AI assistant that answers questions about him
+
+## Elsewhere
+
+- [GitHub](https://github.com/topzdev)
+- [LinkedIn](https://www.linkedin.com/in/christianlugod15/)

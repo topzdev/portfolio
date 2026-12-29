@@ -11,16 +11,17 @@ import type { Play } from "./games";
 import { breathe } from "../breathe";
 import { discard, furnish } from "./furnish";
 import { picture } from "./kit";
-import { drawLaptop, drawLock, drawStart, musicAt, onSupport, socialAt } from "./screens";
+import { drawLaptop, drawLock, drawStart, musicAt, onSupport, photosAt, socialAt } from "./screens";
 import type { Book } from "./books";
 import { createHighlight } from "./highlight";
-import { lightRoom } from "./light";
+import { lightRoomSoon } from "./light";
 import { setLight } from "./rgb";
 import { prefersReducedMotion } from "@/lib/utils";
 import { createHand } from "./hand";
 import { createSongScreens, MUSIC_ICON, MUSIC_WINDOW, type Song } from "./song";
 import { isKanye } from "./kanye";
 import { COOLING_BOX, paintAhead } from "./room";
+import { warmUp } from "./warm";
 import { WINDOW_BOX } from "./window";
 import type { Free } from "./free";
 import type { Bedroom } from "./bedroom";
@@ -31,7 +32,7 @@ export type View = "home" | "computer" | "work" | "screen" | "sulk" | Thing;
 export type Plan = "greet" | "type" | "mouse" | "think" | "drink" | "phone" | "flex" | "sulk" | "film";
 /** What a visitor can click, besides what is on the ultrawide. */
 export type Thing = "me" | "pc" | "phone" | "coffee" | "keyboard" | "mouse" | "gamepad" | "laptop" | "awards" | "desk" | "wallet" | "mousepad" | "camera" | "webcam" | "clawd" | "wide" | "tall" | "wideArm" | "tallArm" | "speakers" | "headphones" | "earbuds" | "figures" | "plant" | "clock" | "echo" | "lights" | "chair" | "window" | Cooler | "bedroom" | "certificates" | ReadIt | Plaque | Hero;
-export type Pick = { thing: Thing } | { app: AppId } | { link: AppId } | { close: true } | { screen: true } | { lift: true } | { url: string } | { music: true } | { start: true } | { pad: number } | { power: true } | { lid: true };
+export type Pick = { thing: Thing } | { app: AppId } | { link: AppId } | { close: true } | { screen: true } | { lift: true } | { url: string } | { music: true } | { photos: true } | { start: true } | { pad: number } | { power: true } | { lid: true };
 
 /** What keeps me cool. They are behind the visitor, in my bedroom. */
 export type Cooler = "fan" | "aircon";
@@ -61,7 +62,7 @@ const VIEWS: Partial<Record<View, [[Spot, Spot, number], [Spot, Spot, number]]>>
   pc: [[[0.4, 1.25, 1.05], [0.6, 0.98, 0.05], 34], [[0.42, 1.3, 1.3], [0.68, 0.98, 0.05], 36]],
   laptop: [[[-0.45, 1.12, 0.75], [-0.5, 0.9, 0], 34], [[-0.45, 1.15, 0.9], [-0.55, 0.85, 0], 38]],
   me: [[[-0.1, 1.45, 2.95], [-0.45, 1.17, 0.95], 32], [[-0.2, 1.4, 2.9], [-0.45, 1.08, 0.95], 60]],
-  awards: [[[0.9, 1.2, 1.2], [1.12, 0.9, -0.25], 33], [[0.9, 1.2, 1.4], [1.12, 0.88, -0.25], 38]],
+  awards: [[[0.9, 1.2, 1.2], [1.12, 0.9, -0.25], 33], [[1.03, 1.42, 1.35], [1.2, 0.83, -0.18], 25]],
   desk: [[[0.95, 1.45, 2.1], [0.05, 0.72, 0], 38], [[0.9, 1.5, 2.5], [0, 0.72, 0], 40]],
   bible: READING_VIEW,
   mastery: READING_VIEW,
@@ -289,7 +290,7 @@ export async function createHome(canvas: HTMLCanvasElement, { small, onPick, onH
   const scene = new Scene();
   scene.background = new Color("#1a120d");
   await breathe();
-  const light = lightRoom(scene, renderer, small);
+  const light = await lightRoomSoon(scene, renderer, small);
   setLight(null);
   const front = new PointLight("#ffd9b0", 0, 4, 1.4); // his face would be black at night without it
   front.position.set(0.35, 1.7, 2.3);
@@ -596,10 +597,10 @@ export async function createHome(canvas: HTMLCanvasElement, { small, onPick, onH
   let raised = 0; // how far the desk is on its way up, 0 to 1
   let rise = 0; // the same in metres, with a soft start and stop
   const high = new Vector3();
-  /* The page's own music player lies on the glass of the open screen, so it can be read, scrolled and used with the keyboard. */
+  /* The page's own music player, or on the phone my photos, lies on the glass of the open screen, so it can be read, scrolled and used with the keyboard. */
   let player: HTMLElement | null = null;
   const roomy = window.matchMedia("(min-width: 64rem) and (min-aspect-ratio: 1/1)"); // as in the CSS of .app: on anything smaller the player is in the card
-  const pinned = () => player !== null && roomy.matches;
+  const pinned = () => player !== null && (roomy.matches || player.dataset.small === "true"); // my photos are on the glass on every screen
   /** Straight at the music window on the upright monitor, as big as fits between the card, the video and the question box. */
   const faceTall = () => {
     const { clientWidth: across, clientHeight: down } = canvas;
@@ -625,6 +626,20 @@ export async function createHome(canvas: HTMLCanvasElement, { small, onPick, onH
     aim.fov = 34;
     aim.up = upright ? 0.22 : 0.015; // between the header and its card
     aim.aside = upright ? 0 : pinned() ? Math.min(ASIDE, (across - 236 - down * 0.19) / across - 0.5) : ASIDE; // its right edge stays clear of the video
+    if (!upright || !pinned()) return;
+    // With my photos on it: as big as fits under the header, between the buttons and above the card.
+    const card = player!.closest("section")?.querySelector('[data-view="phone"]')?.getBoundingClientRect();
+    const top = 84, bottom = card ? card.top - canvas.getBoundingClientRect().top - 12 : down * 0.7;
+    const tall = Math.max(220, Math.min(bottom - top, (across - 208) * 2.08));
+    aim.to.set(0, 0.08, 0).applyQuaternion(povTurn).add(povSpot); // its middle
+    aim.from.set(0, 0, (0.16 * down) / tall / 2 / Math.tan((17 * Math.PI) / 180)).applyQuaternion(povTurn).add(aim.to);
+    aim.up = 0.5 - (top + tall / 2) / down;
+  };
+  /** How far up the shelf goes to stand in the middle between Back and its row of buttons, which an iPhone's toolbar pushes up. */
+  const upShelf = () => {
+    const down = canvas.clientHeight, ask = canvas.closest("section")?.querySelector("form")?.parentElement; // the form itself is not there in the full screen
+    const top = 132, bottom = (ask ? ask.getBoundingClientRect().top - canvas.getBoundingClientRect().top : down) - 68; // the row and the gaps around it
+    return 0.515 - (top + bottom) / 2 / down;
   };
   let reaching = false; // he flexes with one arm to the sky
   const pose = (view: View) => {
@@ -633,7 +648,8 @@ export async function createHome(canvas: HTMLCanvasElement, { small, onPick, onH
     const upright = shape < 1;
     aim.aside = upright || view === "home" || view === "computer" || view === "work" || view === "screen" || view === "sulk" ? 0 : ASIDE;
     // On a phone the PC and the laptop sit lower, or my boi on the one and the screen of the other are under the header.
-    aim.up = upright ? (view === "home" ? 0.14 : view === "pc" || view === "laptop" || view === "computer" ? 0.07 : 0.17) : view === "home" ? 0 : view === "screen" || view === "computer" ? 0.08 : 0.015; // the chips are under the computer
+    if (upright && view === "home") aim.aside = -0.24 * Math.max(0, 0.588 / shape - 1); // on a narrow phone my name is clear of the full screen button, as in .still in the CSS
+    aim.up = upright ? (view === "home" ? 0.14 : view === "awards" ? upShelf() : view === "pc" || view === "laptop" || view === "computer" ? 0.07 : 0.17) : view === "home" ? 0 : view === "screen" || view === "computer" || view === "awards" ? 0.08 : 0.015; // the chips are under these
     const place = view === wearing ? SONG_VIEW : VIEWS[view];
     if (place) {
       const [from, to] = place[upright ? 1 : 0];
@@ -655,10 +671,10 @@ export async function createHome(canvas: HTMLCanvasElement, { small, onPick, onH
         fov += upright ? 11 : 4;
       }
       const narrow = upright || view === "home" || view === "window" ? Math.min(1, (upright ? TALL : WIDE) / shape) : 1; // close-ups keep their full height on very wide screens; the window would be lost among the desk
-      // The whole computer also has to fit across the narrowest phones.
-      const across = view === "computer" && upright ? TALL / shape : narrow;
+      // The whole computer and the whole shelf also have to fit across the narrowest phones.
+      const across = (view === "computer" || view === "awards") && upright ? TALL / shape : narrow;
       aim.fov = (Math.atan(Math.tan((fov * Math.PI) / 360) * across) * 360) / Math.PI;
-      if (steering && view === "home") aim.up = 0; // no header and no words around it there
+      if (steering && view === "home") aim.up = aim.aside = 0; // no header and no words around it there
       return;
     }
     const box = view === "certificates" ? spreadBox : boxes[view as Thing];
@@ -1015,6 +1031,7 @@ export async function createHome(canvas: HTMLCanvasElement, { small, onPick, onH
       const link = touch && socialAt(touch.x, touch.y);
       if (link) return { pick: { url: link.url }, name: `Open my ${link.label}` };
       if (touch && musicAt(touch.x, touch.y)) return { pick: { music: true }, name: "Play my favorites" };
+      if (touch && photosAt(touch.x, touch.y)) return { pick: { photos: true }, name: "Show my photos" };
     }
     if (view === "phone" && phoneFace && caster.intersectObject(phoneFace, false).length) return { pick: null, name: null }; // nothing answers through the phone
     if (view === "tall" && on && !song.on) {
@@ -1028,8 +1045,9 @@ export async function createHome(canvas: HTMLCanvasElement, { small, onPick, onH
     }
     let nearest = Infinity, thing: Thing | null = null;
     const upClose = view === "figures" || view in heroes;
+    const atShelf = view === "awards" || ON_SHELF.includes(view);
     for (const [name, box] of targets) {
-      if (name in heroes && !upClose) continue; // from further away they answer together
+      if ((name in heroes && !upClose) || (ON_SHELF.includes(name) && !atShelf)) continue; // from further away they answer together
       if (SPREAD.includes(view) ? name === "certificates" : SCHOOL.includes(name)) continue; // one stack, or each on its own
       if ((name === view && !own && name !== "wide" && name !== "window" && !BEHIND.includes(name) && name !== "clawd" && !ON_SHELF.includes(name)) || name === wearing) continue; // open already, or not on the desk
       if (((!me.me.visible || unseen) && (name === "me" || name === "chair")) || (!boi.thing.visible && name === "clawd")) continue; // out of the picture
@@ -1223,7 +1241,7 @@ export async function createHome(canvas: HTMLCanvasElement, { small, onPick, onH
         webcamShot.visible = webcamOn;
       }
     },
-    ready: () => renderer.compileAsync(scene, camera),
+    ready: () => warmUp(renderer, scene, camera, stop.signal),
     resize: (width: number, height: number, sharpness: number) => {
       renderer.setPixelRatio(Math.min(devicePixelRatio, sharpness));
       renderer.setSize(width, height, false);

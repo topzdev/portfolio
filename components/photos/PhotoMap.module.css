@@ -1,0 +1,373 @@
+/* Never turned: the map is measured by its box. */
+.sheet {
+  color: var(--ink);
+}
+
+.map {
+  --high: min(56vw, 100svh - 6.5rem);
+  position: relative;
+  isolation: isolate;
+  height: var(--high);
+  overflow: hidden;
+  border-radius: 0.2rem;
+  box-shadow: 0 1px 2px rgb(10 16 22 / 0.3), 0 10px 20px rgb(10 16 22 / 0.28);
+  background: #7cc2be;
+  cursor: grab;
+  touch-action: pan-y; /* one finger scrolls the page until the map is zoomed in */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.map:active {
+  cursor: grabbing;
+}
+
+.map[data-zoomed] {
+  touch-action: none;
+}
+
+.map > :where(:not(svg)) {
+  z-index: 1;
+}
+
+.map svg {
+  display: block;
+}
+
+.map > svg:first-child {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke-width: 1px;
+  stroke-linejoin: round;
+}
+
+:global(html.dark) .map image {
+  opacity: 0.88;
+}
+
+/* Light and shade: gray changes nothing. */
+.map image.folds {
+  mix-blend-mode: hard-light;
+  opacity: 0.6;
+}
+
+.borders {
+  stroke: rgb(110 84 48 / 0.85);
+}
+
+.coast {
+  stroke: rgb(58 66 24 / 0.9);
+}
+
+.first {
+  pointer-events: none;
+  width: 100%;
+  height: 100%;
+}
+
+.grid {
+  stroke: rgb(20 70 80 / 0.16);
+}
+
+.flight {
+  stroke: rgb(140 40 30 / 0.7);
+  stroke-dasharray: 5 6;
+  stroke-width: 1.5px;
+}
+
+/* As printed on an old map. */
+.name {
+  fill: #4a3018;
+  paint-order: stroke;
+  stroke: rgb(250 240 214 / 0.7);
+  stroke-width: 0.2em;
+  font-family: "Palatino Linotype", Palatino, Georgia, serif;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-anchor: middle;
+  text-transform: uppercase;
+}
+
+.name[data-mine] {
+  fill: #10312f;
+  stroke: rgb(214 240 230 / 0.45);
+  font-style: italic;
+  letter-spacing: 0.3em;
+}
+
+.name[data-sea] {
+  fill: #0d4148;
+  stroke: none;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: none;
+}
+
+.compass {
+  position: absolute;
+  bottom: 4%;
+  left: 2.5%;
+  width: clamp(3.25rem, 8%, 7rem);
+  overflow: visible;
+  fill: rgb(250 240 214 / 0.75);
+  pointer-events: none;
+  stroke: #4a3018;
+  stroke-width: 1.2;
+}
+
+.compass circle {
+  fill: none;
+}
+
+.compass .half,
+.compass text {
+  fill: #4a3018;
+  stroke: none;
+}
+
+.compass text {
+  font: 700 0.9rem Georgia, serif;
+  text-anchor: middle;
+}
+
+/* Moves and grows with the map, under the photos. */
+.things {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+}
+
+/* A shadow of that size is slow to draw. */
+.things[data-close] img {
+  filter: none;
+}
+
+.map[data-travelling] .things {
+  visibility: hidden;
+}
+
+.edge {
+  position: relative;
+  z-index: 2;
+  height: 0;
+}
+
+/* Over the whole screen (useFullMap.ts): only the map. */
+.full {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #7cc2be;
+}
+
+.full .map {
+  height: 100%;
+  border-radius: 0;
+}
+
+.full :is(.edge, .credit) {
+  display: none;
+}
+
+.full .tools {
+  top: max(0.75rem, env(safe-area-inset-top));
+  right: max(0.75rem, env(safe-area-inset-right));
+}
+
+.credit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 1.5rem;
+  align-content: start;
+  min-height: calc(125 * var(--mm) - 5rem);
+  margin: 3.75rem calc(88 * var(--mm) + 1.5rem) 0 0.25rem; /* beside the passport, under the glasses */
+  color: var(--color-ink-muted);
+  font-size: 0.8rem;
+}
+
+.mouse {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .mouse {
+    display: inline;
+  }
+}
+
+/* Where I want to go: its tip points at the place. Dragging and tapping go through it to the map. */
+.soon {
+  position: absolute;
+  padding: 0.25rem 0.6rem 0.3rem;
+  border-radius: 0.75rem;
+  background: var(--color-spark);
+  box-shadow: 0 2px 8px rgb(10 16 22 / 0.3);
+  color: #1d1d1f;
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.15;
+  pointer-events: none;
+  text-align: center;
+  translate: -50% calc(-100% - 0.5rem);
+  white-space: nowrap;
+}
+
+.soon small {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.soon::after {
+  position: absolute;
+  bottom: -0.35rem;
+  left: 50%;
+  width: 0.75rem;
+  height: 0.75rem;
+  background: inherit;
+  content: "";
+  rotate: 45deg;
+  translate: -50%;
+}
+
+/* No room above it at the top of the map. */
+.soon[data-under] {
+  translate: -50% 0.5rem;
+}
+
+.soon[data-under]::after {
+  top: -0.35rem;
+  bottom: auto;
+}
+
+/* A small print, held by a push pin. */
+.pin {
+  --size: 3.1rem;
+  position: absolute;
+  width: calc(var(--size) * var(--grow));
+  height: calc(var(--size) * var(--grow));
+  padding: calc(0.2rem * var(--grow)) calc(0.2rem * var(--grow)) calc(0.45rem * var(--grow));
+  border-radius: 0.15rem;
+  background: var(--paper);
+  box-shadow: 0 2px 7px rgb(10 16 22 / 0.4);
+  translate: -50% -50%;
+}
+
+.pin::before {
+  position: absolute;
+  top: -0.35rem;
+  left: calc(50% - 0.35rem);
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: #d4322c;
+  box-shadow: inset -1px -2px 0 rgb(0 0 0 / 0.25), 0 2px 2px rgb(10 16 22 / 0.45);
+  content: "";
+}
+
+/* A group looks like a pile. */
+.pin[data-group] {
+  box-shadow: 3px 3px 0 -1px var(--paper), 3px 3px 0 0 rgb(10 16 22 / 0.35), 0 3px 9px rgb(10 16 22 / 0.4);
+}
+
+.pin:is(:hover, :focus-visible) {
+  z-index: 3;
+}
+
+.pin img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pin span {
+  position: absolute;
+  right: -0.5rem;
+  bottom: -0.45rem;
+  min-width: 1.3rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: var(--color-action);
+  color: var(--color-on-action);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.3rem;
+}
+
+/* At the top: "Ask me" stands over the bottom of the screen. */
+.tools {
+  position: absolute;
+  z-index: 4;
+  top: 0.75rem;
+  right: 0.75rem;
+  display: grid;
+  justify-items: end;
+  gap: 0.6rem;
+  cursor: default;
+}
+
+.zoom {
+  display: grid;
+  gap: 0.35rem;
+}
+
+/* Nothing to zoom while the trips play. */
+.map[data-travelling] .zoom button:not([data-full]) {
+  display: none;
+}
+
+.zoom button {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border-radius: 50%;
+  background: #14202b;
+  box-shadow: 0 2px 6px rgb(10 16 22 / 0.35);
+  color: #fff;
+}
+
+.zoom button:hover {
+  background: #0a5c93;
+}
+
+.zoom button[aria-disabled="true"] {
+  background: rgb(20 32 43 / 0.55);
+  color: rgb(255 255 255 / 0.75);
+}
+
+/* Higher than wide, so all of the Philippines is on it. */
+@media (width < 48rem) {
+  .map {
+    --high: min(118vw, 100svh - 11rem);
+  }
+
+  .zoom {
+    grid-auto-flow: column;
+  }
+}
+
+@media (width >= 64rem) {
+  /* Between the glasses and the passport. */
+  .credit {
+    min-height: calc(40 * var(--mm));
+    margin: 0.6rem 22% 0 42%;
+  }
+
+  .pin {
+    --size: 3.6rem;
+  }
+}

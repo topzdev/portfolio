@@ -1,0 +1,175 @@
+.intro {
+  --yellow: #ffd600;
+  --photo: 44vw;
+  position: relative;
+  display: grid;
+  gap: 2.25rem;
+}
+
+.words {
+  position: relative;
+  z-index: 1;
+}
+
+.title {
+  position: relative;
+  width: fit-content;
+  font-size: clamp(2.6rem, 1.3rem + 6.4vw, 5rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+}
+
+/* Yellow on the light table can only be read with ink around it. */
+.brush {
+  position: relative;
+  display: block;
+  width: fit-content;
+  margin-top: 0.08em;
+  color: var(--yellow);
+  font-family: var(--font-brush), var(--hand);
+  font-size: 1.08em;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.15;
+  rotate: -3deg;
+  white-space: nowrap;
+  -webkit-text-stroke: 0.13em var(--ink);
+  paint-order: stroke fill;
+}
+
+.line {
+  position: absolute;
+  z-index: -1;
+  bottom: -0.12em;
+  left: 34%;
+  width: 62%;
+  height: 0.26em;
+  overflow: visible;
+}
+
+.line path,
+.ticks path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 4;
+  vector-effect: non-scaling-stroke;
+}
+
+.ticks {
+  position: absolute;
+  top: -0.3em;
+  left: 5.1em;
+  width: 0.42em;
+}
+
+:global(html.dark) .brush {
+  -webkit-text-stroke: 0;
+}
+
+:global(html.dark) :is(.line, .ticks) path {
+  stroke: var(--yellow);
+}
+
+.lead {
+  margin-top: 1.25rem;
+  font-size: 1.125rem;
+}
+
+.lead span {
+  display: block;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.1rem;
+}
+
+.play {
+  background: var(--yellow);
+  color: var(--ink);
+}
+
+.play:hover {
+  background: #ffe14d;
+}
+
+.hint {
+  margin-top: 0.75rem;
+  color: var(--color-ink-muted);
+  font-size: 1rem;
+}
+
+.photos {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+.photo.photo {
+  width: var(--photo);
+  rotate: -5deg;
+}
+
+.photo + .photo {
+  margin: 0.9rem 0 0 -0.6rem;
+  rotate: 3.5deg;
+}
+
+.photo figcaption {
+  text-align: left;
+}
+
+.photo .doodle {
+  position: absolute;
+  right: 0.7rem;
+  bottom: 0.6rem;
+  width: 26%;
+  height: 2.4rem;
+}
+
+.plane {
+  position: absolute;
+  top: -2.5rem;
+  left: 46%;
+  width: 7.5rem;
+  height: 3.5rem;
+}
+
+img.camera {
+  bottom: -1.75rem;
+  left: 42%;
+  width: 5.5rem;
+  rotate: -4deg;
+}
+
+.glint {
+  top: auto;
+  right: -0.4rem;
+  left: auto;
+  bottom: 1.5rem;
+  width: 1.9rem;
+  rotate: 60deg;
+}
+
+@media (width >= 40rem) {
+  .intro {
+    --photo: clamp(11rem, 17vw, 15.25rem);
+    grid-template-columns: auto auto;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .title {
+    font-size: clamp(2.6rem, 1.4rem + 4vw, 5.25rem);
+  }
+
+  img.camera {
+    width: 6.75rem;
+  }
+}

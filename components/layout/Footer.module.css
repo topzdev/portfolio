@@ -61,6 +61,19 @@
         position: static;
       }
     }
+
+    /* Never on an iPhone: Safari cuts what is sticky off at its toolbar and at the clock, and here that is the whole page. */
+    @supports (-webkit-touch-callout: none) {
+      .hold {
+        --slow: 0px;
+        --from: calc(var(--at) - 30vh);
+        --lifting: 30vh;
+      }
+
+      .held {
+        position: static;
+      }
+    }
   }
 }
 
@@ -80,15 +93,34 @@
   }
 }
 
+/* On an upright phone the one in the footer is still there at the end of the page. On a sideways one all of "Ask me" comes up beside the last line. */
+@media (width < 40rem) {
+  .text {
+    padding-bottom: 1.5rem;
+  }
+}
+
+@media (width < 80rem) and (height < 32rem) {
+  .text {
+    padding-bottom: 8.75rem;
+  }
+}
+
 /* Room under the last line for the music player (MusicDock.tsx), while it is there. */
 :global(body:has([data-dock])) .text {
   padding-bottom: 10rem;
 }
 
-/* On a phone the player is the whole width, and "Ask me" stands on it. */
+/* On a phone the player is the whole width, and on a sideways one "Ask me" stands on it. */
 @media (width < 40rem) {
   :global(body:has([data-dock])) .text {
-    padding-bottom: calc(6rem + var(--dock-height, 5.5rem));
+    padding-bottom: calc(2rem + var(--dock-height, 5.5rem));
+  }
+}
+
+@media (width < 80rem) and (height < 32rem) {
+  :global(body:has([data-dock])) .text {
+    padding-bottom: calc(10.75rem + var(--dock-height, 5.5rem));
   }
 }
 
@@ -135,7 +167,7 @@
   position: relative;
   top: calc(var(--lift) * var(--m) * -1);
   height: calc(var(--lift) * var(--m));
-  background: var(--color-surface);
+  background: var(--door, var(--color-surface)); /* like the page above it */
   box-shadow: 0 0 1.25rem rgb(0 0 0 / 0.45);
 }
 
@@ -168,6 +200,19 @@
   pointer-events: auto;
 }
 
+/* From over his head down: `lift` in heads.json says how far that is under the door. */
+.ask {
+  top: calc(0.145 * var(--m) - 2.4rem);
+  left: var(--left);
+  width: var(--me);
+  height: calc(1.9 * var(--m));
+}
+
+/* He flies to the top of the page (ChatGuy.tsx). */
+:global([data-up]) :is(.me, .ask) {
+  visibility: hidden;
+}
+
 @media screen and (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) and (timeline-scope: none) {
     /* The door goes up in the steps of his pictures, so that it never leaves his hands. Not with translate: that makes a layer as wide as all his pictures, and iPhones leave out the parts of it that they have not drawn yet. */
@@ -178,8 +223,14 @@
       animation-range: exit;
     }
 
+    .ask {
+      animation: rise linear both;
+      animation-timeline: --lift;
+      animation-range: exit;
+    }
+
     /* Nothing with the focus is behind the door. */
-    .footer:has(:focus-visible) :is(.door, .sheet) {
+    .footer:has(:focus-visible) :is(.door, .sheet, .ask) {
       animation: none;
     }
   }
@@ -190,6 +241,14 @@
     top: 0;
     left: 0;
   }
+}
+
+/* His head on the way up: out of the squat, a dip to get under it, and up. The other end stays, or the page gets longer. */
+@keyframes rise {
+  0% { top: calc(0.73 * var(--m) - 2.4rem); height: calc(1.315 * var(--m)); }
+  30% { top: calc(0.16 * var(--m) - 2.4rem); height: calc(1.885 * var(--m)); }
+  56% { top: calc(0.31 * var(--m) - 2.4rem); height: calc(1.735 * var(--m)); }
+  74%, 100% { top: calc(0.145 * var(--m) - 2.4rem); height: calc(1.9 * var(--m)); }
 }
 
 @media print {

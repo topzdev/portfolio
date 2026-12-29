@@ -1,0 +1,288 @@
+.closed {
+  display: block;
+  width: 100%;
+  border-radius: 0.4rem;
+}
+
+.closed img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 2px 3px rgb(10 16 22 / 0.35)) drop-shadow(0 8px 12px rgb(10 16 22 / 0.25));
+}
+
+.overlay {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  background: none;
+}
+
+.overlay[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.overlay::backdrop {
+  background: rgb(8 18 32 / 0.82);
+}
+
+.overlay :focus-visible {
+  outline-color: #fff;
+}
+
+/* Only one of the two scrolls. */
+:global(html):has(.overlay[open]) {
+  overflow: hidden;
+}
+
+.close {
+  position: sticky;
+  z-index: 3;
+  top: 0;
+  flex: none;
+  align-self: flex-start;
+}
+
+.spread {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  width: min(100%, 30rem);
+  margin: auto;
+  padding-top: 0.75rem;
+}
+
+/* The edges of the pages under these two, and the cover around them. All the drawings are pictures: as gradients they made phones paint slowly. */
+.book {
+  --page: color-mix(in srgb, var(--paper) 80%, #d9b97c);
+  position: relative;
+  grid-column: 1 / -1;
+  padding: 0.2rem 0.6rem 0.35rem;
+  border-radius: 0.9rem;
+  background: var(--page) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='3' height='8'%3E%3Cpath d='M.5 0V8' stroke='%236b4a1f' stroke-opacity='.42'/%3E%3C/svg%3E");
+  box-shadow: 0 0 0 0.25rem #4b1d22, 0 1.25rem 3rem rgb(0 0 0 / 0.5);
+}
+
+.row {
+  display: flex;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  border-radius: 0.8rem;
+  touch-action: pan-y pinch-zoom; /* a swipe turns the page (Passport.tsx) */
+}
+
+/* A page on its way, over the book. */
+.air {
+  position: absolute;
+  perspective: 150rem;
+  pointer-events: none;
+}
+
+/* The stamps are on it already, they don't come down again. */
+.air li * {
+  animation: none;
+}
+
+/* The page stands out over the edge of the screen for a moment. */
+.overlay:has(.air) {
+  overflow: hidden;
+}
+
+.leaf {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.half {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 100%;
+  overflow: clip;
+  border-radius: 0.8rem;
+  backface-visibility: hidden;
+}
+
+.back {
+  transform: rotateY(180deg);
+}
+
+.blank > * {
+  visibility: hidden;
+}
+
+.blank {
+  background: var(--page);
+}
+
+/* Security lines, and paper that got darker where it was held. */
+.page {
+  display: grid;
+  flex: 0 0 100%;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: space-evenly;
+  align-items: center;
+  min-height: min(35rem, 100dvh - 10rem);
+  padding: 1rem 0.9rem;
+  overflow: clip;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' preserveAspectRatio='none' viewBox='0 0 100 100'%3E%3Cdefs%3E%3CradialGradient id='a' r='.75'%3E%3Cstop offset='.6' stop-color='%238a5a1c' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%238a5a1c' stop-opacity='.24'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath fill='url(%23a)' d='M0 0h100v100H0z'/%3E%3C/svg%3E") 0 0 / 100% 100%,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='44' fill='none' stroke='%233d86ad' stroke-opacity='.2'%3E%3Cpath d='M0 22Q30 0 60 22T120 22M0 22Q30 7 60 22T120 22M0 22Q30 15 60 22T120 22M0 22Q30 44 60 22T120 22M0 22Q30 37 60 22T120 22M0 22Q30 29 60 22T120 22'/%3E%3C/svg%3E"),
+    var(--page);
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.empty {
+  display: none;
+}
+
+/* Wider than its half, so the stamps lie over each other a little. */
+.page li {
+  margin: -0.25rem -0.3rem;
+}
+
+.page li:nth-child(5n + 1) {
+  rotate: -5deg;
+}
+
+.page li:nth-child(5n + 2) {
+  rotate: 4deg;
+  translate: -0.1rem 0.6rem;
+}
+
+.page li:nth-child(5n + 3) {
+  rotate: 3deg;
+  translate: 0.2rem -0.2rem;
+}
+
+.page li:nth-child(5n + 4) {
+  rotate: -3deg;
+  translate: 0 0.5rem;
+}
+
+.page li:nth-child(5n) {
+  rotate: 6deg;
+}
+
+.page:nth-child(even) li {
+  rotate: calc(var(--turn, 1) * -3deg);
+}
+
+.page:nth-child(even) li:nth-child(3n) {
+  --turn: -1.8;
+}
+
+.page:nth-child(even) li:nth-child(3n + 1) {
+  --turn: -0.8;
+}
+
+.page button {
+  display: block;
+  width: 100%;
+  max-width: 11rem;
+  margin-inline: auto;
+}
+
+.page button:focus-visible {
+  outline-color: #1d1d1f;
+  outline-offset: 0;
+}
+
+.arrow {
+  z-index: 2;
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.4);
+  color: var(--ink);
+}
+
+.arrow[aria-disabled="true"] {
+  color: rgb(29 29 31 / 0.35);
+  cursor: default;
+}
+
+.status {
+  color: #fff;
+  font-weight: 600;
+  text-align: center;
+}
+
+@media (width >= 56rem) {
+  .spread {
+    width: min(100% - 4rem, 68rem, max(50rem, (100dvh - 9.5rem) * 1.45));
+  }
+
+  .book {
+    padding-inline: 1rem;
+  }
+
+  /* The fold. */
+  .book::after {
+    position: absolute;
+    inset: 0.2rem 42% 0.35rem;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='10' preserveAspectRatio='none' viewBox='0 0 100 10'%3E%3Cdefs%3E%3ClinearGradient id='a'%3E%3Cstop stop-color='%233b2408' stop-opacity='0'/%3E%3Cstop offset='.38' stop-color='%233b2408' stop-opacity='.1'/%3E%3Cstop offset='.495' stop-color='%233b2408' stop-opacity='.42'/%3E%3Cstop offset='.51' stop-color='%23fff' stop-opacity='.3'/%3E%3Cstop offset='.54' stop-color='%233b2408' stop-opacity='.16'/%3E%3Cstop offset='1' stop-color='%233b2408' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23a)' d='M0 0h100v10H0z'/%3E%3C/svg%3E") 0 0 / 100% 100%;
+    content: "";
+    pointer-events: none;
+  }
+
+  .page {
+    flex-basis: 50%;
+    min-height: min(46rem, 100dvh - 9.5rem);
+    padding: 1.5rem;
+  }
+
+  .page:nth-child(even) {
+    scroll-snap-align: none;
+  }
+
+  .empty {
+    display: block;
+  }
+
+  .arrow {
+    position: absolute;
+    top: 50%;
+    left: -1.5rem;
+    translate: 0 -50%;
+  }
+
+  .next {
+    right: -1.5rem;
+    left: auto;
+  }
+
+  .status {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (width >= 72rem) and (height >= 52rem) {
+  .page li {
+    zoom: 1.3;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .closed {
+    transition: translate 200ms var(--ease-out-soft);
+  }
+
+  .closed:hover {
+    translate: 0 -0.35rem;
+  }
+}

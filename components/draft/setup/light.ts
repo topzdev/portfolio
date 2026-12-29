@@ -1,8 +1,28 @@
 import {
-  ACESFilmicToneMapping, DirectionalLight, HemisphereLight, PCFShadowMap, PMREMGenerator, PointLight, type Scene, type WebGLRenderer,
+  ACESFilmicToneMapping, DirectionalLight, HemisphereLight, Mesh, PCFShadowMap, PMREMGenerator, PointLight, type Camera, type Object3D, type Scene, type WebGLRenderer,
 } from "three";
 import { flowLight, setGlow, setRise } from "./rgb";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+/** `lightRoom`, with the shaders for its reflections made ahead: they take long, and `fromScene` waits for them. */
+export async function lightRoomSoon(...where: Parameters<typeof lightRoom>) {
+  const [, renderer] = where;
+  const seen = new Set<unknown>(), shaders: Promise<unknown>[] = [];
+  // A rehearsal: the maker thinks it draws, but only the shaders are asked for. The real one then finds them ready.
+  const rehearsal = Object.assign(Object.create(renderer), { render(scene: Object3D, camera: Camera) {
+    const what = scene instanceof Mesh ? scene.material : scene;
+    if (seen.has(what)) return;
+    seen.add(what);
+    shaders.push(renderer.compileAsync(scene, camera));
+  } }) as WebGLRenderer;
+  const maker = new PMREMGenerator(rehearsal);
+  const room = new RoomEnvironment();
+  const unused = maker.fromScene(room, 0.03);
+  await Promise.all(shaders);
+  const light = lightRoom(...where);
+  for (const thing of [unused, room, maker]) thing.dispose(); // after the real one, or the shaders would go too
+  return light;
+}
 
 /** The light in the room: the light strip behind the monitors at night, or plain daylight. */
 export function lightRoom(scene: Scene, renderer: WebGLRenderer, small = false) {

@@ -1,0 +1,20 @@
+/* Give it left or right, top or bottom, a width and a rotate. Its translate and z-index are the table's, for dragging. */
+img.sticker[data-loose] {
+  position: absolute;
+  z-index: 3;
+  max-width: none;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+
+.sticker:not([data-held]) {
+  filter: drop-shadow(0 2px 3px rgb(10 16 22 / 0.35));
+}
+
+.doodle {
+  display: block;
+  background: currentColor;
+  mask: center / contain no-repeat;
+  pointer-events: none;
+}

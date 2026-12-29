@@ -835,6 +835,12 @@ export const musicAt = (u: number, v: number) => {
   return x > -16 && x < 92 && y > -16 && y < 92;
 };
 
+/** Whether a spot on the start screen is on the Photos app. */
+export const photosAt = (u: number, v: number) => {
+  const x = u * 484 - col(0), y = (1 - v) * 1024 - row(3);
+  return x > -16 && x < 92 && y > -16 && y < 92;
+};
+
 export const drawStart = (wallpaper: CanvasImageSource) =>
   phoneScreen(wallpaper, (pen) => {
     const box = (x: number, y: number, width: number, height: number, color: string | CanvasGradient, radius = 18) => {

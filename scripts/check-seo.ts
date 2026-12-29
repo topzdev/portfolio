@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { sideProjects, workProjects } from "../lib/data/projects";
+import { hobbies } from "../lib/data/hobbies";
+import { nextTrips, now, story, tripNumbers } from "../lib/data/me";
 import { SECTIONS } from "../lib/data/sections";
 
 const SITE = "https://topz.dev";
@@ -51,7 +53,7 @@ const isType = (node: Node | undefined, type: string) => [node?.["@type"]].flat(
 const files = readdirSync(app, { recursive: true, encoding: "utf8" })
   .map((file) => file.replaceAll("\\", "/"))
   .filter((file) => file.endsWith(".html") && !file.startsWith("_not-found"));
-for (const file of ["index.html", "hire.html", "chat.html", "work.html", "setup.html"])
+for (const file of ["index.html", "hire.html", "chat.html", "me.html", "work.html", "setup.html"])
   assert.ok(files.includes(file), `${file}: page was not built`);
 
 const robots = read("robots.txt.body");
@@ -136,6 +138,13 @@ for (const file of files) {
     assert.ok(post.headline && post.datePublished, `${page}: BlogPosting needs headline and datePublished`);
     assert.ok([post.author].flat().every((author) => resolve(author)?.name), `${page}: BlogPosting needs author.name`);
     assert.equal(post.image, image.href, `${page}: the post's share picture is not its cover`);
+  }
+
+  if (page === "/me") {
+    const text = flat(markup.replace(/<[^>]*>/g, " "));
+    for (const fact of [...now, ...nextTrips.map(({ place }) => place), ...hobbies.flatMap(({ name, note }) => [name, note]), ...story.flatMap(({ when, title, at }) => [when, title, at])]) assert.ok(text.includes(flat(fact)), `${page}: missing "${fact}"`);
+    for (const { label, count } of tripNumbers) assert.ok(new RegExp(`${label}\\s+${count}\\b`).test(text), `${page}: missing ${count} ${label}`);
+    assert.ok(story.every(({ year }, i) => !i || year >= story[i - 1].year), `${page}: the story is out of order`);
   }
 
   if (page !== "/") continue;

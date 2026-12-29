@@ -1,12 +1,14 @@
 // Run with: bun scripts/render-covers.mjs [names of pictures]
 // Draws the blog covers (1200 x 630) and the desk pictures inside the posts, all from the 3D desk, into public/blog, and the link preview public/seo-cover.jpg.
+// "home-setup" draws only the stills of /setup, "home" those and the ones of the home page.
 // "home" draws the stills that show while the home page loads its 3D, in every size, into public/desk. Run it again when the desk looks different.
+// "share-video" draws the tall video for sharing, public/share-video.mp4. It needs ffmpeg.
 // Uses Chrome or Edge on this computer: set CHROME to its path if it is not found.
-import { existsSync, mkdtempSync } from "node:fs";
+import { copyFileSync, existsSync, mkdtempSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import sharp from "sharp";
-import { STILLS, stillFile } from "../components/draft/stills";
+import { SETUP_STILLS, STILLS, stillFile } from "../components/draft/stills";
 
 const browser = [
   process.env.CHROME, "C:/Program Files/Google/Chrome/Application/chrome.exe", "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
@@ -19,6 +21,12 @@ const built = await Bun.build({ entrypoints: [join(import.meta.dir, "render-cove
 if (!built.success) throw new AggregateError(built.logs, "The page did not build");
 const code = await built.outputs[0].text();
 
+// The page sends the pictures of the video one by one, in order. The old video stays until the new one is whole.
+const film = join(mkdtempSync(join(tmpdir(), "share-video-")), "film.mp4");
+const ffmpeg = process.argv.includes("share-video") && Bun.spawn(["ffmpeg", "-v", "error", "-f", "image2pipe", "-framerate", "30", "-c:v", "png", "-i", "-",
+  "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
+  "-c:v", "libx264", "-profile:v", "high", "-level:v", "4.0", "-preset", "slow", "-crf", "22", "-aq-mode", "3", "-movflags", "+faststart", film], { stdin: "pipe", stderr: "inherit" });
+
 const finished = Promise.withResolvers();
 const server = Bun.serve({
   port: 0,
@@ -29,9 +37,12 @@ const server = Bun.serve({
       const body = await request.arrayBuffer();
       if (pathname === "/failed") finished.reject(new Error(new TextDecoder().decode(body)));
       else if (pathname === "/finished") finished.resolve();
-      else if (pathname.startsWith("/home-")) {
+      else if (pathname === "/share-video") {
+        ffmpeg.stdin.write(body);
+        await ffmpeg.stdin.flush();
+      } else if (pathname.startsWith("/home-")) {
         const [, look, name] = pathname.slice(1).split("-");
-        const { shape, widths } = STILLS.find((still) => still.name === name);
+        const { shape, widths } = (look === "setup" ? SETUP_STILLS : STILLS).find((still) => still.name === name);
         await Promise.all(widths.map(async (width) => {
           const file = stillFile(look, name, width);
           // The big ones are for screens with small dots, which hide more.
@@ -58,6 +69,12 @@ const chrome = Bun.spawn([browser, "--headless=new", "--no-first-run", `--user-d
 const late = setTimeout(() => finished.reject(new Error("Took longer than five minutes")), 300_000);
 try {
   await finished.promise;
+  if (ffmpeg) {
+    ffmpeg.stdin.end();
+    if (await ffmpeg.exited) throw new Error("ffmpeg could not make the video");
+    copyFileSync(film, join(root, "public/share-video.mp4"));
+    console.log(`share-video.mp4  ${Math.round(statSync(film).size / 1024)} KB`);
+  }
 } finally {
   clearTimeout(late);
   chrome.kill();

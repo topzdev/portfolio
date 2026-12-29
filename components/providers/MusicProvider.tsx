@@ -142,6 +142,7 @@ export function MusicProvider({ children }: { children: ReactNode }) {
         preload="none"
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
+        onError={(event) => event.currentTarget.pause()}
         onEnded={() => step(1)}
         onTimeUpdate={(event) => setTime(event.currentTarget.currentTime)}
         onLoadedMetadata={(event) => setDuration(event.currentTarget.duration)}

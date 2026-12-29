@@ -2,10 +2,12 @@
 import { createPortrait, FULL } from "../components/draft/createPortrait";
 import { SHEET } from "../components/draft/walk";
 import before from "../components/fx/outlines.json";
-import { SCENES } from "../components/fx/scenes";
+import headsBefore from "../components/fx/heads.json";
+import { all, SCENES } from "../components/fx/scenes";
 import { createScenes } from "./render-me.scenes";
 
-const send = (name: string, body: BodyInit) => fetch(`/${name}`, { method: "POST", body });
+/** With a `quality` the picture comes without loss, and render-me.mjs packs it: smaller than the browser does. */
+const send = (name: string, body: BodyInit, quality = "") => fetch(`/${name}`, { method: "POST", body, headers: { quality } });
 
 async function draw() {
   const canvas = document.createElement("canvas");
@@ -56,25 +58,33 @@ async function draw() {
   const outlines: Record<string, string> = only.length ? { ...before } : { portrait: outline([0], () => portrait.render(0, true)) };
 
   /** Pixels in a metre: about one and a half times what the page shows at most. */
-  const DETAIL = { projects: 270, skills: 300, music: 200, testimonials: 270, contact: 180, corner: 200, lift: 240, gaze: 200, antics: 200, fly: 200 };
+  const DETAIL = { projects: 270, skills: 300, music: 200, testimonials: 270, contact: 180, corner: 200, lift: 240, gaze: 200, antics: 200, fly: 200, teleport: 200, dance: 200, doze: 200, rope: 200, web: 200, armor: 200 };
   const draw = createScenes(portrait);
+  /** Where his head is in every picture: see `draw` in render-me.scenes.ts. */
+  const heads: Record<string, number[][]> = { ...headsBefore };
   for (const name of Object.keys(SCENES) as (keyof typeof SCENES)[]) {
-    if (only.length && !only.includes(name)) continue;
-    const { size, count, still } = SCENES[name];
+    const { size, still } = SCENES[name];
+    const count = all(SCENES[name]);
+    if (only.length && !only.includes(name)) {
+      if (only.includes("heads")) heads[name] = Array.from({ length: count }, (_, i) => draw(name, i));
+      continue;
+    }
     const [width, height] = [size.width, size.above + size.below].map((metres) => Math.round(metres * DETAIL[name]));
     const sheet = new OffscreenCanvas(width * count, height);
     const pen = sheet.getContext("2d")!;
     pen.imageSmoothingQuality = "high";
     portrait.resize((width * 2) / ratio, (height * 2) / ratio);
+    heads[name] = [];
     for (let i = 0; i < count; i++) {
-      draw(name, i);
+      heads[name].push(draw(name, i));
       pen.drawImage(canvas, 0, 0, canvas.width, canvas.height, i * width, 0, width, height);
     }
     // Whatever he does in the corner, a click only counts where he stands.
-    if (name !== "gaze" && name !== "antics") outlines[name] = outline(name === "corner" ? [still, ...Array.from({ length: count - 8 }, (_, i) => i + 8)] : [still], (i) => draw(name, i));
-    await send(`peek-${name}.webp`, await sheet.convertToBlob({ type: "image/webp", quality: name === "gaze" || name === "lift" ? 0.7 : 0.76 }));
+    if (!["gaze", "antics", "dance", "doze"].includes(name)) outlines[name] = outline(name === "corner" ? [still, ...Array.from({ length: SCENES[name].count - 8 }, (_, i) => i + 8)] : [still], (i) => draw(name, i));
+    await send(`peek-${name}.webp`, await sheet.convertToBlob({ type: "image/png" }), name === "armor" ? "66" : name === "gaze" || name === "lift" ? "70" : "76");
   }
   await send("outlines.json", JSON.stringify(outlines, null, 2) + "\n");
+  await send("heads.json", `{\n${Object.keys(SCENES).filter((name) => heads[name]).map((name) => `  "${name}": ${JSON.stringify(heads[name])}`).join(",\n")}\n}\n`);
 }
 
 draw().then(() => send("finished", ""), (error) => send("failed", String(error?.stack ?? error)));

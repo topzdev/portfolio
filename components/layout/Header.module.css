@@ -1,0 +1,54 @@
+/* Glass once the page is scrolled: what is behind it, blurred and in stronger colours, under a thin layer of the theme's surface.
+   The layer is just thick enough for the text over the darkest and the lightest part of the site. */
+.glass {
+  --lens: blur(14px) saturate(1.8);
+  --rim: rgb(255 255 255 / 0.95);
+  --low-rim: rgb(255 255 255 / 0.4);
+  border-color: rgb(16 32 48 / 0.12);
+  background: linear-gradient(rgb(255 255 255 / 0.35), transparent 55%) rgb(255 255 255 / 0.6);
+  backdrop-filter: var(--lens);
+  box-shadow: inset 0 1px 0 var(--rim), inset 0 -1px 0 var(--low-rim), inset 0 0 0.6rem rgb(255 255 255 / 0.35), 0 0.5rem 1.75rem rgb(7 19 31 / 0.16);
+}
+
+:where(:global(html.dark)) .glass {
+  --lens: blur(14px) saturate(1.8) brightness(0.6);
+  --rim: rgb(255 255 255 / 0.32);
+  --low-rim: rgb(255 255 255 / 0.08);
+  border-color: rgb(255 255 255 / 0.14);
+  background: linear-gradient(rgb(255 255 255 / 0.1), transparent 55%) rgb(14 21 29 / 0.5);
+  box-shadow: inset 0 1px 0 var(--rim), inset 0 -1px 0 var(--low-rim), 0 0.5rem 1.75rem rgb(0 0 0 / 0.4);
+}
+
+/* The open menu is long: less of the page comes through its words. */
+.open {
+  background-color: color-mix(in srgb, var(--color-surface) 85%, transparent);
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .glass {
+    background: var(--color-surface);
+  }
+}
+
+/* Apart: they differ in the border. Safari does not know the first one yet. */
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    background: var(--color-surface);
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .glass {
+    border-color: currentColor;
+    background: var(--color-surface);
+    backdrop-filter: none;
+  }
+}
+
+/* The link blue is hard to read on the glass over a dark section. */
+.glass :is(a, button):hover {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}

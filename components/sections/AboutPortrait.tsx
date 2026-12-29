@@ -2,14 +2,15 @@
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { Portrait3D } from "@/components/draft/Portrait3D";
-import { isOnStage, setOnStage, subscribe } from "@/components/fx/onStage";
+import { AskMe } from "@/components/fx/AskMe";
+import { claim, isGuyHere, subscribe } from "@/components/fx/onStage";
 import outlines from "@/components/fx/outlines.json";
 import { useChat } from "@/components/providers/ChatProvider";
 import { fit, hasRoom, SHEET, sheetFrame, stepsFor, walkAt, wanted, type Pose } from "@/components/draft/walk";
 import { prefersReducedMotion } from "@/lib/utils";
 import styles from "./AboutPortrait.module.css";
 
-/** Christian walks in from the right, side on, and turns to stand from the waist up behind the line under About. Scrolled back up, he walks out again. The 3D portrait is a 3.5 MB download, so touch screens and Save-Data keep the still pictures. */
+/** Christian walks in from the right, side on, and turns to stand from the waist up behind the line under About. Scrolled back up, he walks out again. On touch screens he is just there. The 3D portrait is a 3.5 MB download, so they and Save-Data keep the still pictures. */
 export function AboutPortrait() {
   const [use3D, setUse3D] = useState(false);
   const place = useRef<HTMLDivElement>(null);
@@ -25,11 +26,21 @@ export function AboutPortrait() {
     const [spot, walker, pictures] = [place.current, me.current, sheet.current];
     if (!spot || !walker || !pictures) return;
     const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
-    const in3D = !connection?.saveData && !window.matchMedia("(pointer: coarse)").matches;
+    const touch = window.matchMedia("(pointer: coarse)").matches;
+    const in3D = !connection?.saveData && !touch;
     setUse3D(in3D);
-    if (prefersReducedMotion()) {
+    const shown = new IntersectionObserver((entries) => claim(spot, "about", entries.at(-1)!.isIntersecting));
+    const justHere = () => {
       walker.dataset.state = "here";
-      return;
+      shown.observe(spot);
+    };
+    const leave = () => {
+      shown.disconnect();
+      claim(spot, "about", false);
+    };
+    if (touch || prefersReducedMotion()) {
+      justHere();
+      return leave;
     }
 
     let frame = 0;
@@ -68,7 +79,9 @@ export function AboutPortrait() {
         heading = Math.min(1, Math.max(-1, heading + ((isIn ? 1 : -1) * passed) / 250)); // he turns round, and doesn't flip
         show();
         frame = done === (isIn ? 1 : 0) ? 0 : requestAnimationFrame(step);
-        if (!frame) spot.style.removeProperty("--edge"); // at rest, nothing under the line shows
+        if (frame) return;
+        spot.style.removeProperty("--edge"); // at rest, nothing under the line shows
+        if (!done) claim(spot, "about", false);
       };
       step(last);
     };
@@ -78,6 +91,8 @@ export function AboutPortrait() {
       const { right } = spot.parentElement!.getBoundingClientRect(); // where the line under him ends
       const screen = document.documentElement.clientWidth;
       const wide = hasRoom(screen - right, width);
+      const seen = top + height > 0 && top < window.innerHeight;
+      if (done) claim(spot, "about", seen);
       const most = (window.innerHeight - top) / height >= 0.4 && top + height > 0;
       if (!most) {
         clearTimeout(late);
@@ -90,11 +105,15 @@ export function AboutPortrait() {
         }, 1500); // a slow download doesn't keep him away
       }
       const next = wanted(isIn, top, height, window.innerHeight, isLate, wide);
+      if (!next && !done) claim(spot, "about", false);
       if (next === isIn) return;
-      // Not before he has left the section above.
-      if (next && !done && (!isNear || isOnStage(spot) || !(isLate || (in3D ? isLive : ready.complete)))) return;
+      if (next && !done) {
+        if (!isNear || !(isLate || (in3D ? isLive : ready.complete))) return;
+        claim(spot, "about", true);
+        if (isGuyHere()) return; // he leaves the corner first, and this is called again
+      }
       if (next && !isLive && !ready.naturalWidth) {
-        walker.dataset.state = "here"; // nothing to walk with, so he is just there
+        justHere(); // nothing to walk with
         stop();
         return;
       }
@@ -120,39 +139,27 @@ export function AboutPortrait() {
     window.addEventListener("scroll", tryWalk, { passive: true, signal: listening.signal });
     window.addEventListener("resize", tryWalk, { passive: true, signal: listening.signal });
 
-    const seen = new IntersectionObserver((entries) => {
+    const near = new IntersectionObserver((entries) => {
       if (!isNear && entries.at(-1)!.isIntersecting) {
         isNear = true;
         ready.src = "/desk/walk.webp";
       }
       tryWalk();
     }, { threshold: [0, 0.4] });
-    seen.observe(spot);
+    near.observe(spot);
 
     const stop = () => {
       stopListening();
       listening.abort();
-      seen.disconnect();
+      near.disconnect();
       clearTimeout(late);
       cancelAnimationFrame(frame);
       ready.onload = ready.onerror = null; // a picture that comes late doesn't start him over
       live.current = undefined;
     };
-    return stop;
-  }, []);
-
-  // The little scenes wait while he is here.
-  useEffect(() => {
-    const spot = place.current;
-    if (!spot) return;
-    const shown = new IntersectionObserver((entries) => {
-      const enough = me.current?.dataset.state === "away" ? 0.4 : 0.2;
-      setOnStage(spot, entries.at(-1)!.intersectionRatio >= enough);
-    }, { threshold: [0.2, 0.4] });
-    shown.observe(spot);
     return () => {
-      shown.disconnect();
-      setOnStage(spot, false);
+      stop();
+      leave();
     };
   }, []);
 
@@ -174,6 +181,7 @@ export function AboutPortrait() {
           className={styles.touch}
           style={{ "--outline": outlines.portrait } as CSSProperties}
         />
+        <AskMe className={styles.ask} />
       </div>
     </div>
   );

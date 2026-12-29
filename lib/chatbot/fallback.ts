@@ -30,7 +30,7 @@ export function getFallbackReply(message: string): string {
 
   if (has(/music|song|listen|playlist|band|artist/)) return a.music;
   // Projects go to the projects answer below, even when they are called hobby projects.
-  if (!has(/project/) && has(/hobb|outside|free time|fun|game|gaming|travel|\bpcs?\b/)) return a.offWork;
+  if (!has(/project/) && has(/hobb|outside|free time|fun|game|gaming|travel|motorcycle|3d print|\bpcs?\b/)) return a.offWork;
   if (has(/contact|email|phone|reach|hire|touch|message|available|availability/)) return a.hire;
   if (has(/award|recognition/)) return a.honors;
   if (has(/education|degree|university|college|stud(y|ied)|school/)) return a.studies;
