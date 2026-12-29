@@ -24,6 +24,15 @@ export const teleports = (from: Place, to: Place) => [from, to].some((place) => 
 /** One of the three poses he teleports in (`teleport` in scenes.ts), never the same one twice in a row. */
 export const anotherPose = (last: number, random = Math.random()) => (last < 0 ? Math.floor(random * 3) : (last + 1 + Math.floor(random * 2)) % 3);
 
+/** The ways he gets somewhere: when he teleports, when he flies off, and to a section he does not teleport to. The first half of each needs nothing new. */
+const WAYS = { teleport: ["blink", "portal"], leave: ["fly", "armor"], visit: ["fly", "rope", "armor", "web"] } as const;
+export type Way = (typeof WAYS)[keyof typeof WAYS][number];
+/** One of them. The new ones only once the page has loaded. */
+export function anyWay<Trip extends keyof typeof WAYS>(trip: Trip, random = Math.random(), loaded = document.readyState === "complete"): (typeof WAYS)[Trip][number] {
+  const ways = WAYS[trip];
+  return ways[Math.floor((random * ways.length) / (loaded ? 1 : 2))];
+}
+
 export const spots = new Map<Spot, HTMLElement>();
 const claims = new Map<HTMLElement, "about" | "lift">();
 const listeners = new Set<() => void>();

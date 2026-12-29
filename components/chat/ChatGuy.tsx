@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { flushSync } from "react-dom";
 import { usePathname } from "next/navigation";
-import { anotherPose, claimed, lifter, nextPlace, setGuyHere, spots, subscribe, teleports, type Place, type Spot } from "@/components/fx/onStage";
+import { anotherPose, anyWay, claimed, lifter, nextPlace, setGuyHere, spots, subscribe, teleports, type Place, type Spot, type Way } from "@/components/fx/onStage";
 import heads from "@/components/fx/heads.json";
 import outlines from "@/components/fx/outlines.json";
 import { COME, DANCE_IN, DANCE_OUT, FRAME, GAZE, gazeAt, GO, LIFT_OFF, NOD_OFF, pictureAt, playScene, REACTIONS, SCENES, type Reaction, type Scene } from "@/components/fx/scenes";
@@ -75,12 +75,14 @@ const load = (name: Sheet) => {
   picture.src = sheetOf(name);
   return picture.decode();
 };
+let portal: typeof import("@/components/fx/portal").portal | undefined;
+const loadPortal = () => import("@/components/fx/portal").then((module) => { portal = module.portal; });
 
 /** What the bubble is over in a picture: his head, or his hands where they are up over it. How far that is from the left, and above the edge, in metres. While he looks around or flexes it stays where it is. */
 function headAt(name: Sheet, frame: number) {
   const sheet = name === "gaze" || name === "antics" ? "corner" : name;
   const [x, y] = heads[sheet][sheet === "corner" ? Math.min(frame, still) : frame];
-  const hands = sheet === "contact" ? 0.06 : sheet === "fly" && frame > 1 ? FLY.above : -Infinity;
+  const hands = sheet === "contact" ? 0.06 : (sheet === "fly" || sheet === "armor") && frame > 1 ? FLY.above : -Infinity;
   return { x: x * SCENES[sheet].size.width, y: Math.max(y, hands) };
 }
 
@@ -88,10 +90,10 @@ function headAt(name: Sheet, frame: number) {
 function label(actor: HTMLElement, name: Sheet, frame: number) {
   const { x, y } = headAt(name, frame);
   const bubble = actor.parentElement!.lastElementChild as HTMLElement;
-  const under = name === "skills"; // upside down
+  const under = name === "skills" || name === "web"; // upside down
   Object.assign(bubble.style, {
     left: `calc(${x} * var(--m) + var(--nudge, 0px))`,
-    top: under ? `calc(${SCENES.skills.size.above - y} * var(--m) + 0.5rem)` : "",
+    top: under ? `calc(${SCENES[name].size.above - y} * var(--m) + 0.5rem)` : "",
     bottom: under ? "auto" : `calc(${y} * var(--m) + 0.5rem)`,
   });
 }
@@ -117,6 +119,9 @@ function show(actor: HTMLElement, name: Sheet, frame: number) {
 const FLY = SCENES.fly.size;
 /** Where a picture of him flying is: its left top corner, and how big a metre of his is. */
 type Box = { x: number; y: number; m: number };
+/** What he comes down on: where it is in the width of the picture, and how far it goes on below it, in metres. The thread ends in his hands. */
+const LINES = { rope: { x: 0.76, below: 0.2 }, web: { x: 0.5, below: -1.2 } };
+const HEAD = 0.34; // how high his head is, with his hair, in metres
 const PAUSE = 250; // how long the page has to be still before he sets off
 const QUIET = 45_000; // how long nobody has to touch the page before he nods off
 
@@ -388,11 +393,13 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
   const music = useRef(false);
   const tired = useRef(false); // nobody touched the page for QUIET
   const closed = useRef({ open, at: -Infinity }); // when the chat was
-  const ride = useRef<{ to: Place; rope: boolean }>({ to: "out", rope: false }); // how he goes to a section he does not teleport to
+  const ride = useRef<{ from: Place; to: Place; by: Way }>({ from: "out", to: "out", by: "fly" }); // how he goes there
+  const nextUp = useRef<"fly" | "armor" | null>(null); // and to the top
+  const nextPage = useRef<"blink" | "portal" | null>(null); // and to another page
   /** How he stands in the corner, in metres: how far his head is from the right of the screen, and lower than in a pose. */
   const stance = useRef({ right: 0.6, low: 1.2 });
   const can = useRef({ corner, open });
-  const loaded = useRef(new Map<Sheet, boolean>()); // false while it is on its way
+  const loaded = useRef(new Map<Sheet | "portal", boolean>()); // false while it is on its way
   const up = place === "corner";
 
   useEffect(() => {
@@ -420,18 +427,25 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
 
   /** Whether the pictures for the way to `to` are there. Gets them if not, and looks again then. */
   const hasPictures = (to: Place) => {
-    if (isSpot(to) && ride.current.to !== to) ride.current = { to, rope: Math.random() < 0.5 };
-    const by: Sheet[] = prefersReducedMotion() ? [] : !teleports(at.current, to) ? [isSpot(to) && ride.current.rope ? "rope" : "fly"] : at.current === "out" ? [] : ["teleport"];
-    const sheets: Sheet[] = [...(isSpot(to) ? [to] : []), ...by];
+    const from = at.current;
+    if (ride.current.from !== from || ride.current.to !== to) ride.current = { from, to, by: anyWay(teleports(from, to) ? "teleport" : isSpot(to) ? "visit" : "leave") };
+    const { by } = ride.current;
+    const sheets: (Sheet | "portal")[] = isSpot(to) ? [to] : [];
+    if (!prefersReducedMotion()) {
+      if (teleports(from, to) && from !== "out") sheets.push("teleport");
+      if (by !== "blink") sheets.push(by);
+    }
     for (const name of sheets) {
       if (loaded.current.has(name)) continue;
       loaded.current.set(name, false);
-      load(name).then(() => {
+      (name === "portal" ? loadPortal() : load(name)).then(() => {
         loaded.current.set(name, true);
         again.current();
       }, () => {
         loaded.current.delete(name);
-        if (name === "rope") ride.current.rope = false; // he flies then
+        if (name !== ride.current.by || name === "fly") return;
+        ride.current.by = name === "portal" ? "blink" : "fly";
+        again.current();
       });
     }
     return sheets.every((name) => loaded.current.get(name));
@@ -484,14 +498,19 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
     return metre;
   };
 
+  /** Streaks around him, also where his clothes change. */
+  const flash = () => guy.current!.animate([{ opacity: 0 }, { opacity: 1, offset: 0.3 }, { opacity: 0 }], { pseudoElement: "::before", duration: 340 });
+
   /** Gone in a blink, or there. */
   const blink = (way: "out" | "in") => {
     const [button, actor] = [guy.current!, me.current!];
     const options = { duration: 170, easing: "ease-in", direction: way === "out" ? "normal" : "reverse", fill: "both" } as const;
-    button.animate([{ opacity: 0 }, { opacity: 1, offset: 0.3 }, { opacity: 0 }], { pseudoElement: "::before", duration: 340 });
+    flash();
     button.lastElementChild!.animate([{ opacity: 1 }, { opacity: 0 }], { ...options, id: "follow" });
     return actor.animate([{ scale: "1", opacity: 1 }, { scale: "0.55 1.15", opacity: 1, offset: 0.5 }, { scale: "0.04 1.3", opacity: 0 }], options);
   };
+
+  const vanish = (way: "out" | "in") => (ride.current.by === "portal" && portal ? portal(guy.current!, me.current!, way) : blink(way));
 
   /** One of his poses at the bottom of the screen, or on the music player: up from the corner before he goes, or as he comes back, and then down into it. */
   const strike = async (until: (...moves: Animation[]) => Promise<unknown>, back: boolean) => {
@@ -517,9 +536,8 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
     const pose = (lastPose.current = anotherPose(lastPose.current)) * 3;
     const held = perform(actor, "teleport", [...(back ? [] : [pose, pose + 1]), ...Array.from({ length: 6 }, () => pose + 2)]);
     const [up, down] = [{ translate: "0 0" }, { translate: `0 ${low * m}px` }];
-    if (back) blink("in");
-    else button.animate([down, up], { duration: 200, easing: "ease-out" });
-    await until(held);
+    if (!back) button.animate([down, up], { duration: 200, easing: "ease-out" });
+    await until(held, ...(back ? [vanish("in")] : []));
     if (back) await until(button.animate([up, down], { duration: 200, easing: "ease-in", fill: "both" }));
   };
 
@@ -539,11 +557,13 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
     let stopped = false;
     const halted = new Promise<void>((done) => { abort.current = () => { stopped = true; done(); }; });
     const until = (...moves: Animation[]) => Promise.race([Promise.all(moves.map((move) => move.finished.catch(() => {}))), halted]);
-    const fly = () => perform(actor, "fly", SCENES.fly.play, { iterations: Infinity });
+    const { by } = ride.current;
+    const flier = by === "armor" ? by : "fly";
+    const fly = () => perform(actor, flier, SCENES[flier].play, { iterations: Infinity });
 
     const teleport = async () => {
       if (from === "corner" && !along) await strike(until, false);
-      if (!stopped && from !== "out") await until(blink("out"));
+      if (!stopped && from !== "out") await until(vanish("out"));
       if (stopped) return;
       if (!isSpot(to)) {
         await strike(until, true);
@@ -554,7 +574,7 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
       putAt(to);
       flushSync(() => setPlace("away"));
       perform(actor, to, stay(SCENES[to]), { iterations: Infinity });
-      await until(blink("in"));
+      await until(vanish("in"));
       return !stopped;
     };
 
@@ -563,34 +583,45 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
       putAt(to);
       button.animate([{ translate: "0 -1rem" }, { translate: "0 0.25rem", offset: 0.6 }, { translate: "0 0" }], { duration: 300, easing: "ease-in-out" });
       perform(actor, to, stay(SCENES[to]), { iterations: Infinity });
+      if (by === "armor" || by === "web") flash();
       return true;
     };
 
-    /** Down a rope from the top of the screen, until his head is where it is at the section. */
-    const slide = async (to: Spot) => {
+    /** Down a rope or a thread from the top of the screen, until his head is where it is at the section. */
+    const slide = async (to: Spot, by: "rope" | "web") => {
       if (from !== "out") await until(perform(actor, from, GO, { duration: (GO.length * FRAME) / 2, fill: "both" }));
       if (stopped || !spots.has(to)) return;
       const rope = line.current!;
-      const { size } = SCENES.rope;
+      const { size } = SCENES[by];
+      const { x: lineX, below } = LINES[by];
       const { left, top, width } = spots.get(to)!.getBoundingClientRect();
       const m = width / SCENES[to].size.width;
-      const [[x, y], [ropeX, ropeY]] = [heads[to][SCENES[to].still], heads.rope[0]];
+      const [[x, y], [ropeX, low]] = [heads[to][SCENES[to].still], heads[by][0]];
+      const ropeY = by === "web" ? low + HEAD : low; // upside down, `low` is the other end of his head
       const end = { x: left + window.scrollX + x * width - ropeX * size.width * m, y: top + window.scrollY + (SCENES[to].size.above - y - size.above + ropeY) * m, m };
       /** The rope stays where it is on the page, whatever box he has. */
-      const hang = (box: { x: number; y: number }) => Object.assign(rope.style, { left: `${end.x + 0.76 * size.width * m - box.x}px`, bottom: `calc(100% - ${end.y + (size.above + 0.2) * m - box.y}px)` });
-      put("rope", end);
+      const hang = (box: { x: number; y: number }) => Object.assign(rope.style, { left: `${end.x + lineX * size.width * m - box.x}px`, bottom: `calc(100% - ${end.y + (size.above + below) * m - box.y}px)` });
+      rope.toggleAttribute("data-web", by === "web");
+      put(by, end);
       hang(end);
       const high = end.y - window.scrollY + size.above * m - 2; // from there he is just over the screen
       const [above, there] = [{ translate: `0 ${-high}px` }, { translate: "0 0" }];
       flushSync(() => setPlace("away"));
-      perform(actor, "rope", SCENES.rope.play, { iterations: Infinity });
+      perform(actor, by, SCENES[by].play, { iterations: Infinity });
       say(actor, "Wheee!");
       const waits = button.animate([above, above], { fill: "both" });
-      await until(rope.animate([{ opacity: 1, translate: `0 ${-0.2 * m}px` }, { opacity: 1, translate: `0 ${high}px` }], { duration: 280, easing: "ease-in", fill: "both" }));
+      await until(rope.animate([{ opacity: 1, translate: `0 ${-below * m}px` }, { opacity: 1, translate: `0 ${high}px` }], { duration: 280, easing: "ease-in", fill: "both" }));
       if (stopped) return;
       waits.cancel();
       const options = { duration: 900, easing: "cubic-bezier(0.4, 0, 0.3, 1)", fill: "both" } as const;
       await until(button.animate([above, there], options), rope.animate([{ opacity: 1, translate: `0 ${high}px` }, { opacity: 1, translate: "0 0" }], options));
+      if (by === "web") {
+        await until(button.animate([there, there], { duration: 900, fill: "both" })); // so that he is seen
+        if (stopped) return;
+        button.lastElementChild!.animate([{ opacity: 0 }, { opacity: 0 }], { id: "follow", fill: "both" });
+        const transformOrigin = `${ropeX * 100}% ${(1 - (low + HEAD / 2) / size.above) * 100}%`;
+        await until(actor.animate([{ transformOrigin, rotate: "0deg" }, { transformOrigin, rotate: "180deg" }], { duration: 260, easing: "ease-in", fill: "both" }));
+      }
       if (stopped || !spots.has(to)) return;
       rope.getAnimations().forEach((move) => move.cancel());
       arrive(to);
@@ -603,29 +634,30 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
     const go = async () => {
       while (button.dataset.moving !== undefined) await wait(50); // on his way to the other side
       if (along || teleports(from, to)) return teleport();
-      if (isSpot(to) && ride.current.rope) return slide(to);
+      if (isSpot(to) && (by === "rope" || by === "web")) return slide(to, by);
       let start: Box;
       const m = from === "corner" ? 0 : cornerMetre();
       if (isSpot(from)) {
         start = flyingAt(from);
-        put("fly", start);
+        put(flier, start);
         fly();
       } else if (from === "corner") {
         const { left, bottom, width } = actor.getBoundingClientRect();
         const m = width / SCENES.corner.size.width;
         start = { x: left + window.scrollX, y: bottom + window.scrollY - FLY.above * m, m };
-        put("fly", start);
+        put(flier, start);
         flushSync(() => setPlace("away"));
-        await until(perform(actor, "fly", LIFT_OFF, { fill: "both" }));
+        if (by === "armor") flash();
+        await until(perform(actor, flier, LIFT_OFF, { fill: "both" }));
       } else {
         start = { x: window.scrollX + document.documentElement.clientWidth - FLY.width * m, y: window.scrollY + window.innerHeight, m };
-        put("fly", start);
+        put(flier, start);
         flushSync(() => setPlace("away"));
       }
       if (stopped || (isSpot(to) && !spots.has(to))) return;
       const left = document.querySelector("[data-dock]") ? 0 : document.documentElement.clientWidth - FLY.width * m;
       const end = isSpot(to) ? flyingAt(to) : { x: window.scrollX + left, y: window.scrollY + window.innerHeight + 130, m }; // also under the toolbar of a phone
-      put("fly", end);
+      put(flier, end);
       fly();
       await until(button.animate(flight(start, end), { duration: Math.min(1300, Math.max(750, 400 + Math.hypot(start.x - end.x, start.y - end.y))) , fill: "both" }));
       if (stopped || !isSpot(to) || !spots.has(to)) return;
@@ -636,7 +668,7 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
     abort.current = null;
     if (!guy.current) return;
     if (!there) {
-      if (stopped && ["fly", "teleport", "rope"].includes(button.dataset.at ?? "")) await button.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, fill: "both" }).finished.catch(() => {});
+      if (stopped && ["fly", "armor", "teleport", "rope", "web"].includes(button.dataset.at ?? "")) await button.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, fill: "both" }).finished.catch(() => {});
       at.current = "out";
       flying.current = false; // he picks his place in the corner now
       settle(next(false) === "corner" ? "corner" : "out");
@@ -654,21 +686,30 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
     abort.current?.();
     if (!PAGES.includes(path) || !ready || rising.current || prefersReducedMotion()) return;
     rising.current = true;
+    const by = nextPage.current ?? anyWay("teleport");
+    nextPage.current = null;
     (async () => {
+      const door = by === "portal" && Promise.race([loadPortal().catch(() => {}), wait(1000)]); // without it he is there in a blink
       const pictures = Promise.race([load("teleport").then(() => true, () => false), wait(1000).then(() => false)]);
       do await wait(0); while (flying.current);
       if (guy.current && isSpot(at.current)) settle("out"); // his section went with the page
       await wait(60); // the new footer says by then whether he is there
       const come = await pictures;
+      await door;
       rising.current = false;
-      if (come && guy.current && pathBefore.current === path && next(false) === "corner") travel("corner", true);
-      else again.current();
+      if (come && guy.current && pathBefore.current === path && next(false) === "corner") {
+        ride.current = { from: at.current, to: "corner", by };
+        travel("corner", true);
+      } else again.current();
     })();
   });
   useEffect(() => {
     const reach = ({ target }: Event) => {
       const href = (target as Element).closest?.("a")?.getAttribute("href");
-      if (PAGES.includes(href!) && !prefersReducedMotion()) load("teleport").catch(() => {});
+      if (!PAGES.includes(href!) || prefersReducedMotion()) return;
+      load("teleport").catch(() => {});
+      nextPage.current ??= anyWay("teleport");
+      if (nextPage.current === "portal") loadPortal().catch(() => {});
     };
     window.addEventListener("pointerover", reach, { passive: true });
     return () => window.removeEventListener("pointerover", reach);
@@ -730,8 +771,8 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
     const isLost = () => {
       if (!abort.current) return false;
       if (isSpot(at.current) && !spots.has(at.current)) return true;
-      // On the rope he starts over the screen.
-      return [guy.current!.dataset.at === "rope" ? null : guy.current!, spots.get(at.current as Spot)].some((one) => {
+      // On a rope he starts over the screen.
+      return [["rope", "web"].includes(guy.current!.dataset.at ?? "") ? null : guy.current!, spots.get(at.current as Spot)].some((one) => {
         const box = one?.getBoundingClientRect();
         return box && (box.bottom < 0 || box.top > window.innerHeight);
       });
@@ -952,12 +993,14 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
     const theirs = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
     theirs.forEach((type) => window.addEventListener(type, takeOver, { passive: true }));
     while (button.dataset.moving !== undefined) await wait(50); // on his way to the other side
-    const pictures = Promise.race([load("fly").then(() => true, () => false), wait(800).then(() => false)]);
+    let scene = nextUp.current ?? "fly";
+    nextUp.current = null;
+    const pictures = Promise.race([load(scene).catch(() => load((scene = "fly"))).then(() => true, () => false), wait(800).then(() => false)]);
     if (from === "corner") perform(actor, "corner", [still], { duration: 900 }); // he waits for the pictures
     if (!(await pictures) || !guy.current) {
       if (guy.current && !taken) window.scrollTo({ top: 0 });
     } else {
-      const { scene, play, line } = REACTIONS.fly;
+      const { play, line } = REACTIONS.fly;
       // Where he takes off: from where he stands, here or in the footer. Where only half of him is on the screen he leaves, and comes from below.
       let start: Box | null = null;
       const lifts = from === "out" && lifter();
@@ -978,7 +1021,7 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
       button.style.setProperty("--width", `${FLY.width}`);
       button.style.setProperty("--height", `${FLY.above}`);
       button.style.setProperty("--below", `${FLY.below}`);
-      touch.style.clipPath = outlines.fly;
+      touch.style.clipPath = outlines[scene];
       button.dataset.flying = "";
       document.documentElement.dataset.up = "";
       flushSync(() => setPlace("away"));
@@ -989,6 +1032,7 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
       const high = Math.max(0, Math.min(window.innerHeight * 0.44, window.innerHeight - box.height - 136)); // the bubble over his fist stays under the header
       if (from === "corner" || lifts) {
         const ready = button.animate([begin, begin], { fill: "both" });
+        if (scene === "armor") flash();
         await perform(actor, scene, LIFT_OFF, { fill: "both" }).finished.catch(() => {});
         ready.cancel();
       }
@@ -1023,7 +1067,7 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
   return (
     <>
       {/* His flight is fetched only when the button is reached for. */}
-      <ToTop alone={!up} onClick={goUp} onIntent={() => { if (!prefersReducedMotion()) load("fly").catch(() => {}); }} />
+      <ToTop alone={!up} onClick={goUp} onIntent={() => { if (!prefersReducedMotion()) load((nextUp.current ??= anyWay("leave"))).catch(() => {}); }} />
       <Ears music={music} />
       <div className={styles.layer}>
         <button

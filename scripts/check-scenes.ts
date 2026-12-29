@@ -6,7 +6,7 @@ import outlines from "../components/fx/outlines.json";
 import { COME, DANCE_IN, DANCE_OUT, GAZE, gazeAt, GO, LIFT, LIFT_OFF, NOD_OFF, REACTIONS, SCENES, type Scene } from "../components/fx/scenes";
 
 /** Without the pictures that bring him in and take him away. */
-const SPECIAL = ["fly", "teleport", "dance", "doze", "rope"];
+const SPECIAL = ["fly", "teleport", "dance", "doze", "rope", "web", "armor"];
 for (const [name, scene] of Object.entries(SCENES) as [keyof typeof SCENES, Scene][]) {
   assert.ok([...scene.play, scene.still, ...(SPECIAL.includes(name) ? [] : [...COME, ...GO])].every((frame) => Number.isInteger(frame) && frame >= 0 && frame < scene.count), `${name} only shows pictures it has`);
   if (name === "lift") assert.ok(scene.still === scene.count - 1 && LIFT < scene.size.below, "the lift ends with the door up");
@@ -25,4 +25,5 @@ assert.equal(gazeAt(GAZE.x.length - 1, GAZE.y.length - 1, true), SCENES.gaze.cou
 assert.ok(SCENES.fly.play.every((frame) => !LIFT_OFF.includes(frame)), "he takes off once");
 assert.ok([...DANCE_IN, ...DANCE_OUT].every((frame) => frame < SCENES.dance.count) && NOD_OFF.every((frame) => frame < SCENES.doze.count), "he gets in and out of a dance, and nods off");
 assert.equal(gazeAt(3, 2), SCENES.gaze.still, "at rest he looks ahead");
+assert.deepEqual(SCENES.armor, SCENES.fly, "in armour he flies as he does without");
 console.log("scenes ok");

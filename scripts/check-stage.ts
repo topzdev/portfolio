@@ -1,6 +1,6 @@
 // Run with: bun scripts/check-stage.ts
 import assert from "node:assert/strict";
-import { anotherPose, nextPlace, teleports, type Place, type View } from "../components/fx/onStage";
+import { anotherPose, anyWay, nextPlace, teleports, type Place, type View } from "../components/fx/onStage";
 
 const spot = (name: View["name"], clear: number, seen = clear > 0): View => ({ name, clear, seen });
 const ask = (at: Place, more: Partial<Parameters<typeof nextPlace>[0]> = {}) => nextPlace({ at, claimed: false, corner: true, open: false, still: true, spots: [], ...more });
@@ -29,4 +29,8 @@ for (const random of [0, 0.34, 0.5, 0.67, 0.999]) {
   for (const last of [0, 1, 2]) assert.ok([0, 1, 2].includes(anotherPose(last, random)) && anotherPose(last, random) !== last, "another pose every time");
 }
 for (const last of [0, 1, 2]) assert.notEqual(anotherPose(last, 0), anotherPose(last, 0.999), "either of the other two");
+const all = [0, 0.25, 0.5, 0.75];
+assert.deepEqual(all.map((random) => anyWay("visit", random, true)), ["fly", "rope", "armor", "web"], "every way is as likely");
+assert.deepEqual(all.map((random) => anyWay("visit", random, false)), ["fly", "fly", "rope", "rope"], "nothing new before the page has loaded");
+assert.deepEqual([anyWay("teleport", 0.999, true), anyWay("teleport", 0.999, false), anyWay("leave", 0.999, true), anyWay("leave", 0.999, false)], ["portal", "blink", "armor", "fly"]);
 console.log("stage ok");

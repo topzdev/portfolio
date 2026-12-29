@@ -3,6 +3,8 @@ import { BoxGeometry, CylinderGeometry, DirectionalLight, Matrix4, Mesh, MeshBas
 import { FIST, pose, type Pose } from "../components/draft/buildMe";
 import type { Portrait } from "../components/draft/createPortrait";
 import { FRAME, GAZE, LIFT, SCENES } from "../components/fx/scenes";
+import { createArmor } from "./render-me.armor";
+import { createSuit } from "./render-me.suit";
 
 type Spot = [x: number, y: number, z: number];
 type Name = keyof typeof SCENES;
@@ -175,6 +177,7 @@ export function createScenes({ stage, look }: Portrait) {
     bends: HANGING.bends.map((bend, k) => mix(bend, to.bends[k], share)),
     drop: mix(HANGING.drop, to.drop, share),
   });
+  const [suit, armor] = [createSuit(me), createArmor(me)];
   // What he slides down on. The rest of it, over the picture, is in ChatGuy.module.css, in the same colour.
   const rope = new Mesh(new CylinderGeometry(0.02, 0.02, 6, 12), new MeshBasicMaterial({ color: "#b08a57", toneMapped: false }));
   rope.position.set(0.25, 0, 0.26);
@@ -455,6 +458,37 @@ export function createScenes({ stage, look }: Portrait) {
         },
       };
     },
+    // Hangs upside down on a thread, his knees out to the sides, his feet and both hands together at it, and swings a little.
+    web: (i) => {
+      const sway = Math.sin((i / SCENES.web.count) * Math.PI * 2);
+      me.rotation.set(0, 0, Math.PI + sway * 0.03);
+      me.position.set(0, 2.03, 0);
+      const hold = [65, 150, 190, 65, 150, 190, 65, 150, 190, 65, 150, 190, 20, 40, 60, 10];
+      rig.strike([
+        arm(-1, [0.085, 1.0, 0.22], [-0.3, 0.95, 0], [-0.8, -0.3, -0.4], [1, -0.4, 0.4], hold, -16),
+        arm(1, [-0.075, 1.09, 0.18], [0.3, 0.95, 0], [0.8, -0.3, -0.4], [-1, -0.4, 0.4], hold, -16),
+      ]);
+      look(0, 0);
+      return {
+        edge: 0,
+        legs: () => { for (const [end, side] of [["L", -1], ["R", 1]] as const) step(end, { ankle: [side * 0.1, 1.3, 0.06], knee: [side, 0, 0.4], out: 0, hangs: 1 }); },
+      };
+    },
+    // As in `fly`, but once he is in the air he looks at where he goes and not at the sky, so that his face shows in the open helmet, and his knees are bent for the glow under his boots.
+    armor: (i) => {
+      const drawn = act.fly(i, 0, 0, 0);
+      if (i < 3) return drawn;
+      look(-0.2, -0.5);
+      return {
+        ...drawn,
+        legs: () => {
+          drawn.legs!();
+          swing("head", -0.3);
+          for (const end of ["L", "R"]) { swing(`thigh${end}`, 0.35); swing(`shin${end}`, end === "L" ? -1.05 : -0.55); }
+          aim("upperArmR", "foreArmR", [-0.35, 1, 0.1], 1); // clear of his face
+        },
+      };
+    },
   };
 
   // The lights behind him, that draw a line round him.
@@ -471,7 +505,7 @@ export function createScenes({ stage, look }: Portrait) {
     const place = part.skeleton.boneInverses[bone].clone().multiply(part.bindMatrix);
     for (let k = 0; k < position.count; k++) if (skinIndex.getX(k) === bone && skinWeight.getX(k) > 0.99) scalp.push(new Vector3().fromBufferAttribute(position, k).applyMatrix4(place));
   });
-  /** Where his head is in the picture that was just drawn: its middle, as a share of the width, and how many metres its highest point is above the edge. Upside down in `skills` that is its lowest point. */
+  /** Where his head is in the picture that was just drawn: its middle, as a share of the width, and how many metres its highest point is above the edge. Upside down in `skills` and `web` that is its lowest point. */
   const findHead = (name: Name): [x: number, y: number] => {
     const { size } = SCENES[name];
     const point = new Vector3();
@@ -486,7 +520,7 @@ export function createScenes({ stage, look }: Portrait) {
       const { position } = part.geometry.attributes;
       for (let k = 0; k < position.count; k++) { point.fromBufferAttribute(position, k); count(part.matrixWorld); }
     });
-    const y = ((name === "skills" ? low : high) + 1) / 2;
+    const y = ((name === "skills" || name === "web" ? low : high) + 1) / 2;
     return [Number(((left + right) / 4 + 0.5).toFixed(3)), Number((y * (size.above + size.below) - size.below).toFixed(3))];
   };
   /** Leaves picture `i` of a scene on the canvas, and returns where his head is in it. */
@@ -502,7 +536,7 @@ export function createScenes({ stage, look }: Portrait) {
     const { edge, door = edge, legs, shut, frames = 0, begin } = act[name](i, come, beat, busy);
 
     const front = name === "music" ? 0.36 : 0.1;
-    ledge.visible = !["projects", "fly", "corner", "gaze", "antics", "teleport", "dance", "doze", "rope"].includes(name);
+    ledge.visible = !["projects", "fly", "corner", "gaze", "antics", "teleport", "dance", "doze", "rope", "web", "armor"].includes(name);
     rope.visible = name === "rope";
     ledge.position.set(0, name === "skills" || name === "contact" || name === "lift" ? door + 3 : door - 3, front - 0.5);
 
@@ -516,7 +550,7 @@ export function createScenes({ stage, look }: Portrait) {
 
     Math.random = () => 0; // so that the time of his next blink is known: 2.4 seconds on
     time += 10;
-    if (shut !== undefined || begin || name === "fly") {
+    if (shut !== undefined || begin || name === "fly" || name === "armor") {
       const start = Math.ceil((time * 3.2) / Math.PI) * Math.PI / 3.2; // where a pump of his muscles starts
       rig.update(start, true);
       begin?.();
@@ -529,7 +563,12 @@ export function createScenes({ stage, look }: Portrait) {
     }
     Math.random = random;
     legs?.();
-    for (const { light, full } of behind) light.intensity = name === "rope" || (name === "teleport" && i > 2 && i < 6) ? full * 0.1 : name === "dance" || name === "lift" || name === "fly" || name === "teleport" ? full * 0.3 : full; // or they shine on his seat, between his knees
+    // Off first: each puts back what he had on.
+    suit(null);
+    armor(null);
+    if (name === "web") suit(i);
+    if (name === "armor") armor(i);
+    for (const { light, full } of behind) light.intensity = name === "rope" || (name === "teleport" && i > 2 && i < 6) ? full * 0.1 : name === "dance" || name === "lift" || name === "fly" || name === "armor" || name === "web" || name === "teleport" ? full * 0.3 : full; // or they shine on his seat, between his knees
     renderer.render(scene, camera);
     return findHead(name);
   };

@@ -47,6 +47,10 @@ export const SCENES = {
   doze: { size: { width: 1.16, above: 0.98, below: 1.12 }, count: 9, play: [5, 6, 7, 8, 7, 6].flatMap((frame) => hold(frame, 4)), still: 5 },
   /** Down a rope into a section. The rope goes on over the picture (ChatGuy.module.css). */
   rope: { size: { width: 1, above: 2.2, below: 0 }, count: 6, play: run(0, 5), still: 0 },
+  /** Another way down into a section: upside down on a thread, in a suit with its hood pulled up. */
+  web: { size: { width: 1.2, above: 1.6, below: 0 }, count: 6, play: run(0, 5), still: 0 },
+  /** Another way to fly, in flight armour with the faceplate up: picture for picture as in `fly`. */
+  armor: { size: { width: 1.16, above: 2.5, below: 0 }, count: 11, play: run(3, 10), still: 3 },
 } satisfies Record<string, Scene>;
 
 /** Where he looks in the pictures of `gaze`: from the visitor's left to right, and from up to level. The middle of the bottom row is how he stands in the corner. */
