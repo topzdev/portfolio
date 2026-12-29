@@ -903,15 +903,20 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
     keepIn(actor);
   }, [focused, place]);
 
-  // The other pictures only once he is there: nobody waits for them.
+  // The other pictures only once he is there and the page has loaded: nobody waits for them.
   useEffect(() => {
     const actor = me.current;
     if (!up || !actor || prefersReducedMotion()) return;
     let stop: (() => void) | undefined;
     let gone = false;
-    Promise.all((["gaze", "antics"] as const).map(load)).then(() => { if (!gone) stop = live(actor, music, tired); }, () => {});
+    const wake = () => {
+      Promise.all((["gaze", "antics"] as const).map(load)).then(() => { if (!gone) stop = live(actor, music, tired); }, () => {});
+    };
+    if (document.readyState === "complete") wake();
+    else window.addEventListener("load", wake, { once: true });
     return () => {
       gone = true;
+      window.removeEventListener("load", wake);
       stop?.();
     };
   }, [up]);
