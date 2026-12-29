@@ -1,9 +1,12 @@
 import { Color, PerspectiveCamera, Scene, SRGBColorSpace, TextureLoader, WebGLRenderer } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { breathe } from "../breathe";
 import { discard, furnish } from "./furnish";
-import { lightRoom } from "./light";
+import { lightRoomSoon } from "./light";
 import { setLight } from "./rgb";
+import { paintAhead } from "./room";
 import { drawLaptop, drawLock, drawWide } from "./screens";
+import { warmUp } from "./warm";
 
 type Spot = [x: number, y: number, z: number];
 export type View = "all" | "desk" | "pc" | "chair" | "shelf";
@@ -19,19 +22,30 @@ const VIEWS: Record<View, [Spot, Spot]> = {
 
 /** Christian's real desk, at its real size. */
 export async function createSetup(canvas: HTMLCanvasElement) {
+  const painting = paintAhead(); // first, so it is done by the time the room is built
+  const [ceiling, tallPicture, laptopPaper, lock] = await Promise.all(["wide", "tall", "laptop", "phone-lock"].map((name) => new TextureLoader().loadAsync(`/desk/${name}.webp`)));
+  tallPicture.colorSpace = SRGBColorSpace;
+  tallPicture.anisotropy = 8;
+  await breathe(); // here and below: the page can react between the big pieces of work
+
   const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   renderer.debug.checkShaderErrors = process.env.NODE_ENV !== "production"; // reading each shader's log blocks a phone for seconds
   const small = matchMedia("(max-width: 48rem), (pointer: coarse)").matches;
   const scene = new Scene();
   scene.background = new Color("#1a120d");
-  const light = lightRoom(scene, renderer, small);
-
+  await breathe();
+  const light = await lightRoomSoon(scene, renderer, small);
   setLight(null);
+  await breathe();
 
-  const [ceiling, tallPicture, laptopPaper, lock] = await Promise.all(["wide", "tall", "laptop", "phone-lock"].map((name) => new TextureLoader().loadAsync(`/desk/${name}.webp`)));
-  tallPicture.colorSpace = SRGBColorSpace;
-  tallPicture.anisotropy = 8;
-  const items = await furnish(scene, { wide: drawWide(ceiling.image as CanvasImageSource), tall: tallPicture, laptop: drawLaptop(laptopPaper.image as HTMLImageElement), phone: drawLock(lock.image as CanvasImageSource) }, undefined, small);
+  const wideScreen = drawWide(ceiling.image as CanvasImageSource);
+  await breathe();
+  const laptopScreen = drawLaptop(laptopPaper.image as HTMLImageElement);
+  await breathe();
+  const lockScreen = drawLock(lock.image as CanvasImageSource);
+  await breathe();
+  await painting;
+  const items = await furnish(scene, { wide: wideScreen, tall: tallPicture, laptop: laptopScreen, phone: lockScreen }, undefined, small);
   items.sign.stack(false); // side by side: the words of the name start on top of each other
   const { chair, pc, wide, tall, keyboard } = items;
 
@@ -65,13 +79,13 @@ export async function createSetup(canvas: HTMLCanvasElement) {
     renderer.render(scene, camera);
   };
 
-  await renderer.compileAsync(scene, camera); // or the first draw freezes a phone for seconds
-
   return {
     look,
     resize,
     render,
     renderer,
+    /** Wait for this before the first picture, or it freezes a phone for seconds. */
+    ready: (signal: AbortSignal) => warmUp(renderer, scene, camera, signal),
     night: (on: boolean) => { light.night(on); items.window.userData.night(on); },
     power: (on: boolean) => { for (const item of [pc, wide, tall, keyboard]) item.userData.power?.(on); },
     dispose() {

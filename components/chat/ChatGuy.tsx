@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { flushSync } from "react-dom";
 import { usePathname } from "next/navigation";
+import { afterLoad } from "@/components/fx/afterLoad";
 import { anotherPose, anyWay, claimed, lifter, nextPlace, setGuyHere, spots, subscribe, teleports, type Place, type Spot, type Way } from "@/components/fx/onStage";
 import heads from "@/components/fx/heads.json";
 import outlines from "@/components/fx/outlines.json";
@@ -405,8 +406,11 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
   useEffect(() => {
     let gone = false;
     // Also when it fails: the bubble alone works as the button.
-    load("corner").catch(() => {}).then(() => { if (!gone) setReady(true); });
-    return () => { gone = true; };
+    const cancel = afterLoad(() => { load("corner").catch(() => {}).then(() => { if (!gone) setReady(true); }); });
+    return () => {
+      gone = true;
+      cancel();
+    };
   }, []);
 
   /** Where he belongs now. */
@@ -950,14 +954,12 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
     if (!up || !actor || prefersReducedMotion()) return;
     let stop: (() => void) | undefined;
     let gone = false;
-    const wake = () => {
+    const cancel = afterLoad(() => {
       Promise.all((["gaze", "antics"] as const).map(load)).then(() => { if (!gone) stop = live(actor, music, tired); }, () => {});
-    };
-    if (document.readyState === "complete") wake();
-    else window.addEventListener("load", wake, { once: true });
+    });
     return () => {
       gone = true;
-      window.removeEventListener("load", wake);
+      cancel();
       stop?.();
     };
   }, [up]);

@@ -12,3 +12,15 @@ export function breathe(): Promise<void> {
     port2.postMessage(null);
   });
 }
+
+/** Once the browser has time. */
+export function whenIdle(then: () => void) {
+  if ("requestIdleCallback" in window) requestIdleCallback(() => setTimeout(then), { timeout: 2500 }); // out of the idle task, or every breathe() waits as long as idle work
+  else setTimeout(then, 400);
+}
+
+/** Once the page has finished loading. */
+export function whenLoaded(then: () => void, signal: AbortSignal) {
+  if (document.readyState === "complete") then();
+  else window.addEventListener("load", then, { signal, once: true });
+}

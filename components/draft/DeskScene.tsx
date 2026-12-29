@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { preload } from "react-dom";
-import { breathe } from "@/components/draft/breathe";
+import { breathe, whenIdle, whenLoaded } from "@/components/draft/breathe";
 import type { Home, Pick, Progress } from "@/components/draft/setup/home";
 import type { Song } from "@/components/draft/setup/song";
 import styles from "@/components/draft/draft.module.css";
@@ -62,7 +62,8 @@ export function DeskScene({ home, night, listening, loud, song, onLive, onWait, 
     const tell: Progress = (...now) => { if (!signal.aborted) latest.current.onProgress(...now); };
     const announce = () => tell("engine", 0, 1, "Getting the 3D tools"); // the loading bar shows from here
     const start = async () => {
-      if (!drawsFast()) throw new Error("No graphics card to draw it with.");
+      if (!(await drawsFast())) throw new Error("No graphics card to draw it with.");
+      if (signal.aborted) return;
       // Asked for beside the 3D code, not after it. Each has to be asked the way three.js asks, or it comes down twice.
       for (const name of ["wide", "tall", "phone-lock", "phone-start"]) preload(`/desk/${name}.webp`, { as: "image", crossOrigin: "anonymous", fetchPriority: "low" });
       for (const name of ["me", "head"]) preload(`/desk/${name}.glb`, { as: "fetch", crossOrigin: "anonymous", fetchPriority: "low" });
@@ -189,21 +190,13 @@ export function DeskScene({ home, night, listening, loud, song, onLive, onWait, 
         if (!signal.aborted) latest.current.onLive(false);
       });
     };
-    const whenIdle = (then: () => void) => {
-      if ("requestIdleCallback" in window) requestIdleCallback(() => setTimeout(then), { timeout: 2500 }); // out of the idle task, or every breathe() waits as long as idle work
-      else setTimeout(then, 400);
-    };
     const begin = () => {
       if (touched) requestAnimationFrame(() => setTimeout(go)); // the bar is drawn first, so the touch is seen to count
       else whenIdle(go);
     };
-    const whenLoaded = (then: () => void) => {
-      if (document.readyState === "complete") then();
-      else window.addEventListener("load", then, { signal, once: true });
-    };
     if (touched || !window.matchMedia(PHONE).matches) {
       announce();
-      whenLoaded(begin);
+      whenLoaded(begin, signal);
     } else {
       const asked = new AbortController();
       const ask = ({ type, target }: Event) => {
@@ -213,16 +206,18 @@ export function DeskScene({ home, night, listening, loud, song, onLive, onWait, 
         latest.current.onWait(false);
         touched = true;
         announce();
-        whenLoaded(begin);
+        whenLoaded(begin, signal);
       };
       signal.addEventListener("abort", () => asked.abort());
       // No label where the touch would bring no 3D. Finding out would slow the first load, so it waits.
-      whenLoaded(() => whenIdle(() => {
+      whenLoaded(() => whenIdle(async () => {
         if (asked.signal.aborted) return;
-        if (drawsFast()) return latest.current.onWait(true);
+        const fast = await drawsFast();
+        if (asked.signal.aborted) return; // touched in the meantime
+        if (fast) return latest.current.onWait(true);
         asked.abort();
         latest.current.onLive(false);
-      }));
+      }), signal);
       for (const type of ["pointerdown", "touchmove", "scroll", "keydown"]) window.addEventListener(type, ask, { signal: asked.signal, capture: true, passive: true });
     }
 

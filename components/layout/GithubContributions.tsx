@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { afterLoad } from "@/components/fx/afterLoad";
 import { Icon } from "@/components/icons/Icons";
 import { tileGrid } from "./tileGrid";
 
@@ -68,9 +69,12 @@ export function GithubContributions({ username, className }: { username: string;
       }
     }
 
-    void load();
+    const cancel = afterLoad(() => void load());
 
-    return () => controller.abort();
+    return () => {
+      cancel();
+      controller.abort();
+    };
   }, [username]);
 
   const days = state.status === "ready" ? state.days : PLACEHOLDER;

@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { FormattedMessage } from "@/components/chat/FormattedMessage";
 import { Icon } from "@/components/icons/Icons";
 import { useRouter } from "next/navigation";
@@ -63,7 +63,8 @@ export function PortfolioChat({ onClose, className }: { onClose?: () => void; cl
     [closeChat, router],
   );
 
-  useEffect(() => setMessages(loadStoredChatMessages() ?? [WELCOME]), []);
+  // Before the paint, so that the welcome is not seen in place of a saved chat.
+  useLayoutEffect(() => setMessages(loadStoredChatMessages() ?? [WELCOME]), []);
 
   const ready = messages !== null;
   useEffect(() => {
@@ -164,14 +165,15 @@ export function PortfolioChat({ onClose, className }: { onClose?: () => void; cl
     void sendMessage(input);
   };
 
-  const onlyWelcome = messages?.length === 1 && messages[0].id === WELCOME.id;
+  const shown = messages ?? [WELCOME]; // the welcome is in the HTML of /chat, and does not wait for the scripts
+  const onlyWelcome = shown.length === 1 && shown[0].id === WELCOME.id;
   // Six to start with, which fit under the welcome, then two not asked yet under each answer, a new pair each time.
-  const asked = messages?.filter((message) => message.role === "user").map((message) => message.content) ?? [];
+  const asked = shown.filter((message) => message.role === "user").map((message) => message.content);
   const notAsked = CHAT_SUGGESTED_QUESTIONS.filter((question) => !asked.includes(question));
   const turn = (asked.length * 2) % (notAsked.length || 1);
   const suggestions = onlyWelcome
     ? CHAT_SUGGESTED_QUESTIONS.slice(0, 6)
-    : messages?.at(-1)?.role === "assistant"
+    : shown.at(-1)?.role === "assistant"
       ? [...notAsked.slice(turn), ...notAsked.slice(0, turn)].slice(0, 2)
       : [];
 
@@ -185,7 +187,7 @@ export function PortfolioChat({ onClose, className }: { onClose?: () => void; cl
           <span className="block font-extrabold tracking-tight">Ask about Christian</span>
           <span className="block text-sm text-ink-muted">AI assistant, so it can make mistakes</span>
         </p>
-        {messages && !onlyWelcome && !isBusy ? (
+        {!onlyWelcome && !isBusy ? (
           <button
             type="button"
             onClick={() => {
@@ -213,10 +215,10 @@ export function PortfolioChat({ onClose, className }: { onClose?: () => void; cl
           else if (box.scrollTop < lastTop.current) follow.current = false;
           lastTop.current = box.scrollTop;
         }}
-        className="flex-1 space-y-3 overflow-y-auto overscroll-contain p-4 sm:p-5"
+        className={cn("flex-1 space-y-3 overflow-y-auto overscroll-contain p-4 sm:p-5", !messages && "[[data-chatted]_&]:invisible")}
       >
         <div role="log" aria-live="polite" className="space-y-3">
-          {messages?.map((message) =>
+          {shown.map((message) =>
             message.role === "user" ? (
               <p key={message.id} className="ml-auto w-fit max-w-[88%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-action px-4 py-3 text-on-action">
                 {message.content}

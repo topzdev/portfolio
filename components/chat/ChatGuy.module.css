@@ -19,7 +19,7 @@
 }
 
 .me {
-  background: url("/desk/peek-corner.webp") no-repeat;
+  background-repeat: no-repeat; /* the picture comes from ChatGuy.tsx: from here it would load before the page */
 }
 
 /* Ducked, he is all below the bottom of the screen. */

@@ -28,7 +28,7 @@ export function Portrait3D({ className, pose, greet, onLive }: { className?: str
     let seen: IntersectionObserver | undefined;
 
     const start = async () => {
-      if (!drawsFast()) return;
+      if (!(await drawsFast()) || signal.aborted) return;
       const { createPortrait, FULL } = await import("@/components/draft/createPortrait");
       if (signal.aborted) return;
       const portrait = await createPortrait(canvas);

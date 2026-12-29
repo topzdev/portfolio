@@ -22,6 +22,7 @@ export function MoreButton() {
   useEffect(() => {
     const { row, others } = measure();
     const check = () => {
+      if (!button.current) return; // the page was left, and this effect is cleaned up a moment later
       const { others, from, to } = measure();
       const first = others[0]?.getBoundingClientRect(), last = others.at(-1)?.getBoundingClientRect();
       setFits(getComputedStyle(row).flexWrap === "wrap" || !first || !last || last.right - first.left <= to - from + 1);

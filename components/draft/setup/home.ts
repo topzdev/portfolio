@@ -14,13 +14,14 @@ import { picture } from "./kit";
 import { drawLaptop, drawLock, drawStart, musicAt, onSupport, photosAt, socialAt } from "./screens";
 import type { Book } from "./books";
 import { createHighlight } from "./highlight";
-import { lightRoom } from "./light";
+import { lightRoomSoon } from "./light";
 import { setLight } from "./rgb";
 import { prefersReducedMotion } from "@/lib/utils";
 import { createHand } from "./hand";
 import { createSongScreens, MUSIC_ICON, MUSIC_WINDOW, type Song } from "./song";
 import { isKanye } from "./kanye";
 import { COOLING_BOX, paintAhead } from "./room";
+import { warmUp } from "./warm";
 import { WINDOW_BOX } from "./window";
 import type { Free } from "./free";
 import type { Bedroom } from "./bedroom";
@@ -289,7 +290,7 @@ export async function createHome(canvas: HTMLCanvasElement, { small, onPick, onH
   const scene = new Scene();
   scene.background = new Color("#1a120d");
   await breathe();
-  const light = lightRoom(scene, renderer, small);
+  const light = await lightRoomSoon(scene, renderer, small);
   setLight(null);
   const front = new PointLight("#ffd9b0", 0, 4, 1.4); // his face would be black at night without it
   front.position.set(0.35, 1.7, 2.3);
@@ -1240,7 +1241,7 @@ export async function createHome(canvas: HTMLCanvasElement, { small, onPick, onH
         webcamShot.visible = webcamOn;
       }
     },
-    ready: () => renderer.compileAsync(scene, camera),
+    ready: () => warmUp(renderer, scene, camera, stop.signal),
     resize: (width: number, height: number, sharpness: number) => {
       renderer.setPixelRatio(Math.min(devicePixelRatio, sharpness));
       renderer.setSize(width, height, false);

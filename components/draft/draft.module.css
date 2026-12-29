@@ -1849,6 +1849,7 @@
 
 .strip:not([data-tabbing="true"]:focus-within) {
   clip-path: inset(50%);
+  opacity: 0; /* or browsers count it as a jump when the row takes its place where there is no 3D */
 }
 
 .strip button {

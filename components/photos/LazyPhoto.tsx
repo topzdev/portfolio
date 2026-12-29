@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { photoUrl, type PhotoSize } from "@/lib/photoUrl";
 
 /** One clear pixel: keeps the place square until then. */
-const EMPTY = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+export const EMPTY = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
 
 /** Fetched only when it is almost on the screen. The browser's own loading="lazy" already starts a few screens ahead, which is dozens of pictures. */
 export function LazyImage({ src, alt, ...rest }: ComponentProps<"img"> & { src: string; alt: string }) {

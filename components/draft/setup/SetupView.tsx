@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { breathe, whenIdle, whenLoaded } from "@/components/draft/breathe";
 import { drawsFast } from "@/lib/graphics";
 import type { createSetup, View } from "./scene";
 import styles from "./setup.module.css";
@@ -15,21 +16,29 @@ export function SetupView() {
   const [power, setPower] = useState(true);
 
   useEffect(() => {
-    let gone = false;
+    const left = new AbortController();
+    const { signal } = left;
     let stop = () => {};
-    import("./scene").then(async ({ createSetup }) => {
+    const start = async () => {
       const element = canvas.current;
-      if (gone || !element) return;
-      if (!drawsFast()) return setState("failed");
+      if (signal.aborted || !element) return;
+      const fast = await drawsFast();
+      if (signal.aborted) return;
+      if (!fast) return setState("failed");
+      const { createSetup } = await import("./scene");
+      if (signal.aborted) return;
       const made = await createSetup(element);
-      if (gone) return made.dispose();
-      setup.current = made;
+      if (signal.aborted) return made.dispose();
       const fit = () => made.resize(element.clientWidth, element.clientHeight);
-      const watch = new ResizeObserver(fit);
-      watch.observe(element);
       fit();
       made.night(true);
       made.look("all");
+      await breathe();
+      if (!signal.aborted) await made.ready(signal);
+      if (signal.aborted) return made.dispose();
+      setup.current = made;
+      const watch = new ResizeObserver(fit);
+      watch.observe(element);
       made.renderer.setAnimationLoop((time) => made.render(time / 1000));
       stop = () => {
         watch.disconnect();
@@ -38,11 +47,13 @@ export function SetupView() {
         setup.current = null;
       };
       setState("ready");
-    }).catch((error) => {
+    };
+    // As on the Home page: the words and buttons come first.
+    whenLoaded(() => whenIdle(() => start().catch((error) => {
       console.error(error);
-      if (!gone) setState("failed");
-    });
-    return () => { gone = true; stop(); };
+      if (!signal.aborted) setState("failed");
+    })), signal);
+    return () => { left.abort(); stop(); };
   }, []);
 
   return (

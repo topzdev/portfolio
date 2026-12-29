@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as R
 import { Icon } from "@/components/icons/Icons";
 import { Sticker } from "@/components/photos/Decor";
 import styles from "@/components/photos/PhotoMap.module.css";
+import { EMPTY } from "@/components/photos/LazyPhoto";
 import { lastStops, ReplayBar, replayView, StopPhoto, TripLine, useReplay, Vehicle } from "@/components/photos/Replay";
 import { useFullMap } from "@/components/photos/useFullMap";
 import { albums } from "@/lib/data/photos";
@@ -76,6 +77,8 @@ export function PhotoMap({ soon, place, onPlace, children }: Props) {
   const wheel = useRef(false);
 
   const size = frame ?? HOME;
+  /** Also until it is measured: the media query of the picture knows better then. */
+  const wide = !frame || frame.width > 700;
   const still = own ? clampView(own, size) : homeOf(size);
   const view = replay.playing ? replayView(replay, still, size) : still;
   // Stopped on the way, the map stays where it is.
@@ -159,7 +162,7 @@ export function PhotoMap({ soon, place, onPlace, children }: Props) {
     return left < 0 || left > 1 || top < 0 || top > 1 ? null : { left: `${left * 100}%`, top: `${top * 100}%` };
   };
 
-  const pictures = late || (frame && frame.width > 700);
+  const pictures = late || (frame && wide);
   const groups = frame && !replay.playing ? groupPins(pins, view.k, size) : [];
   const grown = growthOf(groups, view.k, size);
 
@@ -244,7 +247,15 @@ export function PhotoMap({ soon, place, onPlace, children }: Props) {
         onPointerLeave={() => (wheel.current = false)}
       >
         <svg viewBox={frame ? `${view.x} ${view.y} ${size.width / scale} ${size.height / scale}` : `${HOME.left} ${HOME.top} ${HOME.width} ${HOME.height}`} preserveAspectRatio="xMaxYMid slice" aria-hidden>
-          {pictures && <image href="/map-asia.webp" x={MAP.left} y={MAP.top} width={MAP.width} height={MAP.height} preserveAspectRatio="none" />}
+          {/* In the HTML, and not an <image>: on a wide screen it is the biggest thing at the top, and does not wait for the script. */}
+          {wide ? (
+            <foreignObject x={MAP.left} y={MAP.top} width={MAP.width} height={MAP.height}>
+              <picture>
+                <source media="(width <= 700px)" srcSet={EMPTY} />
+                <img src="/map-asia.webp" alt="" width={MAP.width} height={MAP.height} draggable={false} className={styles.first} />
+              </picture>
+            </foreignObject>
+          ) : late && <image href="/map-asia.webp" x={MAP.left} y={MAP.top} width={MAP.width} height={MAP.height} preserveAspectRatio="none" />}
           {closer && <image href="/map-philippines.webp" x={DETAIL.left} y={DETAIL.top} width={DETAIL.width} height={DETAIL.height} preserveAspectRatio="none" />}
           <path d={GRID} className={styles.grid} vectorEffect="non-scaling-stroke" />
           <use href="/south-east-asia.svg#map" className={styles.borders} />
