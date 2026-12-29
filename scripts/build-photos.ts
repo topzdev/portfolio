@@ -42,6 +42,7 @@ const PHOTOS: Record<string, [original: string, hide?: Box[], turn?: number]> = 
   "puerto-princesa-4": ["highlights/64-puerto-princesa.jpg"],
   "puerto-princesa-5": ["highlights/66-puerto-princesa.jpg"],
   "puerto-princesa-6": ["highlights/67-puerto-princesa.jpg"],
+  "puerto-princesa-7": ["highlights/65-puerto-princesa.jpg", [[900, 486, 92, 134], [893, 698, 100, 124], [918, 1247, 106, 140], [995, 1380, 106, 135], [908, 1768, 80, 95], [882, 1951, 124, 75], [1010, 1558, 90, 38], [100, 1012, 146, 196]]], // faces, a name, a phone number
   "cebu-2": ["highlights/76-cebu.jpg"],
   "cebu-1": ["highlights/73-cebu.jpg"],
   "cebu-3": ["highlights/77-cebu.jpg", [[1105, 2222, 64, 71]]], // a boy’s face
@@ -62,6 +63,7 @@ const PHOTOS: Record<string, [original: string, hide?: Box[], turn?: number]> = 
   "camiguin-5": ["highlights/41-camiguin.jpg"],
   "camiguin-6": ["highlights/43-camiguin.jpg"],
   "camiguin-7": ["highlights/44-camiguin.jpg"],
+  "camiguin-8": ["highlights/42-camiguin.jpg"],
   "bukidnon-1": ["highlights/26-bukidnon.jpg"],
   "bukidnon-2": ["highlights/21-bukidnon.jpg", [[828, 1698, 80, 32], [692, 1655, 34, 22]]], // van plates
   "bukidnon-3": ["highlights/22-bukidnon.jpg"],
@@ -69,6 +71,7 @@ const PHOTOS: Record<string, [original: string, hide?: Box[], turn?: number]> = 
   "bukidnon-5": ["highlights/24-bukidnon.jpg"],
   "bukidnon-6": ["highlights/25-bukidnon.jpg", [[128, 1281, 126, 52], [128, 1329, 92, 48]]], // stickers on the windshield
   "bukidnon-7": ["highlights/27-bukidnon.jpg"],
+  "bukidnon-8": ["highlights/28-bukidnon.jpg"],
   "cdo-1": ["highlights/36-cdo.jpg"],
   "cdo-2": ["highlights/29-cdo.jpg"],
   "cdo-3": ["highlights/30-cdo.jpg"],

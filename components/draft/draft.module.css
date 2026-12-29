@@ -152,6 +152,13 @@
   object-position: 50% 36%;
 }
 
+/* A narrow phone sees a little more of the right, so my name is clear of the full screen button. The 3D does the same (pose in setup/home.ts). */
+@media (max-aspect-ratio: 147/250) {
+  .still {
+    object-position: 74% 36%;
+  }
+}
+
 @media (min-aspect-ratio: 1/1) and (min-width: 36rem) {
   .still {
     object-position: center;
@@ -253,13 +260,6 @@
   .screenBar svg + b {
     position: absolute;
     clip-path: inset(50%);
-  }
-}
-
-/* Beside the shorter second line of my name. */
-@media (max-width: 47.99rem) and (orientation: portrait) {
-  .wall[data-full="false"] .stage[data-close="false"] .screenBar {
-    top: 8rem;
   }
 }
 
@@ -1938,6 +1938,7 @@
     padding: 0.25rem var(--fade);
     overflow-x: auto;
     overscroll-behavior-x: contain;
+    scroll-padding-inline: var(--fade) 4.25rem; /* the focused button stays clear of the arrow */
     scrollbar-width: none;
     mask-image: linear-gradient(90deg, transparent, #000 var(--fade) calc(100% - var(--fade)), transparent);
     pointer-events: auto; /* a swipe may start between two buttons */
@@ -1946,34 +1947,6 @@
   .controls :is(button, a) {
     flex: none;
   }
-}
-
-/* An arrow over the right end of a row with more to swipe to. It is gone at the end, and never there on a row that fits: that has no scrolling to drive it.
-   An older browser has only the fade. */
-@media (max-width: 63.99rem) {
-  @supports (animation-timeline: scroll(x)) {
-    .controls::after {
-      content: "";
-      position: sticky;
-      right: 0;
-      flex: none;
-      align-self: center;
-      width: 1.75rem;
-      height: 1.75rem;
-      margin-left: -2.25rem;
-      border-radius: 50%;
-      background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d1d1f' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E") center / 1.1rem no-repeat;
-      opacity: 0;
-      pointer-events: none;
-      animation: more linear both;
-      animation-timeline: scroll(x);
-    }
-  }
-}
-
-@keyframes more {
-  0%, 85% { opacity: 1; }
-  100% { opacity: 0; }
 }
 
 .controls :is(button, a) {
@@ -1996,6 +1969,39 @@
 
 .controls :is(button, a):hover {
   background: #07131f;
+}
+
+/* Stays over the right end of a row with more to swipe to, and has a place of its own after the last button. The circle is smaller than what a finger can hit. */
+.controls .more {
+  position: sticky;
+  right: 0;
+  align-self: center;
+  justify-content: flex-end;
+  width: 2.75rem;
+  padding: 0;
+  background: none;
+}
+
+.controls .more:hover {
+  background: none;
+}
+
+.controls .more[hidden] {
+  display: none;
+}
+
+.more svg {
+  width: 2rem;
+  height: 2rem;
+  padding: 0.4rem;
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink);
+  transition: rotate 200ms;
+}
+
+.more[data-ended="true"] svg {
+  rotate: 180deg;
 }
 
 /* On a big screen the icons on the 3D desktop are easy to click. These are then only for the keyboard and screen readers.
@@ -3042,14 +3048,6 @@
 @media (max-aspect-ratio: 1/1) {
   .controls [data-wide-only] {
     display: none;
-  }
-}
-
-/* On an upright phone two and a half of these show at any width, so there is always one to swipe for. */
-@media (max-width: 47.99rem) and (orientation: portrait) {
-  .nearby button {
-    justify-content: center;
-    min-width: 36vw;
   }
 }
 

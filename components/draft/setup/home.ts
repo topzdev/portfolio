@@ -61,7 +61,7 @@ const VIEWS: Partial<Record<View, [[Spot, Spot, number], [Spot, Spot, number]]>>
   pc: [[[0.4, 1.25, 1.05], [0.6, 0.98, 0.05], 34], [[0.42, 1.3, 1.3], [0.68, 0.98, 0.05], 36]],
   laptop: [[[-0.45, 1.12, 0.75], [-0.5, 0.9, 0], 34], [[-0.45, 1.15, 0.9], [-0.55, 0.85, 0], 38]],
   me: [[[-0.1, 1.45, 2.95], [-0.45, 1.17, 0.95], 32], [[-0.2, 1.4, 2.9], [-0.45, 1.08, 0.95], 60]],
-  awards: [[[0.9, 1.2, 1.2], [1.12, 0.9, -0.25], 33], [[0.9, 1.2, 1.4], [1.12, 0.88, -0.25], 38]],
+  awards: [[[0.9, 1.2, 1.2], [1.12, 0.9, -0.25], 33], [[1.03, 1.42, 1.35], [1.2, 0.83, -0.18], 25]],
   desk: [[[0.95, 1.45, 2.1], [0.05, 0.72, 0], 38], [[0.9, 1.5, 2.5], [0, 0.72, 0], 40]],
   bible: READING_VIEW,
   mastery: READING_VIEW,
@@ -634,6 +634,12 @@ export async function createHome(canvas: HTMLCanvasElement, { small, onPick, onH
     aim.from.set(0, 0, (0.16 * down) / tall / 2 / Math.tan((17 * Math.PI) / 180)).applyQuaternion(povTurn).add(aim.to);
     aim.up = 0.5 - (top + tall / 2) / down;
   };
+  /** How far up the shelf goes to stand in the middle between Back and its row of buttons, which an iPhone's toolbar pushes up. */
+  const upShelf = () => {
+    const down = canvas.clientHeight, ask = canvas.closest("section")?.querySelector("form")?.parentElement; // the form itself is not there in the full screen
+    const top = 132, bottom = (ask ? ask.getBoundingClientRect().top - canvas.getBoundingClientRect().top : down) - 68; // the row and the gaps around it
+    return 0.515 - (top + bottom) / 2 / down;
+  };
   let reaching = false; // he flexes with one arm to the sky
   const pose = (view: View) => {
     if (view === "phone") return facePhone();
@@ -641,7 +647,8 @@ export async function createHome(canvas: HTMLCanvasElement, { small, onPick, onH
     const upright = shape < 1;
     aim.aside = upright || view === "home" || view === "computer" || view === "work" || view === "screen" || view === "sulk" ? 0 : ASIDE;
     // On a phone the PC and the laptop sit lower, or my boi on the one and the screen of the other are under the header.
-    aim.up = upright ? (view === "home" ? 0.14 : view === "pc" || view === "laptop" || view === "computer" ? 0.07 : 0.17) : view === "home" ? 0 : view === "screen" || view === "computer" || view === "awards" ? 0.08 : 0.015; // the chips are under these
+    if (upright && view === "home") aim.aside = -0.24 * Math.max(0, 0.588 / shape - 1); // on a narrow phone my name is clear of the full screen button, as in .still in the CSS
+    aim.up = upright ? (view === "home" ? 0.14 : view === "awards" ? upShelf() : view === "pc" || view === "laptop" || view === "computer" ? 0.07 : 0.17) : view === "home" ? 0 : view === "screen" || view === "computer" || view === "awards" ? 0.08 : 0.015; // the chips are under these
     const place = view === wearing ? SONG_VIEW : VIEWS[view];
     if (place) {
       const [from, to] = place[upright ? 1 : 0];
@@ -663,10 +670,10 @@ export async function createHome(canvas: HTMLCanvasElement, { small, onPick, onH
         fov += upright ? 11 : 4;
       }
       const narrow = upright || view === "home" || view === "window" ? Math.min(1, (upright ? TALL : WIDE) / shape) : 1; // close-ups keep their full height on very wide screens; the window would be lost among the desk
-      // The whole computer also has to fit across the narrowest phones.
-      const across = view === "computer" && upright ? TALL / shape : narrow;
+      // The whole computer and the whole shelf also have to fit across the narrowest phones.
+      const across = (view === "computer" || view === "awards") && upright ? TALL / shape : narrow;
       aim.fov = (Math.atan(Math.tan((fov * Math.PI) / 360) * across) * 360) / Math.PI;
-      if (steering && view === "home") aim.up = 0; // no header and no words around it there
+      if (steering && view === "home") aim.up = aim.aside = 0; // no header and no words around it there
       return;
     }
     const box = view === "certificates" ? spreadBox : boxes[view as Thing];

@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { lazy, Suspense, useEffect, useId, useRef, useState, type FocusEvent, type FormEvent, type PointerEvent, type ReactNode } from "react";
+import { Fragment, lazy, Suspense, useEffect, useId, useRef, useState, type FocusEvent, type FormEvent, type PointerEvent, type ReactNode } from "react";
 import { Alexa } from "@/components/draft/Alexa";
 import { DeskCamera } from "@/components/draft/DeskCamera";
 import { DeskGame, type GameHands } from "@/components/draft/DeskGame";
 import { DeskScene } from "@/components/draft/DeskScene";
 import { Hand, HowTo } from "@/components/draft/HowTo";
 import { LeBron } from "@/components/draft/LeBron";
+import { MoreButton } from "@/components/draft/MoreButton";
 import { APPS, CARDS, DRINKS, HEROES, KOFI, LIGHTS, LOOKS, PLAQUES, SCHOOL, STACK, type AppId, type Drink, type Hero, type Look, type Plaque } from "@/components/draft/deskApps";
 import styles from "@/components/draft/draft.module.css";
 import { MusicApp, pulseLight, SongBar, SongList } from "@/components/draft/SongPlayer";
@@ -67,7 +68,7 @@ const MAIN: Thing[] = ["me", "pc", "phone", "laptop", "coffee", "desk", "awards"
 const ON_COMPUTER: Thing[] = ["wide", "wideArm", "tall", "tallArm", "webcam", "clawd", "pc", "speakers", "keyboard", "mouse", "mousepad", "phone", "gamepad", "clock", "echo", "earbuds", "headphones", "wallet", "coffee", "laptop", "figures", "plant", "lights", "awards", "camera"];
 /** These hold several things. In 3D the camera only flies there and each thing gets a button: its card opens when that is pressed. */
 const INSIDE: Partial<Record<View, readonly Thing[]>> = {
-  awards: [...PLAQUES.filter((name) => !SCHOOL.includes(name)), "certificates", "bible", "mastery"],
+  awards: ["bible", "mastery", ...PLAQUES.filter((name) => !SCHOOL.includes(name)), "certificates"],
   certificates: PLAQUES.filter((name) => SCHOOL.includes(name)),
   figures: HEROES,
   bedroom: ["fan", "aircon"],
@@ -520,6 +521,7 @@ export function Desk() {
   const titled = stealing ? null : sold.find(({ line }) => !line); // the title names it, so its shops go beside that
   const lineItem = (line: string) => <Line key={line} line={line} item={sold.find((item) => item.line && line.startsWith(item.line))} />;
   const from = card?.fold?.from ?? card?.lines.length ?? 0; // the lines before it are always open
+  const aboutButton = <button type="button" data-about aria-pressed={about} onClick={() => setAbout(!about)}><Drawing name="about" />{view === "awards" ? "Awards" : `About ${CARDS[view as Thing]?.title.replace("My", "my").replace("School", "the school")}`}</button>;
   const liftButton = live && <button type="button" onClick={lift}>{standing ? "Sit Down" : "Stand Up"}</button>;
 
   return (
@@ -587,20 +589,28 @@ export function Desk() {
                 <a key={name} href={url} target="_blank" rel="noopener" data-on-screen={live} aria-label={`${name} website`}><AppIcon name={name} />{name} ↗</a>
               ))}
               {live && <button type="button" {...warns(on)} onClick={() => power(!on)}><Drawing name="power" />{on ? "Turn the PC off" : "Turn the PC on"}</button>}
+              <MoreButton />
             </div>
           )}
           {view === "computer" && (
             <div className={`${styles.controls} ${styles.apps}`} role="group" aria-label="Things on my computer desk">
               {ON_COMPUTER.map((name) => <button key={name} type="button" data-chip={name} data-wide-only={name === "camera" || undefined} onClick={() => open(name)}><Drawing name={name} />{CARDS[name].title}</button>)}
+              <MoreButton />
             </div>
           )}
           {inside && (
             <div key={view} className={`${styles.controls} ${styles.apps}`} role="group" aria-label={CARDS[view as Thing].title}>
-              {inside.map((name) => <button key={name} type="button" data-chip={name} onClick={() => open(name)}><Drawing name={name} />{CARDS[name].title}</button>)}
+              {inside.map((name) => (
+                <Fragment key={name}>
+                  <button type="button" data-chip={name} onClick={() => open(name)}><Drawing name={name} />{CARDS[name].title}</button>
+                  {view === "awards" && name === "mastery" && aboutButton}
+                </Fragment>
+              ))}
               {view === "window" && <button type="button" onClick={() => slide(!curtain)}><Drawing name="curtain" />{curtain ? "Close curtain" : "Open curtain"}</button>}
               {view === "window" && <button type="button" onClick={() => open("bedroom")}><Drawing name="bedroom" />See my bedroom</button>}
               {view === "bedroom" && <button type="button" {...warns(resolvedTheme === "light")} onClick={toggleTheme}><Drawing name="lights" />{resolvedTheme === "dark" ? "Room lights on" : "Room lights off"}</button>}
-              <button type="button" data-about aria-pressed={about} onClick={() => setAbout(!about)}><Drawing name="about" />{view === "awards" ? "All my awards" : `About ${CARDS[view as Thing].title.replace("My", "my").replace("School", "the school")}`}</button>
+              {view !== "awards" && aboutButton}
+              <MoreButton />
             </div>
           )}
           {waiting && view === "home" && <p className={styles.invite}><svg viewBox="0 0 24 24" aria-hidden><Hand /></svg>Tap or swipe for 3D</p>}
@@ -611,6 +621,7 @@ export function Desk() {
               <button type="button" data-thing="awards" aria-label="My Shelf" onClick={() => open("awards")}><Drawing name="awards" />Shelf</button>
               <button type="button" data-thing="window" aria-label="My Window" onClick={() => open("window")}><Drawing name="window" />Window</button>
               <button type="button" onClick={lift}><Drawing name={standing ? "sit" : "stand"} />{standing ? "Sit Down" : "Stand Up"}</button>
+              <MoreButton />
             </div>
           )}
           {view === "home" && !card && (

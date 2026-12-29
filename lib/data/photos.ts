@@ -51,6 +51,7 @@ export const albums: Album[] = [
     { file: "puerto-princesa-4", alt: "Burgers and fries on paper printed like a newspaper" },
     { file: "puerto-princesa-5", alt: "The Ugong Rock Adventures sign above pink and green plants" },
     { file: "puerto-princesa-6", alt: "Rough cave rock in a strip of daylight" },
+    { file: "puerto-princesa-7", alt: "Joke posters and notices on the wall of a burger place" },
   ] },
   { place: "Cebu", lat: 10.32, lng: 123.89, photos: [
     { file: "cebu-2", alt: "Clear turquoise water and a bamboo pier at Sumilon Island" },
@@ -75,6 +76,7 @@ export const albums: Album[] = [
     { file: "camiguin-5", alt: "A blue snorkel mask and fins on dark sand by the waves" },
     { file: "camiguin-6", alt: "A path between mossy walls under tall trees" },
     { file: "camiguin-7", alt: "A painted map of Camiguin island" },
+    { file: "camiguin-8", alt: "A souvenir stall with key rings, wood carvings and a misspelled sign" },
   ] },
   { place: "Bukidnon", lat: 8.37, lng: 124.86, photos: [
     { file: "bukidnon-1", alt: "Green mountain ridges in the sun under a deep blue sky" },
@@ -84,6 +86,7 @@ export const albums: Album[] = [
     { file: "bukidnon-5", alt: "Beef with rice, salad and fruit next to an action camera" },
     { file: "bukidnon-6", alt: "Me sitting on the roof of a parked red car, with mountains behind" },
     { file: "bukidnon-7", alt: "Green mountains behind a big tree and a pond" },
+    { file: "bukidnon-8", alt: "Me with my head down on a toilet in a bamboo hut, with a view of the valley" },
   ] },
   { place: "Cagayan de Oro", lat: 8.48, lng: 124.65, photos: [
     { file: "cdo-1", alt: "A giant statue of Jesus above a garden, with the words Jesus I trust in you" },

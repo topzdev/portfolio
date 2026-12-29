@@ -1,6 +1,7 @@
 "use client";
 
 import { Children, cloneElement, useEffect, useRef, useState, type KeyboardEvent as KeyPress, type ReactElement, type ReactNode } from "react";
+import { MoreButton } from "@/components/draft/MoreButton";
 import styles from "@/components/draft/draft.module.css";
 import { prefersReducedMotion } from "@/lib/utils";
 
@@ -78,7 +79,7 @@ export function ThingRow({ still, home, children }: { still: boolean; home: bool
         {still ? items : items.map((item, index) => cloneElement(item, { tabIndex: index === at ? 0 : -1 }))}
       </div>
       {!still && <span aria-hidden>{at + 1} of {items.length}</span>}
-      {!still && arrow(1)}
+      {still ? <MoreButton /> : arrow(1)}
     </div>
   );
 }
