@@ -35,7 +35,7 @@ export function Lifter() {
             <div ref={me} aria-hidden className={styles.me}>
               {/* Decoded with the rest, or Safari can leave him out while it does. */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={loaded ? "/desk/peek-lift.webp" : undefined} alt="" loading="lazy" decoding="sync" className={styles.sheet} />
+              <img src={loaded ? `/desk/peek-lift.webp?v=${process.env.NEXT_PUBLIC_PICTURES}` : undefined} alt="" loading="lazy" decoding="sync" className={styles.sheet} />
               {/* Only for pointers, and not focused. */}
               <button type="button" tabIndex={-1} onMouseDown={(event) => event.preventDefault()} onClick={openChat} className={styles.touch} style={{ clipPath: outlines.lift }} />
             </div>
