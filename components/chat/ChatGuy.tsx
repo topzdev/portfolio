@@ -69,7 +69,7 @@ function onSideOf(at: number, areas: number[]) {
   return near.reduce((best, i) => (areas[i] < areas[best] ? i : best));
 }
 
-const sheetOf = (name: Sheet) => `/desk/peek-${name}.webp`;
+const sheetOf = (name: Sheet) => `/desk/peek-${name}.webp?v=${process.env.NEXT_PUBLIC_PICTURES}`;
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 const between = (from: number, to: number) => from + Math.random() * (to - from);
 const pictures = new Map<Sheet, { picture: HTMLImageElement; there: Promise<void> }>(); // kept, so that each is unpacked once and not every time he is back
