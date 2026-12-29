@@ -1,72 +1,163 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import { Icon } from "@/components/icons/Icons";
-import { LazyPhoto } from "@/components/photos/LazyPhoto";
 import styles from "@/components/photos/PhotoMap.module.css";
-import { PhotoViewer } from "@/components/photos/PhotoViewer";
+import { lastStops, ReplayBar, replayView, StopPhoto, TripLine, useReplay, Vehicle } from "@/components/photos/Replay";
+import scrapbook from "@/components/photos/Scrapbook.module.css";
 import { albums } from "@/lib/data/photos";
-import { clampView, fitGroup, groupPins, MAP, MAX_ZOOM, pinsOf, WHOLE, zoomAt, type View } from "@/lib/photoMap";
+import { projectPH } from "@/lib/data/philippinesMap";
+import { clampView, CLOSE, DETAIL, fitGroup, groupPins, growthOf, HOME, homeOf, MAP, MAX_ZOOM, middleOf, pinsOf, scaleOf, zoomAt, type Frame, type View } from "@/lib/photoMap";
 import { photoUrl } from "@/lib/photoUrl";
-import { endHold, prefersReducedMotion } from "@/lib/utils";
+import { cn, prefersReducedMotion } from "@/lib/utils";
 
-const { width: W, height: H } = MAP;
 const pins = pinsOf(albums);
+/** The middle of the Philippines. */
+const MIDDLE = projectPH(11.8, 122.8);
+/** Printed on the map: seas always, countries from far away and islands closer by. */
+const NAMES = [
+  { name: "West Philippine Sea", lat: 17, lng: 116.6, sea: true },
+  { name: "Philippine Sea", lat: 12.4, lng: 128.4, sea: true },
+  { name: "Sulu Sea", lat: 8.4, lng: 120.4, sea: true, near: true },
+  { name: "Celebes Sea", lat: 3.6, lng: 122.4, sea: true },
+  { name: "Philippines", lat: 14.2, lng: 126.8, mine: true },
+  { name: "China", lat: 23.6, lng: 109 },
+  { name: "Thailand", lat: 16.6, lng: 101.6 },
+  { name: "Vietnam", lat: 9.2, lng: 109.8 },
+  { name: "Malaysia", lat: 3.2, lng: 113.9 },
+  { name: "Indonesia", lat: -1.2, lng: 113.4 },
+  { name: "Luzon", lat: 17.2, lng: 121.3, near: true },
+  { name: "Palawan", lat: 9.1, lng: 118.1, near: true },
+  { name: "Mindanao", lat: 7.6, lng: 124.9, near: true },
+].map((one) => ({ ...one, ...projectPH(one.lat, one.lng) }));
+/** Drawn on the map like on an old sea chart. The plane is on its way from Manila to Hong Kong. */
+const DRAWINGS = [
+  { name: "ship", x: -165, y: 20, width: 92 },
+  { name: "bangka", x: -120, y: 318, width: 84 },
+  { name: "whaleshark", x: 222, y: 12, width: 92 },
+  { name: "turtle", x: 118, y: 372, width: 42 },
+  { name: "plane", x: 14, y: 22, width: 62, turn: -28 },
+];
+const FLIGHT = "M130 205Q110 60-70-33";
+/** A line every five degrees. */
+const GRID = [90, 95, 100, 105, 110, 115, 120, 125, 130, 135].map((lng) => `M${projectPH(0, lng).x} ${MAP.top}v${MAP.height}`).join("") + [25, 20, 15, 10, 5, 0].map((lat) => `M${MAP.left} ${projectPH(lat, 0).y}h${MAP.width}`).join("");
 const count = (photos: number) => `${photos} ${photos === 1 ? "photo" : "photos"}`;
 
-/** A map with my photos and the places I want to see (`soon`), the list of places with `children` under it, and the photos of the chosen place. */
-export function PhotoMap({ soon, children }: { soon: { place: string; lat: number; lng: number }[]; children: ReactNode }) {
-  const [view, setView] = useState(WHOLE);
-  const [width, setWidth] = useState(340);
-  const [place, setPlace] = useState(albums[0].place);
-  const [open, setOpen] = useState<number | null>(null);
+type Props = { soon: { place: string; lat: number; lng: number }[]; place: string | null; onPlace: (place: string) => void };
+
+/** An old paper map to move around in, with my photos and the places I want to see (`soon`). It can also play my trips. */
+export function PhotoMap({ soon, place, onPlace }: Props) {
+  /** Null is how the map opens. */
+  const [own, setOwn] = useState<View | null>(null);
+  /** Null until it is measured: the server does not know the screen. */
+  const [frame, setFrame] = useState<Frame | null>(null);
+  const [closer, setCloser] = useState(false);
+  /** On a phone the map is under the photos at the top of the page, so its pictures wait for those. */
+  const [late, setLate] = useState(false);
+  const replay = useReplay();
+  const { stop } = replay;
   const map = useRef<HTMLDivElement>(null);
-  const heading = useRef<HTMLHeadingElement>(null);
-  const frame = useRef(0);
+  const gliding = useRef(0);
   const fingers = useRef(new Map<number, { x: number; y: number }>());
   const moved = useRef(false);
+  /** The wheel scrolls the page, until the map is clicked. */
+  const wheel = useRef(false);
 
-  const photos = useMemo(() => albums.find((album) => album.place === place)!.photos.map((photo) => ({ ...photo, place })), [place]);
+  const size = frame ?? HOME;
+  const still = own ? clampView(own, size) : homeOf(size);
+  const view = replay.playing ? replayView(replay, still, size) : still;
+  // Stopped on the way, the map stays where it is.
+  const [travelling, setTravelling] = useState(false);
+  if (travelling !== replay.playing) {
+    setTravelling(replay.playing);
+    if (!replay.playing) setOwn(replayView(replay, still, size));
+  }
+  const scale = scaleOf(size, view.k);
+  const close = view.k >= CLOSE;
 
   useEffect(() => {
     const box = map.current!;
-    const observer = new ResizeObserver(([{ contentRect }]) => setWidth(contentRect.width));
+    const observer = new ResizeObserver(([{ contentRect: { width, height } }]) => setFrame({ width, height }));
     observer.observe(box);
     // React's own listeners are passive. Two fingers, or a pinch on a trackpad, zoom the map and not the page.
     const onTouch = (event: TouchEvent) => {
       if (event.touches.length > 1 && event.cancelable) event.preventDefault();
     };
     const onWheel = (event: WheelEvent) => {
-      if (!event.ctrlKey) return;
+      if (!event.ctrlKey && !wheel.current) return;
       event.preventDefault();
-      cancelAnimationFrame(frame.current);
-      setView((now) => zoomAt(now, now.k * Math.exp(-event.deltaY / 100), pointOn(now, event.clientX, event.clientY)));
+      cancelAnimationFrame(gliding.current);
+      stop();
+      const lines = event.deltaMode ? 33 : 1; // Firefox counts a mouse wheel in lines
+      const speed = event.ctrlKey ? 100 : 400;
+      change((now, frame) => zoomAt(now, now.k * Math.exp((-event.deltaY * lines) / speed), frame, pointOn(now, frame, event.clientX, event.clientY)));
     };
     box.addEventListener("touchmove", onTouch, { passive: false });
     box.addEventListener("wheel", onWheel, { passive: false });
     return () => {
       observer.disconnect();
-      cancelAnimationFrame(frame.current);
+      cancelAnimationFrame(gliding.current);
       box.removeEventListener("touchmove", onTouch);
       box.removeEventListener("wheel", onWheel);
     };
+  }, [stop]);
+
+  useEffect(() => {
+    const onLoad = () => setLate(true);
+    if (document.readyState === "complete") onLoad();
+    else window.addEventListener("load", onLoad);
+    return () => window.removeEventListener("load", onLoad);
   }, []);
 
+  // Without a list: it always plays with the newest view. The button is at the top of the page.
+  useEffect(() => {
+    const onPlay = () => {
+      map.current!.scrollIntoView({ block: "center", behavior: prefersReducedMotion() ? "instant" : "smooth" });
+      play();
+    };
+    window.addEventListener("play-trips", onPlay);
+    return () => window.removeEventListener("play-trips", onPlay);
+  });
+
+  // After the last stop: all of it once more.
+  useEffect(() => {
+    if (replay.phase === "done") glide(null);
+  }, [replay.phase]); // eslint-disable-line react-hooks/exhaustive-deps -- once, from where it ended
+
+  // My trips don't go on behind an open place.
+  useEffect(() => {
+    if (place) stop();
+  }, [place, stop]);
+
+  const change = (to: (now: View, frame: Frame) => View) => {
+    const { clientWidth: width, clientHeight: height } = map.current!;
+    const frame = { width, height };
+    setOwn((now) => to(now ? clampView(now, frame) : homeOf(frame), frame));
+  };
+
   /** A point of the screen, on the map. */
-  const pointOn = ({ k, x, y }: View, clientX: number, clientY: number) => {
+  const pointOn = ({ k, x, y }: View, frame: Frame, clientX: number, clientY: number) => {
     const box = map.current!.getBoundingClientRect();
-    return { x: x + ((clientX - box.left) / box.width) * (W / k), y: y + ((clientY - box.top) / box.height) * (H / k) };
+    return { x: x + (clientX - box.left) / scaleOf(frame, k), y: y + (clientY - box.top) / scaleOf(frame, k) };
   };
 
   /** Where a point of the map is in the frame, if it is in it. */
   const where = ({ x, y }: { x: number; y: number }) => {
-    const [left, top] = [((x - view.x) * view.k) / W, ((y - view.y) * view.k) / H];
+    const [left, top] = [((x - view.x) * scale) / size.width, ((y - view.y) * scale) / size.height];
     return left < 0 || left > 1 || top < 0 || top > 1 ? null : { left: `${left * 100}%`, top: `${top * 100}%` };
   };
 
-  const glide = (to: View) => {
-    cancelAnimationFrame(frame.current);
-    if (prefersReducedMotion()) return setView(to);
+  const groups = frame && !replay.playing ? groupPins(pins, view.k, size) : [];
+  const grown = growthOf(groups, view.k, size);
+
+  // The close map is fetched with the first look closer, and then stays.
+  if (!closer && view.k > 1.05) setCloser(true);
+
+  /** To null: back to how it opened. */
+  const glide = (goal: View | null) => {
+    cancelAnimationFrame(gliding.current);
+    if (prefersReducedMotion()) return setOwn(goal);
+    const to = goal ?? homeOf(size);
     const start = performance.now();
     const step = (time: number) => {
       const t = Math.min(1, Math.max(0, time - start) / 350);
@@ -74,16 +165,25 @@ export function PhotoMap({ soon, children }: { soon: { place: string; lat: numbe
       const k = view.k * (to.k / view.k) ** part;
       // The corner moves along with the size of what is shown, so the way there is straight.
       const way = to.k === view.k ? part : (1 / view.k - 1 / k) / (1 / view.k - 1 / to.k);
-      setView(t === 1 ? to : clampView({ k, x: view.x + (to.x - view.x) * way, y: view.y + (to.y - view.y) * way }));
-      if (t < 1) frame.current = requestAnimationFrame(step);
+      setOwn(t === 1 ? goal : clampView({ k, x: view.x + (to.x - view.x) * way, y: view.y + (to.y - view.y) * way }, size));
+      if (t < 1) gliding.current = requestAnimationFrame(step);
     };
-    frame.current = requestAnimationFrame(step);
+    gliding.current = requestAnimationFrame(step);
   };
-  // The middle of the whole map is sea, so closer from there is the Philippines.
-  const zoomBy = (times: number) => glide(times > 1 && groupPins(pins, view.k, width).length === 1 ? fitGroup(pins) : zoomAt(view, view.k * times, { x: view.x + W / view.k / 2, y: view.y + H / view.k / 2 }));
+  const zoomBy = (times: number) => {
+    const middle = { x: view.x + size.width / scale / 2, y: view.y + size.height / scale / 2 };
+    // The middle of what it opens with is sea, so closer from there is the Philippines.
+    glide(zoomAt(view, view.k * times, size, own ? middle : MIDDLE, middle));
+  };
+  const play = () => {
+    cancelAnimationFrame(gliding.current);
+    replay.start();
+  };
 
   const onPointerDown = ({ pointerId, clientX, clientY, button, isPrimary }: ReactPointerEvent) => {
+    stop();
     if (button) return;
+    wheel.current = true;
     // A first finger starts over: a pin that went away under a finger may have kept its end to itself.
     if (isPrimary) {
       fingers.current.clear();
@@ -99,110 +199,113 @@ export function PhotoMap({ soon, children }: { soon: { place: string; lat: numbe
     if (!moved.current && Math.hypot(clientX - before.x, clientY - before.y) < 6) return;
     moved.current = true;
     if (!map.current!.hasPointerCapture(pointerId)) map.current!.setPointerCapture(pointerId);
-    cancelAnimationFrame(frame.current);
+    cancelAnimationFrame(gliding.current);
     const other = [...all].find(([id]) => id !== pointerId)?.[1];
     all.set(pointerId, { x: clientX, y: clientY });
-    setView((now) => {
-      const [from, to] = [pointOn(now, before.x, before.y), pointOn(now, clientX, clientY)];
-      if (!other) return clampView({ ...now, x: now.x + from.x - to.x, y: now.y + from.y - to.y });
-      const still = pointOn(now, other.x, other.y);
+    change((now, frame) => {
+      const [from, to] = [pointOn(now, frame, before.x, before.y), pointOn(now, frame, clientX, clientY)];
+      if (!other) return clampView({ ...now, x: now.x + from.x - to.x, y: now.y + from.y - to.y }, frame);
+      const still = pointOn(now, frame, other.x, other.y);
       const [was, is] = [Math.hypot(from.x - still.x, from.y - still.y), Math.hypot(to.x - still.x, to.y - still.y)];
       const middle = (a: typeof still) => ({ x: (a.x + still.x) / 2, y: (a.y + still.y) / 2 });
-      return zoomAt(now, now.k * (is / Math.max(was, 0.01)), middle(from), middle(to));
+      return zoomAt(now, now.k * (is / Math.max(was, 0.01)), frame, middle(from), middle(to));
     });
   };
   const onPointerEnd = ({ pointerId }: ReactPointerEvent) => void fingers.current.delete(pointerId);
 
-  const show = (name: string) => {
-    setPlace(name);
-    endHold();
-    // Once the photos of the new place are there. Focus tells a screen reader, scrolling shows it on a phone.
-    requestAnimationFrame(() => {
-      const title = heading.current!;
-      title.focus({ preventScroll: true });
-      const { top } = title.getBoundingClientRect();
-      if (top < 80 || top > window.innerHeight * 0.6) title.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth" });
-    });
-  };
-
   return (
-    <div className={styles.layout}>
-      <div className={styles.side}>
-        <div
-          ref={map}
-          role="group"
-          aria-label="Map of South East Asia with my photos"
-          className={styles.map}
-          data-zoomed={view.k > 1 || undefined}
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerEnd}
-          onPointerCancel={onPointerEnd}
-        >
-          <svg viewBox={`${view.x} ${view.y} ${W / view.k} ${H / view.k}`} aria-hidden>
-            <use href="/south-east-asia.svg#map" className={styles.land} />
-            <use href="/philippines.svg#map" />
-          </svg>
-          {pinsOf(soon).map(({ place, x, y }) => {
-            const at = where({ x, y });
-            return at && <p key={place} className={styles.soon} style={at}>{place} <small>Soon here</small></p>;
-          })}
-          {groupPins(pins, view.k, width).map((group) => {
-            const [first] = group;
-            const at = where({ x: group.reduce((sum, pin) => sum + pin.x, 0) / group.length, y: group.reduce((sum, pin) => sum + pin.y, 0) / group.length });
-            if (!at) return null;
-            const total = group.reduce((sum, pin) => sum + pin.photos.length, 0);
-            const alone = group.length === 1;
-            const chosen = group.some((pin) => pin.place === place);
-            return (
-              <button
-                key={first.place}
-                type="button"
-                className={styles.pin}
-                data-group={!alone || undefined}
-                data-chosen={chosen || undefined}
-                aria-pressed={alone ? chosen : undefined}
-                aria-label={alone ? `${first.place}, ${count(total)}` : `Zoom in on ${group.length === pins.length ? "the Philippines" : group.map((pin) => pin.place).join(", ")}, ${count(total)}`}
-                style={at}
-                onClick={() => (alone ? show(first.place) : glide(fitGroup(group)))}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={photoUrl(first.photos[0].file, "square")} alt="" width={240} height={240} draggable={false} />
-                <span>{total}</span>
-              </button>
-            );
-          })}
-          <div className={styles.zoom} onPointerDown={(event) => event.stopPropagation()}>
+    <div className={styles.sheet}>
+      <h2 className="sr-only">Where I’ve been</h2>
+      <div
+        ref={map}
+        role="group"
+        aria-label="Map of South East Asia with my photos"
+        data-fixed
+        className={styles.map}
+        data-zoomed={view.k > 1 || undefined}
+        data-travelling={replay.playing || undefined}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerEnd}
+        onPointerCancel={onPointerEnd}
+        onPointerLeave={() => (wheel.current = false)}
+      >
+        <svg viewBox={frame ? `${view.x} ${view.y} ${size.width / scale} ${size.height / scale}` : `${HOME.left} ${HOME.top} ${HOME.width} ${HOME.height}`} preserveAspectRatio="xMaxYMid slice" aria-hidden>
+          {(late || (frame && frame.width > 700)) && <image href="/map-asia.webp" x={MAP.left} y={MAP.top} width={MAP.width} height={MAP.height} preserveAspectRatio="none" />}
+          {closer && <image href="/map-philippines.webp" x={DETAIL.left} y={DETAIL.top} width={DETAIL.width} height={DETAIL.height} preserveAspectRatio="none" />}
+          <path d={GRID} className={styles.grid} vectorEffect="non-scaling-stroke" />
+          <use href="/south-east-asia.svg#map" className={styles.borders} />
+          <use href="/philippines.svg#map" className={styles.coast} />
+          <path d={FLIGHT} className={styles.flight} vectorEffect="non-scaling-stroke" />
+          {late && DRAWINGS.map(({ name, x, y, width, turn }) => (
+            <image key={name} href={`/scrapbook/map-${name}.webp`} width={width} height={width} transform={turn ? `translate(${x + width} ${y}) scale(-1 1) rotate(${turn} ${width / 2} ${width / 2})` : `translate(${x} ${y})`} />
+          ))}
+          {NAMES.map(({ name, x, y, sea, near, mine }) => (!!near === close || (sea && !near)) && (
+            <text key={name} x={x} y={y} data-sea={sea} data-mine={mine} className={styles.name} style={{ fontSize: `${(mine ? Math.max(13, size.width / 50) : sea ? Math.max(13, size.width / 85) : Math.max(12, size.width / 75)) / scale}px` }}>
+              {(sea ? name.split(" ") : [name]).map((line, i) => <tspan key={line} x={x} dy={i && "1.15em"}>{line}</tspan>)}
+            </text>
+          ))}
+          {/* Folded and carried around for years: a part of the map, so it moves and grows with it. */}
+          {(late || (frame && frame.width > 700)) && <image href="/map-folds.webp" x={MAP.left} y={MAP.top} width={MAP.width} height={MAP.height} preserveAspectRatio="none" className={styles.folds} />}
+          <TripLine {...replay} />
+        </svg>
+        <Compass />
+        {frame && pinsOf(soon).map(({ place, x, y }) => {
+          const at = where({ x, y });
+          return at && <p key={place} className={styles.soon} data-under={parseFloat(at.top) < 9 || undefined} style={at}>{place} <small>Soon here</small></p>;
+        })}
+        {groups.map((group, i) => {
+          const [first] = group;
+          const at = where(middleOf(group));
+          if (!at) return null;
+          const total = group.reduce((sum, pin) => sum + pin.photos.length, 0);
+          const alone = group.length === 1;
+          return (
+            <button
+              key={first.place}
+              type="button"
+              className={styles.pin}
+              data-group={!alone || undefined}
+              aria-haspopup={alone ? "dialog" : undefined}
+              aria-label={alone ? `${first.place}, ${count(total)}` : `Zoom in on ${group.length} places: ${group.map((pin) => pin.place).join(", ")}, ${count(total)}`}
+              title={alone ? first.place : undefined}
+              style={{ ...at, "--grow": grown[i], rotate: `${(first.place.length % 5) * 2 - 4}deg` } as CSSProperties}
+              onClick={() => (alone ? onPlace(first.place) : glide(fitGroup(group, size)))}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={photoUrl(first.photos[0].file, "square")} alt="" width={240} height={240} draggable={false} />
+              <span>{total}</span>
+            </button>
+          );
+        })}
+        {replay.playing && lastStops(replay).map(({ cover, i, spot }) => {
+          const at = where(spot);
+          return at && <StopPhoto key={i} cover={cover} i={i} at={at} />;
+        })}
+        {replay.playing && <Vehicle replay={replay} where={where} />}
+        {/* A press on these is not one on the map. */}
+        <div className={styles.tools} onPointerDown={(event) => event.stopPropagation()}>
+          <ReplayBar replay={replay} onPlay={play} />
+          <div className={styles.zoom} onClick={stop}>
             <button type="button" aria-label="Zoom in" aria-disabled={view.k >= MAX_ZOOM} onClick={() => zoomBy(2)}><Icon name="plus" /></button>
             <button type="button" aria-label="Zoom out" aria-disabled={view.k <= 1} onClick={() => zoomBy(0.5)}><Icon name="minus" /></button>
-            <button type="button" aria-label="Show the whole map" aria-disabled={view.k <= 1} onClick={() => glide(WHOLE)}><Icon name="shrink" /></button>
+            <button type="button" aria-label="Show the whole map" aria-disabled={!own} onClick={() => glide(null)}><Icon name="shrink" /></button>
           </div>
         </div>
       </div>
-
-      <div className="min-w-0">
-        <ul aria-label="Places" className={styles.places}>
-          {albums.map((album) => (
-            <li key={album.place}>
-              <button type="button" aria-pressed={album.place === place} onClick={() => show(album.place)}>
-                {album.place} <span>{album.photos.length}<span className="sr-only"> {album.photos.length === 1 ? "photo" : "photos"}</span></span>
-              </button>
-            </li>
-          ))}
-        </ul>
-        {children}
-        <h2 ref={heading} tabIndex={-1} className={styles.title}>{place} <span>{count(photos.length)}</span></h2>
-        <ul className={styles.grid}>
-          {photos.map(({ file, alt }, i) => (
-            <li key={file}>
-              <button type="button" aria-haspopup="dialog" onClick={() => setOpen(i)}>
-                <LazyPhoto file={file} alt={alt} />
-              </button>
-            </li>
-          ))}
-        </ul>
-      </div>
-      {open !== null && <PhotoViewer photos={photos} first={open} onClose={() => setOpen(null)} />}
+      <p className={styles.credit}><span>Tap a photo to see the rest of that place. <span className={styles.mouse}>Drag the map to move it. Click it once, then scroll to zoom.</span></span> <span>Mountains and seas: Mapzen, USGS, NASA, NOAA</span></p>
     </div>
+  );
+}
+
+function Compass() {
+  return (
+    <svg viewBox="-50 -50 100 100" className={styles.compass} aria-hidden>
+      <circle r="30" />
+      <circle r="26" />
+      <path d="M0-40 6-6 40 0 6 6 0 40-6 6-40 0-6-6Z" />
+      <path className={styles.half} d="M0-40V0L6-6ZM40 0H0L6 6ZM0 40V0L-6 6ZM-40 0H0L-6-6Z" />
+      <text y="-42">N</text>
+    </svg>
   );
 }

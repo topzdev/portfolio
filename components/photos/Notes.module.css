@@ -1,0 +1,350 @@
+/* "The rest of me": on a phone the notes come first, on a computer the story is on the left of them. */
+.board {
+  display: grid;
+  gap: 2.5rem;
+  margin-top: 2.25rem;
+}
+
+/* Holds a paper and the stickers on its edges. Not a layer of its own, or a dragged sticker would go under the next paper. */
+.spot {
+  position: relative;
+  min-width: 0;
+}
+
+.spot:nth-child(odd) > :first-child {
+  rotate: -1.3deg;
+}
+
+.spot:nth-child(even) > :first-child {
+  rotate: 1.2deg;
+}
+
+/* Only where the papers have gaps for them. */
+.roomy.roomy,
+.beside.beside {
+  display: none;
+}
+
+.laptop {
+  top: 44%;
+  right: -1rem;
+  width: clamp(4.25rem, 11vw, 7rem);
+  rotate: -7deg;
+}
+
+.notes,
+.prints {
+  position: relative;
+  display: grid;
+  gap: 2.25rem 1.1rem;
+}
+
+.prints {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* A print of its own, without a frame. */
+.booth {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: 15rem;
+}
+
+.booth img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 930 / 1424;
+  border-radius: 0.15rem;
+  box-shadow: var(--paper-shadow);
+}
+
+.story.story > :first-child {
+  rotate: -0.4deg; /* a long one would lean out of the page */
+}
+
+/* Cut by hand: the shape is on a layer of its own, or it would also cut off the shadow and the tape. */
+.note {
+  position: relative;
+  min-height: 14.5rem;
+  padding: 1.6rem 1.5rem 1.75rem;
+  color: var(--ink);
+  filter: drop-shadow(0 1px 1px rgb(10 16 22 / 0.2)) drop-shadow(0 7px 9px rgb(10 16 22 / 0.18));
+}
+
+.note::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--sticky);
+  clip-path: polygon(0 0.3rem, 18% 0.1rem, 37% 0.35rem, 61% 0, 83% 0.25rem, 100% 0.05rem, calc(100% - 0.25rem) 34%, 100% 68%, calc(100% - 0.15rem) calc(100% - 0.35rem), 78% 100%, 52% calc(100% - 0.3rem), 24% calc(100% - 0.05rem), 0.2rem calc(100% - 0.3rem), 0 62%, 0.3rem 29%);
+  content: "";
+}
+
+.next {
+  min-height: 17.5rem;
+}
+
+.currently {
+  min-height: 21rem;
+  padding-bottom: 5.5rem;
+}
+
+.currently::after {
+  background: var(--sticky-blue);
+  clip-path: polygon(0 0.2rem, 22% 0, 49% 0.3rem, 76% 0.05rem, 100% 0.3rem, calc(100% - 0.2rem) 41%, 100% calc(100% - 3.25rem), calc(100% - 3.5rem) 100%, 54% calc(100% - 0.25rem), 27% 100%, 0.25rem calc(100% - 0.2rem), 0 57%, 0.25rem 25%);
+}
+
+/* The corner that curls up. */
+.currently::before {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 3.5rem;
+  height: 3.25rem;
+  background: linear-gradient(135deg, rgb(255 255 255 / 0.75) 15%, rgb(255 255 255 / 0.2) 38%, rgb(10 16 22 / 0.28) 50%) var(--sticky-blue);
+  clip-path: polygon(0 100%, 0.7rem 0.45rem, 100% 0);
+  content: "";
+}
+
+.note h2 {
+  position: relative;
+  width: fit-content;
+  font-family: var(--hand);
+  font-size: 2.5rem;
+  letter-spacing: 0;
+  line-height: 1;
+}
+
+/* The line under a title and the ticks beside it. */
+.note h2 svg {
+  position: absolute;
+  top: -0.1rem;
+  left: 0;
+  width: calc(100% + 2.4rem);
+  height: calc(100% + 0.6rem);
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 2.5;
+}
+
+.note h2 path {
+  vector-effect: non-scaling-stroke;
+}
+
+.checks {
+  position: relative;
+  margin-top: 1rem;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.next .checks {
+  font-size: 1.25rem;
+}
+
+.checks li {
+  display: flex;
+  gap: 0.65rem;
+  padding-block: 0.28rem;
+}
+
+.checks svg {
+  flex: none;
+  width: 1.3em;
+  height: 1.3em;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.inkPlane,
+.karst,
+.controller,
+.mountains,
+.cube {
+  position: absolute;
+}
+
+.inkPlane {
+  top: 1.75rem;
+  right: 0.9rem;
+  width: 45%;
+  height: 4.75rem;
+}
+
+.karst {
+  right: 0.75rem;
+  bottom: 0.9rem;
+  width: 58%;
+  height: 6rem;
+  mask-position: right bottom;
+}
+
+.controller {
+  top: 1.1rem;
+  right: 1.25rem;
+  width: 5.25rem;
+  height: 4rem;
+  rotate: 8deg;
+}
+
+.mountains {
+  right: 4rem;
+  bottom: 0.9rem;
+  width: 48%;
+  height: 4.5rem;
+  mask-position: right bottom;
+}
+
+.cube {
+  bottom: 1.25rem;
+  left: 1.6rem;
+  width: 3.25rem;
+  height: 3.25rem;
+  rotate: -8deg;
+}
+
+.hobbies {
+  min-height: 0;
+}
+
+/* The gym corner: three stickers on one paper. */
+.lifting {
+  position: relative;
+  padding: 1.25rem 1.25rem 1.4rem;
+  border-radius: 0.2rem;
+  background: var(--paper);
+  box-shadow: var(--paper-shadow);
+  color: var(--ink);
+}
+
+.lifting h2 {
+  font-family: var(--hand);
+  font-size: 2.5rem;
+  letter-spacing: 0;
+  line-height: 1;
+}
+
+.lifting ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  text-align: center;
+}
+
+.lifting li {
+  position: relative;
+  font-family: var(--hand);
+  font-size: 1.6rem;
+  line-height: 1.1;
+}
+
+/* A sticker with the weight, cut out like the others: black letters on yellow with a light edge. */
+.record {
+  position: absolute;
+  right: -0.35rem;
+  bottom: 1.6rem;
+  padding: 0.3rem 0.5rem 0.25rem;
+  border: 3px solid #1d1d1f;
+  border-radius: 0.5rem;
+  outline: 3px solid #fff8e8;
+  background: #ffd23f;
+  box-shadow: 0 3px 6px 3px rgb(10 16 22 / 0.3);
+  color: #1d1d1f;
+  font: italic 900 0.75rem/1 var(--font-sans), Arial, sans-serif;
+  text-transform: uppercase;
+  rotate: -7deg;
+}
+
+.lifting li:nth-child(2) .record {
+  background: #58b9f3;
+  rotate: 5deg;
+}
+
+.lifting li:nth-child(3) .record {
+  background: #ff8a70;
+  rotate: -4deg;
+}
+
+.record span {
+  display: block;
+  font-size: clamp(1.25rem, 2.1vw, 2rem);
+  letter-spacing: -0.03em;
+}
+
+.lifting img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 3px rgb(10 16 22 / 0.3));
+}
+
+@media (width >= 40rem) {
+  .notes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 2.5rem 1.75rem;
+  }
+
+  .wide {
+    grid-column: 1 / -1;
+  }
+
+  .prints {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+}
+
+@media (width >= 64rem) {
+  .board {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    align-items: start;
+    gap: 3rem 2.25rem;
+  }
+
+  .roomy.roomy {
+    display: block;
+  }
+
+  .story {
+    grid-row: 1;
+    grid-column: 1;
+  }
+
+  .prints {
+    grid-template-columns: 1fr 1fr 1.15fr 1fr 1fr;
+    grid-column: 1 / -1;
+    align-items: center;
+    gap: 1.75rem;
+  }
+
+  .booth {
+    grid-row: 1;
+    grid-column: 3;
+    width: 100%;
+  }
+}
+
+/* Room for stickers beside the container. */
+@media (width >= 90rem) {
+  .beside.beside {
+    display: block;
+  }
+
+  .laptop {
+    top: 30%;
+    right: auto;
+    left: -10rem;
+    width: 9rem;
+  }
+}

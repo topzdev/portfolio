@@ -184,6 +184,7 @@ const PHOTOS: Record<string, [original: string, hide?: Box[], turn?: number, kee
   "guimaras-2025-02-09-3": ["archive/photos/086-guimaras-2025-02-09-post.jpg"],
   "davao-2024-05-13-1": ["archive/photos/096-davao-and-samal-2024-05-13-archive.jpg"],
   "davao-2024-05-11-1": ["archive/photos/087-davao-and-samal-2024-05-11-archive.jpg", [], 0, [0, 243, 1080, 1431]],
+  "davao-2024-05-11-2": ["archive/photos/220-place-not-known-2024-05-11-archive.jpg", [[62, 1552, 140, 114]], 0, [0, 234, 1080, 1514]], // account names
   "davao-2024-05-13-2": ["archive/photos/093-davao-and-samal-2024-05-13-archive.jpg"],
   "davao-2024-05-13-3": ["archive/photos/094-davao-and-samal-2024-05-13-archive.jpg"],
   "davao-2024-05-13-4": ["archive/photos/095-davao-and-samal-2024-05-13-archive.jpg", [[734, 1618, 14, 10]]], // plate
@@ -266,8 +267,8 @@ const PHOTOS: Record<string, [original: string, hide?: Box[], turn?: number, kee
   "zambales-2023-04-06-1": ["archive/photos/167-zambales-2023-04-06-archive.jpg", [], 0, [87, 0, 898, 1920]],
   "zambales-2023-04-06-2": ["archive/photos/168-zambales-2023-04-06-archive.jpg", [[470, 476, 36, 18]]], // plate
   "zambales-2023-04-07-1": ["archive/photos/169-zambales-2023-04-07-archive.jpg", [[942, 662, 44, 40]]], // a child’s or young person’s face
-  "zambales-2023-04-08-2": ["archive/photos/171-zambales-2023-04-08-archive.jpg", [[964, 1410, 24, 22], [978, 1443, 24, 22], [1007, 1489, 28, 24]]], // a child’s or young person’s face
-  "zambales-2023-04-08-3": ["archive/photos/172-zambales-2023-04-08-archive.jpg", [[527, 884, 16, 14]]], // a child’s or young person’s face
+  "zambales-2023-04-08-2": ["archive/photos/171-zambales-2023-04-08-archive.jpg", [[964, 1410, 24, 22], [978, 1443, 24, 22], [1007, 1489, 28, 24]], 270, [0, 0, 1080, 1715]], // a child’s or young person’s face
+  "zambales-2023-04-08-3": ["archive/photos/172-zambales-2023-04-08-archive.jpg", [[527, 884, 16, 14]], 0, [0, 0, 1080, 1715]], // a child’s or young person’s face
   "zambales-2023-04-08-4": ["archive/photos/173-zambales-2023-04-08-archive.jpg", [[722, 98, 26, 28]]], // a child’s or young person’s face
   "aurora-2023-08-19-1": ["archive/photos/176-aurora-2023-08-19-archive.jpg"],
   "aurora-2023-08-19-2": ["archive/photos/174-aurora-2023-08-19-archive.jpg", [[394, 1612, 72, 142]], 0, [3, 234, 1074, 1548]], // plate
@@ -313,6 +314,16 @@ const PHOTOS: Record<string, [original: string, hide?: Box[], turn?: number, kee
   "bukidnon-2025-11-02-5": ["archive/photos/215-bukidnon-2025-11-02-archive.jpg"],
   "bukidnon-2025-11-02-6": ["archive/photos/216-bukidnon-2025-11-02-archive.jpg"],
   "camiguin-2025-11-04-6": ["archive/photos/217-camiguin-2025-11-04-archive.jpg"],
+  "rizal-2023-03-19-3": ["archive/photos/218-place-not-known-2023-03-19-archive.jpg"],
+  "rizal-2024-08-03-1": ["archive/photos/221-place-not-known-2024-08-03-archive.jpg"],
+  "rizal-2026-10-18-1": ["archive/photos/227-place-not-known-2026-10-18-archive.jpg"],
+  "cavite-2024-04-14-1": ["archive/photos/219-place-not-known-2024-04-14-archive.jpg", [[322, 655, 42, 26]], 0, [21, 266, 1059, 1452]], // plate
+  "batangas-2025-10-04-1": ["archive/photos/222-place-not-known-2025-10-04-archive.jpg"],
+  "batangas-2025-10-05-1": ["archive/photos/223-place-not-known-2025-10-05-archive.jpg", [], 0, [0, 0, 1290, 2085]], // an account name is cut off
+  "batangas-2025-10-05-2": ["archive/photos/224-place-not-known-2025-10-05-archive.jpg", [], 0, [26, 0, 1264, 2293]],
+  "batangas-2025-10-05-3": ["archive/photos/225-place-not-known-2025-10-05-archive.jpg", [[48, 1186, 536, 58]]], // account names
+  "laguna-2026-02-23-1": ["archive/photos/226-place-not-known-2026-02-23-archive.jpg", [[1248, 282, 42, 54]]], // possible plate
+  "pasay-2026-11-08-1": ["archive/photos/228-place-not-known-2026-11-08-archive.jpg", [[109, 1818, 22, 22], [42, 1861, 22, 22], [10, 1856, 22, 22], [176, 1730, 22, 22], [363, 1669, 22, 22], [566, 1541, 22, 22]]], // swimmers, may be children
 };
 
 const folder = process.argv[2];
@@ -329,10 +340,10 @@ await Promise.all(Object.entries(PHOTOS).map(async ([name, [original, hide = [],
   }));
   // First the whole picture: in one go sharp would shrink it before it covers anything. sharp writes no metadata unless told to.
   const clean = await sharp(source).composite(covers).png().toBuffer();
-  const picture = sharp(clean);
-  if (keep) picture.extract({ left: keep[0], top: keep[1], width: keep[2], height: keep[3] });
+  // A step of its own: in one go sharp would turn it before it cuts.
+  const cut = keep ? await sharp(clean).extract({ left: keep[0], top: keep[1], width: keep[2], height: keep[3] }).png().toBuffer() : clean;
   const place = join(ready, photoFolder(name));
   mkdirSync(place, { recursive: true });
   // A little better than what visitors get: Cloudinary makes it smaller again.
-  await picture.rotate(turn).resize(1080, null, { withoutEnlargement: true }).webp({ quality: 85, effort: 5 }).toFile(join(place, `${name}.webp`));
+  await sharp(cut).rotate(turn).resize(1080, null, { withoutEnlargement: true }).webp({ quality: 85, effort: 5 }).toFile(join(place, `${name}.webp`));
 }));

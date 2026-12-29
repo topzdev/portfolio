@@ -2,8 +2,8 @@
 export const PHOTO_CLOUD = "topzdev";
 export const PHOTO_HOST = "https://res.cloudinary.com";
 
-/** The only sizes asked for: every other one would cost credits. Square for grids and pins, card for the board, full for one photo over the whole page. */
-const SIZES = { square: "c_fill,g_auto,h_240,w_240", card: "c_limit,w_640", full: "c_limit,w_1080" };
+/** The only sizes asked for: every other one would cost credits. Square for grids and pins, top for the two at the top of the page (the first thing a phone waits for), card for the board, full for one photo over the whole page. */
+const SIZES = { square: "c_fill,g_auto,h_240,w_240", top: "c_fill,h_480,w_480", card: "c_limit,w_640", full: "c_limit,w_1080" };
 export type PhotoSize = keyof typeof SIZES;
 
 /** "el-nido-2025-05-17-1" is in the folder "el-nido". */

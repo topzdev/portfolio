@@ -37,9 +37,17 @@ They are on the map of `/me` and on the desk’s phone. The files are on Cloudin
 4. Run `bun scripts/upload-photos.ts <folder of the originals> <file with the Cloudinary keys> <photo> ...` for the new ones.
    It puts them in `portfolio/travel/<place>` on Cloudinary and checks every address. The keys never go in this repo.
 5. Run `bun scripts/check-photos.ts`.
+6. A new place also needs its sticker: `public/stickers/<place>.webp`, 288 px and see-through, and the
+   drawing for its passport stamp: `public/stamps/<place>.webp`, 300 × 200, see-through where there is no ink. `bun scripts/check-place-art.ts` says if one is missing.
+
+To write on the back of a photo, give the photo or its place a `note`. Without one the back shows only the place and the date.
+The trips on `/me` are made in `lib/trips.ts` from the days in the photos' names.
 
 A photo is called `<place>-<date>-<number>`. Its address is made in `lib/photoUrl.ts`.
 The map is `public/philippines.svg` and `public/south-east-asia.svg`, drawn from Natural Earth (public domain).
+Its mountains and seas are `public/map-asia.webp` and `public/map-philippines.webp`: `bun scripts/build-map.ts <folder for the tiles>` draws them again from real heights.
+`public/map-folds.webp` is the folded paper over it, drawn as a part of the map so it zooms along: gray is no change, darker is shade and lighter is light.
+The stickers, ink drawings and other things lying on the page are in `public/scrapbook`. The cover of the passport is made from a public domain drawing on Wikimedia Commons.
 
 ## Write a blog post
 

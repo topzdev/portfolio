@@ -167,7 +167,7 @@
   position: relative;
   top: calc(var(--lift) * var(--m) * -1);
   height: calc(var(--lift) * var(--m));
-  background: var(--color-surface);
+  background: var(--door, var(--color-surface)); /* like the page above it */
   box-shadow: 0 0 1.25rem rgb(0 0 0 / 0.45);
 }
 

@@ -1,0 +1,289 @@
+/* What lies on the table of /me. The table is as wide as the screen, and so is the map. The rest is in a .wrap, but can be dragged out of it. Paper stays light in the dark, only less bright, so its ink is dark in both themes. */
+.book {
+  --paper: #fffdf8;
+  --ink: #1d1d1f;
+  --ink-soft: #57534e;
+  --sticky: #ffe566;
+  --sticky-blue: #bfe3fa;
+  --tape: rgb(255 236 150 / 0.75);
+  --paper-shadow: 0 1px 2px rgb(10 16 22 / 0.18), 0 8px 18px rgb(10 16 22 / 0.16);
+  --hand: var(--font-hand), "Segoe Print", cursive;
+  position: relative;
+  isolation: isolate; /* what is on top here stays under the header */
+}
+
+:global(html.dark) .book {
+  --paper: #e9e4d9;
+  --sticky: #e3c94f;
+  --sticky-blue: #9cc6e0;
+  --tape: rgb(214 196 120 / 0.8);
+  --paper-shadow: 0 1px 2px rgb(0 0 0 / 0.5), 0 8px 20px rgb(0 0 0 / 0.45);
+}
+
+/* Around the page and its footer, whose door is the end of the table (Footer.module.css). */
+.whole {
+  /* The dots are a picture in --color-primary: as a gradient they made the first paint on a phone a third slower. */
+  --dots: var(--color-sky) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26'%3E%3Ccircle cx='13' cy='13' r='1.75' fill='%230993e5' fill-opacity='.25'/%3E%3C/svg%3E");
+  --door: var(--dots) 0 0 / 1.6rem 1.6rem;
+}
+
+.table {
+  overflow-x: clip; /* never `hidden`: the footer's Hold is sticky */
+  background: var(--dots) 0 100% / 1.6rem 1.6rem; /* from its end, so they go on in the footer's door */
+}
+
+/* No work for a page until it is near the screen. That also cuts off what leaves the page, so it ends with the first paper picked up. */
+.page {
+  --about: 200rem;
+  position: relative;
+  content-visibility: auto;
+  contain-intrinsic-size: auto var(--about); /* near its real height, or a jump to what is under it lands wrong */
+  padding-block: 3.5rem 5.5rem;
+}
+
+@media (width >= 64rem) {
+  .page {
+    --about: 85rem;
+  }
+}
+
+.book[data-live] .page {
+  content-visibility: visible;
+}
+
+.heading {
+  font-family: var(--hand);
+  font-size: clamp(2.5rem, 2rem + 2.5vw, 3.75rem);
+  letter-spacing: 0;
+  line-height: 1;
+}
+
+.book [data-loose] {
+  position: relative;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.book [data-held] {
+  cursor: grabbing;
+  filter: drop-shadow(0 14px 14px rgb(10 16 22 / 0.3));
+  scale: 1.04;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .book [data-loose] {
+    transition: scale 160ms, filter 160ms;
+  }
+
+  .book[data-tidy] [data-loose] {
+    transition: translate 600ms var(--ease-out-soft);
+  }
+}
+
+/* The button that stays with you, under the header. */
+.tray {
+  position: sticky;
+  z-index: 9999; /* over any paper, however often it was picked up */
+  top: calc(5.25rem + env(safe-area-inset-top));
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  height: 2.75rem;
+  margin: 0 1.25rem -2.75rem;
+  pointer-events: none;
+}
+
+.tray > * {
+  pointer-events: auto;
+}
+
+.tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: 2.75rem;
+  padding: 0 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  box-shadow: 0 2px 8px rgb(10 16 22 / 0.15);
+  color: var(--color-ink);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.tool:hover {
+  border-color: var(--color-ink);
+}
+
+.tool[aria-disabled="true"] {
+  color: var(--color-ink-muted);
+  cursor: default;
+}
+
+/* Nothing to tidy up yet. */
+.tray > .tool[aria-disabled="true"]:not(:focus) {
+  display: none;
+}
+
+/* Papers. Put `data-loose` on them. */
+.polaroid,
+.sticky,
+.torn {
+  color: var(--ink);
+}
+
+.polaroid {
+  position: relative;
+  padding: 0.6rem 0.6rem 0.5rem;
+  border-radius: 0.2rem;
+  background: var(--paper);
+  box-shadow: var(--paper-shadow);
+  text-align: center;
+}
+
+.polaroid img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  background: #dfe7ed;
+  object-fit: cover;
+}
+
+.caption {
+  display: block;
+  padding-top: 0.35rem;
+  font-family: var(--hand);
+  font-size: 1.45rem;
+  line-height: 1.05;
+}
+
+.caption small {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 1.2rem;
+}
+
+/* A strip of tape over the top edge. */
+.tape::before {
+  position: absolute;
+  z-index: 1;
+  top: -0.7rem;
+  left: 50%;
+  width: 5rem;
+  height: 1.4rem;
+  background: var(--tape);
+  clip-path: polygon(0 0, 100% 0, 97% 25%, 100% 50%, 97% 75%, 100% 100%, 0 100%, 3% 75%, 0 50%, 3% 25%);
+  content: "";
+  pointer-events: none;
+  rotate: -3deg;
+  translate: -50%;
+}
+
+.sticky {
+  padding: 1.5rem 1.35rem 1.75rem;
+  border-bottom-right-radius: 2.5rem 0.75rem;
+  background: linear-gradient(rgb(10 16 22 / 0.05), transparent 2.5rem) var(--sticky);
+  box-shadow: var(--paper-shadow);
+}
+
+.blue {
+  background-color: var(--sticky-blue);
+}
+
+.sticky h2,
+.torn h2 {
+  font-family: var(--hand);
+  font-size: 2.25rem;
+  letter-spacing: 0;
+}
+
+/* The shape is on a layer of its own, or it would also cut off the shadow and the focus ring. */
+.torn {
+  padding: 2rem 1.5rem;
+  filter: drop-shadow(0 6px 10px rgb(10 16 22 / 0.2));
+}
+
+.torn::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--paper);
+  clip-path: polygon(0 0.5rem, 6% 0.2rem, 13% 0.6rem, 21% 0.1rem, 30% 0.5rem, 38% 0.15rem, 47% 0.6rem, 55% 0.2rem, 64% 0.55rem, 72% 0, 81% 0.5rem, 90% 0.15rem, 100% 0.5rem, 100% calc(100% - 0.4rem), 93% 100%, 85% calc(100% - 0.55rem), 76% calc(100% - 0.1rem), 68% calc(100% - 0.6rem), 59% calc(100% - 0.15rem), 50% calc(100% - 0.6rem), 41% 100%, 32% calc(100% - 0.5rem), 24% calc(100% - 0.1rem), 15% calc(100% - 0.6rem), 7% calc(100% - 0.1rem), 0 calc(100% - 0.5rem));
+  content: "";
+}
+
+.muted {
+  color: var(--ink-soft);
+}
+
+/* The last page: my notes and the photos of me. Two narrow columns on a phone, papers take both. */
+.scatter {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 2rem 1.1rem;
+  margin-top: 2.5rem;
+}
+
+.scatter > * {
+  isolation: isolate;
+}
+
+.scatter > :nth-child(3n) {
+  rotate: 1.6deg;
+}
+
+.scatter > :nth-child(3n + 1) {
+  rotate: -1.8deg;
+}
+
+.scatter > :nth-child(3n + 2) {
+  rotate: 0.9deg;
+}
+
+.scatter > .torn {
+  rotate: -0.4deg; /* a long one would lean out of the page */
+}
+
+.whole {
+  grid-column: 1 / -1;
+}
+
+@media (width >= 40rem) {
+  .scatter {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .scatter > .whole:not(.torn) {
+    grid-column: span 2;
+  }
+}
+
+@media (width >= 64rem) {
+  .scatter {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 2.75rem 2rem;
+  }
+
+  .scatter > *,
+  .scatter > .whole:not(.torn) {
+    grid-column: span 3;
+  }
+
+  /* Beside three rows of the others. */
+  .scatter > .torn {
+    grid-column: 1 / span 6;
+    grid-row: 1 / span 3;
+    padding: 3rem;
+  }
+}
+
+@media print {
+  .tray {
+    display: none;
+  }
+}

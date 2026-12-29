@@ -9,8 +9,9 @@ import { hobbies } from "../lib/data/hobbies";
 import { boardPhotos, nextTrips } from "../lib/data/me";
 import { PH_VIEWBOX } from "../lib/data/philippinesMap";
 import { albums, photos } from "../lib/data/photos";
-import { fitGroup, groupPins, MAP, MAX_ZOOM, pinsOf, WHOLE, zoomAt } from "../lib/photoMap";
+import { fitGroup, groupPins, growthOf, homeOf, MAP, MAX_ZOOM, pinsOf, scaleOf, tripView, zoomAt } from "../lib/photoMap";
 import { photoFolder, photoUrl } from "../lib/photoUrl";
+import { span, trips, visitsTo } from "../lib/trips";
 
 for (const { file, alt, place } of photos) {
   assert.ok(alt, `${file} needs words for screen readers`);
@@ -24,6 +25,13 @@ for (const { photo } of hobbies) assert.ok(!photo || photos.some(({ file }) => f
 const tracked = execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard"], { encoding: "utf8" });
 for (const { file } of photos) assert.ok(!tracked.includes(file), `${file} is in the repo`);
 assert.ok(!tracked.includes("public/photos/"), "photos are on Cloudinary, not in public/photos");
+
+// Every photo is in one trip, the trips are in order, and a day on which I only posted is never shown.
+assert.deepEqual(trips.flatMap((trip) => trip.photos.map(({ file }) => file)).sort(), photos.map(({ file }) => file).sort(), "a photo is in no trip or in two");
+assert.deepEqual(trips.map(({ id }) => id), [...new Set(trips.map(({ id }) => id))].sort(), "the trips are out of order, or two start on the same day");
+for (const { place, photos } of albums) assert.equal(visitsTo(place).photos.length, photos.length, `${place}: a photo is missing from its visits`);
+assert.deepEqual([span(["2023-04-17", "2023-04-15"]), span(["2024-11-04", "2024-10-31"]), span(["2025-12-31", "2026-01-02"]), span(["2024-01-28"]), span(["2025-07-06"])], ["15–17 Apr 2023", "31 Oct – 4 Nov 2024", "31 Dec 2025 – 2 Jan 2026", "28 Jan 2024", "Jul 2025"]);
+assert.deepEqual(visitsTo("Boracay").when, ["15–17 Apr 2023"], "the photos posted in May are from the trip in April");
 
 const originals = process.argv[2];
 if (originals) {
@@ -42,17 +50,27 @@ if (originals) {
 const pins = pinsOf(albums);
 for (const { place, x, y } of pins) assert.ok(x > 0 && x < PH_VIEWBOX.width && y > 0 && y < PH_VIEWBOX.height, `${place} is off the map`);
 for (const { place, x, y } of pinsOf(nextTrips)) assert.ok(x > MAP.left && x < MAP.left + MAP.width && y > MAP.top && y < MAP.top + MAP.height, `${place} is off the map`);
-assert.equal(groupPins(pins, 1, 350).length, 1, "the Philippines is one pin when the map opens");
-for (const width of [280, 350, 520]) {
-  assert.equal(groupPins(pins, MAX_ZOOM, width).length, pins.length, `every place has its own pin at full zoom, ${width}px wide`);
+for (const frame of [{ width: 280, height: 350 }, { width: 370, height: 460 }, { width: 1380, height: 800 }]) {
+  const home = homeOf(frame);
+  assert.equal(groupPins(pins, MAX_ZOOM, frame).length, pins.length, `every place has its own pin at full zoom, ${frame.width}px wide`);
+  // Photos start small and never shrink below that; close by, some are larger.
+  assert.ok(growthOf(groupPins(pins, 1, frame), 1, frame).every((times) => times === 1) && Math.max(...growthOf(groupPins(pins, 12, frame), 12, frame)) > 1.5);
+  // Playing my trips, what travels is always in the picture.
+  for (const a of pins) for (const b of pins) for (const part of [0, 0.25, 0.5, 0.75, 1]) {
+    const seen = tripView(a, b, part, frame);
+    const [left, top] = [(a.x + (b.x - a.x) * part - seen.x) * scaleOf(frame, seen.k) / frame.width, (a.y + (b.y - a.y) * part - seen.y) * scaleOf(frame, seen.k) / frame.height];
+    assert.ok(left > 0.2 && left < 0.8 && top > 0.2 && top < 0.8, `${a.place} to ${b.place} leaves the picture, ${frame.width}px wide`);
+  }
   // Tapping a group must always get closer to that.
-  for (let k = 1; k < MAX_ZOOM; k *= 1.2) for (const group of groupPins(pins, k, width)) if (group.length > 1) assert.ok(fitGroup(group).k > k, `${group.map(({ place }) => place)} stays one pin`);
+  for (let k = 1; k < MAX_ZOOM; k *= 1.2) for (const group of groupPins(pins, k, frame)) if (group.length > 1) assert.ok(fitGroup(group, frame).k > k, `${group.map(({ place }) => place)} stays one pin, ${frame.width}px wide`);
+  // The map opens with all of my places, zooming keeps the point under the finger where it is, and out again is how it opened.
+  const point = { x: 150, y: 250 };
+  const [view, closer] = [zoomAt(home, 2, frame, point), zoomAt(home, 4, frame, point)];
+  for (const { place, x } of pins) assert.ok(x > home.x, `${place} is not on the map when it opens, ${frame.width}px wide`);
+  assert.ok(Math.abs((point.x - view.x) * view.k - (point.x - closer.x) * closer.k) < 1e-9);
+  const back = zoomAt(closer, 0.5, frame, point);
+  assert.ok(back.k === 1 && Math.hypot(back.x - home.x, back.y - home.y) < 1e-9);
 }
-// Zooming keeps the point under the finger where it is, and out again is the whole map.
-const [view, point] = [{ k: 2, x: 60, y: 100 }, { x: 150, y: 200 }];
-const closer = zoomAt(view, 4, point);
-assert.ok(Math.abs((point.x - view.x) * view.k - (point.x - closer.x) * closer.k) < 1e-9);
-assert.deepEqual(zoomAt(closer, 0.5, point), WHOLE);
 
 // Each pin's nearest outline on the drawn map: two places are on the same island only if they are on the same outline. Boracay is too small to have one.
 const outlines = readFileSync("public/philippines.svg", "utf8").match(/ d="([^"]+)"/)![1].split("z").filter(Boolean).map((line) => {

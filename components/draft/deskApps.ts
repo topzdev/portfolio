@@ -1,3 +1,4 @@
+import { lifts } from "@/lib/data/lifts";
 import type { GameId } from "@/components/draft/setup/games";
 import type { Thing } from "@/components/draft/setup/home";
 import { awards } from "@/lib/data/career";
@@ -81,7 +82,7 @@ export type Look = keyof typeof LOOKS;
 
 /** What opens next to each thing on the desk. */
 export const CARDS: Record<Thing, Card> = {
-  me: { title: "Looks buff right...", lines: ["Here's my gym PR:", "Squat: 441 lbs", "Bench: 353 lbs", "Deadlift: 504 lbs"], fold: { label: "Gym PRs", from: 1 } },
+  me: { title: "Looks buff right...", lines: ["Here's my gym PR:", ...lifts.map(({ name, lbs }) => `${name}: ${lbs} lbs`)], fold: { label: "Gym PRs", from: 1 } },
   pc: APPS["My PC"],
   // Figures from Apple's page about this model: support.apple.com/en-us/111828
   phone: {

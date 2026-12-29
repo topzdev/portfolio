@@ -1,0 +1,217 @@
+/* The table again, over the whole screen. */
+.overlay {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  padding: max(1rem, env(safe-area-inset-top)) max(1.25rem, env(safe-area-inset-right)) 4rem max(1.25rem, env(safe-area-inset-left));
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  background: var(--color-sky);
+  color: var(--color-ink);
+}
+
+/* Only one of the two scrolls. */
+:global(html):has(.overlay[open]) {
+  overflow: hidden;
+}
+
+.close {
+  position: sticky;
+  z-index: 3;
+  top: 0;
+}
+
+.head {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  place-items: center;
+  gap: 1.25rem;
+  max-width: 72rem;
+  margin: 1rem auto 0;
+}
+
+.about {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  justify-self: stretch;
+}
+
+.sticker {
+  width: min(100%, 12rem);
+  height: auto;
+  filter: drop-shadow(0 2px 3px rgb(10 16 22 / 0.35));
+  rotate: -4deg;
+}
+
+/* On a piece of my passport. */
+.stamp {
+  width: min(100%, 13rem);
+  padding: 0.9rem;
+  border-radius: 0.3rem;
+  background: var(--paper);
+  box-shadow: var(--paper-shadow);
+  rotate: 3deg;
+}
+
+.sticky {
+  max-width: 26rem;
+  margin: 1.5rem 0.5rem 0;
+  font-family: var(--hand);
+  font-size: 1.5rem;
+  line-height: 1.2;
+  rotate: -1deg;
+}
+
+/* The space at the sides is for the tilt. */
+.photos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 1.75rem 0.75rem;
+  max-width: 100rem;
+  margin: 2.5rem auto 0;
+  padding-inline: 0.4rem;
+}
+
+.print:nth-child(4n + 1) {
+  rotate: -1.6deg;
+}
+
+.print:nth-child(4n + 2) {
+  rotate: 1.2deg;
+}
+
+.print:nth-child(4n + 3) {
+  rotate: 0.7deg;
+}
+
+.print:nth-child(4n) {
+  rotate: -0.8deg;
+}
+
+.card {
+  position: relative;
+  transform: perspective(60rem) rotateY(0deg);
+  transform-style: preserve-3d;
+  transition: transform 550ms var(--ease-out-soft);
+}
+
+.card[data-turned="true"] {
+  transform: perspective(60rem) rotateY(180deg);
+}
+
+.front,
+.back {
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+/* Keeps its tape on its own side. */
+.front {
+  transform: rotateY(0deg);
+}
+
+/* As high as the front, however long the note is. */
+.card > .back {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  transform: rotateY(180deg);
+}
+
+.picture {
+  display: block;
+  width: 100%;
+}
+
+.strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--ink-soft);
+  font-family: var(--hand);
+  font-size: 1.2rem;
+  line-height: 1.05;
+  text-align: left;
+}
+
+/* Reaches into the corner of the paper. */
+.turn {
+  display: grid;
+  flex: none;
+  place-items: center;
+  align-self: end;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: 0 -0.6rem -0.5rem 0;
+  color: var(--ink-soft);
+}
+
+.turn:hover {
+  color: var(--ink);
+}
+
+.turn:focus-visible {
+  outline-offset: -4px;
+}
+
+.written {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.written > div {
+  width: 100%;
+  margin-block: auto; /* in the middle, and a long one still starts at the top */
+}
+
+.note {
+  font-family: var(--hand);
+  font-size: 1.35rem;
+  line-height: 1.15;
+  overflow-wrap: break-word;
+}
+
+@media (width >= 40rem) {
+  .overlay {
+    padding-inline: 2rem;
+  }
+
+  .head {
+    grid-template-columns: 12rem minmax(0, 1fr) 13rem;
+    gap: 2rem;
+  }
+
+  .about {
+    grid-column: 2;
+  }
+
+  .photos {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.25rem 1.5rem;
+  }
+}
+
+@media (width >= 64rem) {
+  .photos {
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .print {
+    animation: spill 450ms var(--ease-out-soft) var(--delay) backwards;
+  }
+}
+
+@keyframes spill {
+  from {
+    opacity: 0;
+    rotate: -7deg;
+    scale: 0.85;
+  }
+}

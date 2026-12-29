@@ -1,0 +1,110 @@
+.line line {
+  fill: none;
+  stroke: #b3261e;
+  stroke-width: 2px;
+  stroke-dasharray: 6 5;
+  opacity: 0.5;
+}
+
+.line line[data-now] {
+  stroke-width: 3px;
+  opacity: 1;
+}
+
+/* It stands on its place, so the line stays in sight. */
+.photo {
+  position: absolute;
+  width: clamp(6rem, 13%, 10rem);
+  padding: 0.25rem 0.25rem 0.6rem;
+  background: var(--paper);
+  box-shadow: var(--paper-shadow);
+  pointer-events: none;
+  transform-origin: bottom;
+  translate: -50% calc(-100% - 1.25rem);
+  animation: drop 350ms var(--ease-out-soft);
+}
+
+.photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  background: #dfe7ed;
+  object-fit: cover;
+}
+
+.vehicle {
+  position: absolute;
+  width: clamp(5.5rem, 11%, 9rem);
+  filter: drop-shadow(0 10px 6px rgb(10 16 22 / 0.35));
+  pointer-events: none;
+  translate: -50% -50%;
+}
+
+.vehicle[data-drives] {
+  width: clamp(4rem, 7%, 6rem);
+  filter: drop-shadow(0 2px 2px rgb(10 16 22 / 0.4));
+}
+
+@keyframes drop {
+  from {
+    opacity: 0;
+    scale: 1.6;
+  }
+}
+
+.bar {
+  display: grid;
+  justify-items: end;
+  gap: 0.6rem;
+}
+
+.caption {
+  padding: 0.35rem 0.9rem 0.45rem;
+  background: var(--sticky);
+  box-shadow: var(--paper-shadow);
+  font-family: var(--hand);
+  font-size: 1.35rem;
+  line-height: 1.15;
+  rotate: -1.5deg;
+}
+
+.caption span {
+  display: block;
+  font-size: 1.2rem;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: end;
+  gap: 0.5rem;
+}
+
+.tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  height: 2.75rem;
+  padding: 0 1.1rem;
+  border-radius: 999px;
+  background: #14202b;
+  box-shadow: 0 2px 6px rgb(10 16 22 / 0.35);
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.tool:hover {
+  background: #0a5c93;
+}
+
+.tool[aria-disabled="true"] {
+  background: rgb(20 32 43 / 0.55);
+}
+
+@media print {
+  .buttons {
+    display: none;
+  }
+}

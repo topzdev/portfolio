@@ -14,7 +14,7 @@ export const now = ["Studying automation", "Exploring local AI models", "Working
 /** `lat` and `lng`: where its "Soon here" stands on the map. */
 export const nextTrips = [
   { place: "Vietnam", lat: 11.9, lng: 108.4 },
-  { place: "Thailand", lat: 17.5, lng: 100.2 },
+  { place: "Thailand", lat: 13.8, lng: 100.5 },
   { place: "Hong Kong", lat: 22.35, lng: 114.15 },
 ];
 

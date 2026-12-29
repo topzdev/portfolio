@@ -1,0 +1,130 @@
+/* The things on the map have their real sizes to each other: one --mm is a millimetre. On a big screen it is a real one. */
+.spot {
+  --mm: min((100vw - 2.5rem) / 203, 2px);
+  position: relative;
+  margin: 1.5rem 0.6rem 0;
+}
+
+/* A phone has no room for these on the map, so they only lean over its edges. */
+.ticket {
+  position: relative;
+  z-index: 1;
+  width: calc(203 * var(--mm));
+  margin: 0 auto -1rem;
+  rotate: -2deg;
+}
+
+.passport {
+  position: relative;
+  z-index: 1;
+  width: calc(88 * var(--mm));
+  margin: 0.75rem 0.5rem 0 auto;
+  rotate: 7deg;
+}
+
+/* What I forgot on the map. A phone only has room for two, under it. */
+.things img {
+  display: none;
+}
+
+/* Open, so twice as wide as it is. */
+.things .obj-compass {
+  bottom: calc(55 * var(--mm));
+  left: 0;
+  display: block;
+  width: calc(105 * var(--mm));
+  rotate: -14deg;
+}
+
+.things .wps {
+  bottom: 0;
+  left: 1rem;
+  display: block;
+  width: calc(75 * var(--mm));
+  rotate: -5deg;
+}
+
+@media (width >= 64rem) {
+  .spot {
+    --mm: min(0.19vw, 3.78px);
+  }
+
+  .spot > :is(.things, .ticket, .passport) {
+    transition: opacity 400ms, visibility 400ms;
+  }
+
+  /* Out of the way while my trips play. */
+  .spot:has([data-travelling]) > :is(.things, .ticket, .passport) {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .things img {
+    display: block;
+  }
+
+  /* Around the islands and in the empty seas: never on a pin, a yellow label or a button. */
+  .things .obj-compass {
+    top: 22%;
+    bottom: auto;
+    left: 14%;
+    rotate: -10deg;
+  }
+
+  .things .obj-magnifier {
+    bottom: 1.75rem;
+    left: -0.25rem;
+    width: calc(120 * var(--mm));
+    rotate: -12deg;
+  }
+
+  .things .obj-shells {
+    bottom: 2rem;
+    left: 42%;
+    width: calc(60 * var(--mm));
+  }
+
+  /* In its sea. */
+  .things .wps {
+    top: 42%;
+    bottom: auto;
+    left: 38%;
+  }
+
+  .things .obj-pencil {
+    top: calc(-26 * var(--mm));
+    left: 48%;
+    width: calc(85 * var(--mm));
+    rotate: 6deg;
+  }
+
+  .things .obj-luggage-tag {
+    top: -5.5rem;
+    left: 63%;
+    width: calc(110 * var(--mm));
+    rotate: -7deg;
+  }
+
+  .things .obj-aviators {
+    top: 7.5rem;
+    right: -0.25rem;
+    width: calc(140 * var(--mm));
+    rotate: 5deg;
+  }
+
+  .ticket {
+    position: absolute;
+    top: -0.25rem;
+    left: -0.5rem;
+    margin: 0;
+    rotate: -5deg;
+  }
+
+  .passport {
+    position: absolute;
+    right: 0.5rem;
+    bottom: -3.5rem;
+    margin: 0;
+    rotate: 10deg;
+  }
+}
