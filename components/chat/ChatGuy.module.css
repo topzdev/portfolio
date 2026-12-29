@@ -53,7 +53,8 @@
   }
 
   .guy {
-    --shows: 3.9rem;
+    /* His feet, 1.99 down in his pictures, at the bottom of the screen: under this edge are the home bar and, while it is big, Safari's toolbar. */
+    --shows: calc(var(--m) * 1.99 - env(safe-area-inset-bottom) - (100lvh - 100dvh));
     position: sticky;
     flex: none;
     bottom: calc(var(--shows) - var(--height) * var(--m));
