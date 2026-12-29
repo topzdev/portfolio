@@ -540,7 +540,7 @@ export function Desk() {
         <DeskScene home={home} night={resolvedTheme === "dark"} listening={musicOn && playing} loud={loud} song={song} onPick={pick} onWait={(what) => {
           setWaiting(what);
           if (!what) keepFocus("h1"); // from the button, which goes
-          setStill(Boolean(what?.press || what?.failed)); // may never be pressed, so the things are buttons until then
+          setStill(Boolean(what && !what.quiet)); // may never be pressed, so the things are buttons until then
         }} onProgress={(step, done, total, name) => setLoading({ step, done, total, name })} onLive={(ready) => {
           setLive(ready);
           setStill(!ready);
@@ -572,7 +572,7 @@ export function Desk() {
       {loading && !live && !still && !waiting && view === "home" && <Loading {...loading} />}
       <div className={styles.over}>
         {/* With the 3D desk the things themselves are the buttons. These are for the keyboard and screen readers. Without 3D everyone sees the main ones. */}
-        {(waiting?.press || waiting?.failed) && view === "home" && <Invite {...waiting} />}
+        {waiting && !waiting.quiet && view === "home" && <Invite {...waiting} />}
         <ThingRow still={still} home={view === "home"}>
           {live && <button type="button" data-thing="computer" aria-pressed={view === "computer"} onClick={showComputer}>My Computer</button>}
           <button type="button" data-thing="screen" aria-pressed={view === "screen"} onClick={() => openApp(null)}>{still && <Drawing name="wide" />}My desktop</button>
@@ -620,7 +620,7 @@ export function Desk() {
               <MoreButton />
             </div>
           )}
-          {waiting && !waiting.press && !waiting.failed && view === "home" && <Invite {...waiting} />}
+          {waiting?.quiet && view === "home" && <Invite {...waiting} />}
           {/* On a phone these are out of the picture, so nobody could tap them. */}
           {live && view === "home" && (
             <div className={`${styles.controls} ${styles.nearby}`}>

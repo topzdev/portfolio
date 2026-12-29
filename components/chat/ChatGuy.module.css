@@ -1,8 +1,8 @@
-/* He peeks over the bottom of the screen with the bubble over his head, and from 80rem up stands in the margin. Only his own shape and the
+/* He shows from the waist up at the bottom of the screen with the bubble over his head, from 80rem up in the margin. Only his own shape and the
    bubble take clicks. Where that is on a link, a field, a button or another of him, data-place makes him smaller or moves him (ChatGuy.tsx). */
 .guy {
   --m: 5.4rem;
-  --shows: 3.25rem; /* how much of the picture is on the screen */
+  --shows: calc(var(--m) * 1.1); /* how much of the picture is on the screen: to the waist */
   position: fixed;
   right: calc(0.25rem + env(safe-area-inset-right));
   bottom: calc(var(--shows) - var(--height) * var(--m) + env(safe-area-inset-bottom));
@@ -53,11 +53,18 @@
   }
 
   .guy {
-    --shows: 3.9rem;
     position: sticky;
     flex: none;
     bottom: calc(var(--shows) - var(--height) * var(--m));
     margin-bottom: calc(var(--below) * var(--m));
+  }
+
+  /* iPhone: his feet at the bottom of the screen, his waist about at the top of Safari's see-through toolbar. The second part keeps him there
+     when the toolbar shrinks. Measured on a 430x932 iPhone. */
+  @supports (-webkit-touch-callout: none) {
+    .guy {
+      --shows: calc(var(--m) * 0.9 + (100dvh - 100svh));
+    }
   }
 
   .guy[data-place^="left"] {
@@ -129,7 +136,6 @@
 @media (width >= 80rem) {
   .guy {
     --m: 4.5rem;
-    --shows: calc(var(--height) * var(--m));
     right: 0;
   }
 }
@@ -149,7 +155,6 @@
 /* Out of the way: smaller, or on the other side. */
 .guy:is([data-place="small"], [data-place="left small"]) {
   --m: 3.6rem;
-  --shows: 2.5rem;
 }
 
 .guy[data-place^="left"] {
@@ -160,12 +165,6 @@
 .guy:is([data-place="small"], [data-place="left small"]) .bubble {
   padding: 0.25rem 0.6rem;
   font-size: 0.8125rem;
-}
-
-@media (width >= 80rem) {
-  .guy:is([data-place="small"], [data-place="left small"]) {
-    --shows: calc(var(--height) * var(--m));
-  }
 }
 
 .guy[data-moving] .bubble {
@@ -283,11 +282,11 @@
   inset: -0.25rem auto auto calc(50% - 0.3rem);
 }
 
-/* Back to the top: above his head and his bubble, so that he never has to make way for it. */
+/* Back to the top: beside him, so that he never has to make way for it. In his place while he is somewhere else, or with the music player, where he is on the left. */
 .top {
   position: fixed;
-  right: calc(0.75rem + env(safe-area-inset-right));
-  bottom: calc(6.75rem + env(safe-area-inset-bottom));
+  right: calc(7.25rem + env(safe-area-inset-right));
+  bottom: calc(1rem + env(safe-area-inset-bottom));
   z-index: 30;
   display: grid;
   place-items: center;
@@ -317,16 +316,9 @@
   opacity: 0;
 }
 
-@media (width >= 80rem) {
-  .top {
-    bottom: 8rem;
-  }
-}
-
 @media (width >= 90rem) {
   .top {
-    right: 1.5rem;
-    bottom: 12.75rem;
+    right: calc(12.25rem + env(safe-area-inset-right));
   }
 }
 
@@ -336,19 +328,11 @@
   clip-path: inset(-100vh -100vw calc(var(--height) * var(--m) - var(--shows)) -100vw);
 }
 
-/* On a phone it is beside him, as at the end of the page all of him is there, or in his place while he is somewhere else. With the music player he is on the left, and it is over the player. */
-@media (width < 40rem), (width < 80rem) and (height < 32rem) {
-  .top {
-    right: calc(7.25rem + env(safe-area-inset-right));
-    bottom: calc(1rem + env(safe-area-inset-bottom));
-  }
+.top[data-alone] {
+  right: calc(0.75rem + env(safe-area-inset-right));
+}
 
-  .top[data-alone] {
-    right: calc(0.75rem + env(safe-area-inset-right));
-  }
-
-  :global(body):has(:global([data-dock]:not([data-chatting]))) .top {
-    right: calc(0.75rem + env(safe-area-inset-right));
-    bottom: calc(1rem + var(--dock-height, 0px));
-  }
+:global(body):has(:global([data-dock]:not([data-chatting]))) .top {
+  right: calc(0.75rem + env(safe-area-inset-right));
+  bottom: calc(1rem + var(--dock-height, 0px));
 }
