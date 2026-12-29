@@ -1503,12 +1503,20 @@
   border-radius: 15.5% / 7.4%;
 }
 
+/* While my photos are on the phone, a small screen keeps its card low. It grows for the specs. */
+@media not all and (min-width: 64rem) {
+  .card[data-photos="true"]:not(:has([aria-expanded="true"])) {
+    max-height: 9.5rem;
+  }
+}
+
 .app[data-on="phone"] > * {
   flex: none;
   margin-inline: 1rem;
 }
 
 .app[data-on="card"] {
+  clear: both; /* or the close button makes it narrower */
   overflow-x: clip;
   margin-top: 0.8rem;
   padding: 0.5rem 0.7rem 0.3rem;

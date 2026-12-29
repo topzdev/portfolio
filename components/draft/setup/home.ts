@@ -11,7 +11,7 @@ import type { Play } from "./games";
 import { breathe } from "../breathe";
 import { discard, furnish } from "./furnish";
 import { picture } from "./kit";
-import { drawLaptop, drawLock, drawStart, musicAt, onSupport, socialAt } from "./screens";
+import { drawLaptop, drawLock, drawStart, musicAt, onSupport, photosAt, socialAt } from "./screens";
 import type { Book } from "./books";
 import { createHighlight } from "./highlight";
 import { lightRoom } from "./light";
@@ -31,7 +31,7 @@ export type View = "home" | "computer" | "work" | "screen" | "sulk" | Thing;
 export type Plan = "greet" | "type" | "mouse" | "think" | "drink" | "phone" | "flex" | "sulk" | "film";
 /** What a visitor can click, besides what is on the ultrawide. */
 export type Thing = "me" | "pc" | "phone" | "coffee" | "keyboard" | "mouse" | "gamepad" | "laptop" | "awards" | "desk" | "wallet" | "mousepad" | "camera" | "webcam" | "clawd" | "wide" | "tall" | "wideArm" | "tallArm" | "speakers" | "headphones" | "earbuds" | "figures" | "plant" | "clock" | "echo" | "lights" | "chair" | "window" | Cooler | "bedroom" | "certificates" | ReadIt | Plaque | Hero;
-export type Pick = { thing: Thing } | { app: AppId } | { link: AppId } | { close: true } | { screen: true } | { lift: true } | { url: string } | { music: true } | { start: true } | { pad: number } | { power: true } | { lid: true };
+export type Pick = { thing: Thing } | { app: AppId } | { link: AppId } | { close: true } | { screen: true } | { lift: true } | { url: string } | { music: true } | { photos: true } | { start: true } | { pad: number } | { power: true } | { lid: true };
 
 /** What keeps me cool. They are behind the visitor, in my bedroom. */
 export type Cooler = "fan" | "aircon";
@@ -596,10 +596,10 @@ export async function createHome(canvas: HTMLCanvasElement, { small, onPick, onH
   let raised = 0; // how far the desk is on its way up, 0 to 1
   let rise = 0; // the same in metres, with a soft start and stop
   const high = new Vector3();
-  /* The page's own music player lies on the glass of the open screen, so it can be read, scrolled and used with the keyboard. */
+  /* The page's own music player, or on the phone my photos, lies on the glass of the open screen, so it can be read, scrolled and used with the keyboard. */
   let player: HTMLElement | null = null;
   const roomy = window.matchMedia("(min-width: 64rem) and (min-aspect-ratio: 1/1)"); // as in the CSS of .app: on anything smaller the player is in the card
-  const pinned = () => player !== null && roomy.matches;
+  const pinned = () => player !== null && (roomy.matches || player.dataset.small === "true"); // my photos are on the glass on every screen
   /** Straight at the music window on the upright monitor, as big as fits between the card, the video and the question box. */
   const faceTall = () => {
     const { clientWidth: across, clientHeight: down } = canvas;
@@ -625,6 +625,14 @@ export async function createHome(canvas: HTMLCanvasElement, { small, onPick, onH
     aim.fov = 34;
     aim.up = upright ? 0.22 : 0.015; // between the header and its card
     aim.aside = upright ? 0 : pinned() ? Math.min(ASIDE, (across - 236 - down * 0.19) / across - 0.5) : ASIDE; // its right edge stays clear of the video
+    if (!upright || !pinned()) return;
+    // With my photos on it: as big as fits under the header, between the buttons and above the card.
+    const card = player!.closest("section")?.querySelector('[data-view="phone"]')?.getBoundingClientRect();
+    const top = 84, bottom = card ? card.top - canvas.getBoundingClientRect().top - 12 : down * 0.7;
+    const tall = Math.max(220, Math.min(bottom - top, (across - 208) * 2.08));
+    aim.to.set(0, 0.08, 0).applyQuaternion(povTurn).add(povSpot); // its middle
+    aim.from.set(0, 0, (0.16 * down) / tall / 2 / Math.tan((17 * Math.PI) / 180)).applyQuaternion(povTurn).add(aim.to);
+    aim.up = 0.5 - (top + tall / 2) / down;
   };
   let reaching = false; // he flexes with one arm to the sky
   const pose = (view: View) => {
@@ -1015,6 +1023,7 @@ export async function createHome(canvas: HTMLCanvasElement, { small, onPick, onH
       const link = touch && socialAt(touch.x, touch.y);
       if (link) return { pick: { url: link.url }, name: `Open my ${link.label}` };
       if (touch && musicAt(touch.x, touch.y)) return { pick: { music: true }, name: "Play my favorites" };
+      if (touch && photosAt(touch.x, touch.y)) return { pick: { photos: true }, name: "Show my photos" };
     }
     if (view === "phone" && phoneFace && caster.intersectObject(phoneFace, false).length) return { pick: null, name: null }; // nothing answers through the phone
     if (view === "tall" && on && !song.on) {

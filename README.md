@@ -18,9 +18,16 @@ bun run build
 | Jobs, education, awards | `lib/data/career.ts` |
 | Hobbies and trip ideas | `lib/data/hobbies.ts` |
 | Contact links, testimonials | `lib/data/socials.ts` |
+| Photos on the desk’s phone | `lib/data/photos.ts` |
 
 A skill is linked to a project when its name matches an entry in that project's `stack`.
 The AI assistant reads these same files, so it stays in step with the page.
+
+## Photos on the desk’s phone
+
+The originals never go in this repo. Add a photo to the list in `scripts/build-photos.ts`, with a box over anything
+private on it (car plates, names, codes), and to `lib/data/photos.ts`. Then run `bun scripts/build-photos.ts <folder of the
+originals>`, which writes small copies without metadata to `public/photos`, and `bun scripts/check-photos.ts`.
 
 ## Write a blog post
 

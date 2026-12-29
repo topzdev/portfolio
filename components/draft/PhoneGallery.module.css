@@ -1,0 +1,75 @@
+/* `div` and `[data-on]`: stronger than what .app in draft.module.css gives its children. */
+div.gallery[data-on] {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+div.gallery[data-on="phone"] {
+  padding: 0 4cqw 1rem;
+}
+
+/* Its own scroll, so the specs under it stay close. */
+div.gallery[data-on="card"] {
+  max-height: clamp(9rem, 30svh, 16rem);
+}
+
+/* The bar at the bottom of an iPhone. */
+button.home[aria-label] {
+  display: grid;
+  height: 1.75rem;
+  margin: 0;
+  place-items: center;
+}
+
+.home::before {
+  content: "";
+  width: 34%;
+  height: 4px;
+  border-radius: 2px;
+  background: #fff;
+}
+
+.home:hover::before {
+  background: #b0b0b0;
+}
+
+.title {
+  display: block;
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+
+.gallery h3 {
+  margin: 0.7rem 0 0.3rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+}
+
+.grid img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.25rem;
+}
+
+/* On a small screen the phone is small too. */
+@container (max-width: 14rem) {
+  .title {
+    font-size: 1.05rem;
+  }
+
+  .gallery h3 {
+    margin-top: 0.45rem;
+    font-size: 0.75rem;
+  }
+}

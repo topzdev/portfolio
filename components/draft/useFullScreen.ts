@@ -68,7 +68,8 @@ export function useFullScreen(wall: RefObject<HTMLElement | null>, home: RefObje
       for (const other of part.parentElement!.children) if (other !== part && other instanceof HTMLElement && !other.inert) covered.push(other);
     for (const other of covered) other.inert = true;
 
-    window.addEventListener("popstate", () => setFull(false), { signal });
+    // Back from a photo on my phone comes here too, and leaves the desk open.
+    window.addEventListener("popstate", () => { if (!history.state?.deskFull) setFull(false); }, { signal });
     // One Escape can arrive as a key and as the end of the browser's full screen. The one that closed the card does not close the desk too.
     const spent = () => performance.now() - explained.current < 1000;
     // Escape may only end the browser's full screen, without a key press for the page. With a pop-up open it closes that, and the desk still covers the page.
