@@ -77,6 +77,52 @@
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
   border-radius: 0.8rem;
+  touch-action: pan-y pinch-zoom; /* a swipe turns the page (Passport.tsx) */
+}
+
+/* A page on its way, over the book. */
+.air {
+  position: absolute;
+  perspective: 150rem;
+  pointer-events: none;
+}
+
+/* The stamps are on it already, they don't come down again. */
+.air li * {
+  animation: none;
+}
+
+/* The page stands out over the edge of the screen for a moment. */
+.overlay:has(.air) {
+  overflow: hidden;
+}
+
+.leaf {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.half {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 100%;
+  overflow: clip;
+  border-radius: 0.8rem;
+  backface-visibility: hidden;
+}
+
+.back {
+  transform: rotateY(180deg);
+}
+
+.blank > * {
+  visibility: hidden;
+}
+
+.blank {
+  background: var(--page);
 }
 
 /* Security lines, and paper that got darker where it was held. */

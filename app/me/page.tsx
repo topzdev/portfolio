@@ -49,12 +49,20 @@ const print = ({ file, alt, place }: (typeof boardPhotos)[number]) => (
 
 /** Stickers around the Walkman. */
 const FANS = [
-  { name: "kanye", alt: "Sticker of Kanye West" },
+  { name: "kanye", alt: "Sticker of Kanye West with his hands in a triangle" },
   { name: "graduation-bear", alt: "Sticker of the bear of Kanye West’s Graduation" },
-  { name: "eminem", alt: "Sticker of Eminem" },
-  { name: "drake", alt: "Sticker of Drake" },
+  { name: "eminem", alt: "Sticker of Eminem reaching out his hand" },
+  { name: "drake", alt: "Sticker of Drake looking down" },
 ];
 const fan = ({ name, alt }: (typeof FANS)[number]) => <LazyImage key={name} data-loose src={`/scrapbook/${name}.webp`} alt={alt} width={400} height={480} className={music.sticker} />;
+
+/** Kanye West's albums: three covers with the vinyl coming out, and a vinyl alone. */
+const RECORDS = [
+  { name: "graduation", title: "Graduation" },
+  { name: "ye", title: "ye" },
+  { name: "mbdtf", title: "My Beautiful Dark Twisted Fantasy" },
+  { name: "jesus-is-king", title: "Jesus Is King", alone: true },
+];
 
 /** Drawn over a title: the line under it and the ticks beside it. */
 const stroke = (
@@ -75,7 +83,7 @@ export default function MePage() {
       <div className={styles.whole}>
       <Hold>
       <main id="main-content" className={`${styles.table} ${hand.variable} ${brush.variable}`}>
-        <div className="pb-16 pt-28 md:pb-28">
+        <div className="pt-28">
         <Scrapbook>
           <div className="wrap"><Intro photos={intro} /></div>
           <Travels soon={nextTrips}><div className={travels.ticket}><Ticket /></div></Travels>
@@ -166,7 +174,9 @@ export default function MePage() {
                     </ol>
                   </section>
                   <Sticker name="laptop" className={notes.laptop} />
-                  <Sticker name="coffee" style={{ right: "8%", bottom: "-1.5rem", width: "clamp(5rem, 8vw, 7rem)", rotate: "8deg" }} />
+                  <Sticker name="coffee" style={{ top: "-2.25rem", right: "6%", width: "clamp(5rem, 8vw, 6.5rem)", rotate: "8deg" }} />
+                  <Sticker name="bible" alt="Sticker of a Holy Bible" style={{ right: "23%", bottom: "-2rem", width: "clamp(6.5rem, 9vw, 8.5rem)", rotate: "-5deg" }} />
+                  <Sticker name="crucifix" alt="Sticker of a golden crucifix" style={{ right: "-1%", bottom: "-2.25rem", width: "clamp(7rem, 10vw, 9.25rem)", rotate: "4deg" }} />
                   <Sticker name="slogan-leg" className={notes.beside} style={{ bottom: "14%", left: "-9.75rem", width: "8.5rem", rotate: "-7deg" }} />
                 </div>
                 <section className={music.music}>
@@ -174,6 +184,11 @@ export default function MePage() {
                   {FANS.slice(0, 2).map(fan)}
                   <Walkman />
                   {FANS.slice(2).map(fan)}
+                  <div className={music.records}>
+                    {RECORDS.map(({ name, title, alone }) => (
+                      <LazyImage key={name} data-loose src={`/scrapbook/record-${name}.webp`} alt={`${alone ? "Vinyl" : "Album cover and vinyl"} of ${title} by Kanye West`} width={alone ? 420 : 560} height={alone ? 420 : 425} className={music.record} />
+                    ))}
+                  </div>
                 </section>
                 <div className={notes.prints}>
                   {boardPhotos.filter(({ file }) => !TOP.includes(file)).map(print)}
@@ -184,6 +199,15 @@ export default function MePage() {
                   <Sticker name="backpack" style={{ right: "-0.75rem", bottom: "-4.25rem", width: "clamp(5rem, 8vw, 7rem)", rotate: "9deg" }} />
                 </div>
               </div>
+            </div>
+          </section>
+          <section className={`wrap ${notes.goats}`}>
+            <h2 className={styles.heading}>My GOATs</h2>
+            <div className={notes.stand}>
+              <LazyImage data-loose src="/scrapbook/lebron.webp" alt="Sticker of LeBron James from behind in his number 23 jersey, arms wide, powder in the air above him" width={1720} height={1140} className={notes.lebron} />
+              <Sticker name="goat" className={notes.goat} />
+              <Sticker name="kanye-goat" alt="Sticker of Kanye West in a dark sweater" className={notes.kanye} />
+              <Sticker name="pacquiao" alt="Sticker of Manny Pacquiao pointing, with a champion’s belt held up and another over his shoulder" className={notes.pacquiao} />
             </div>
           </section>
         </Scrapbook>

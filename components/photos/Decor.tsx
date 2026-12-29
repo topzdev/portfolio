@@ -3,10 +3,10 @@ import { LazyImage } from "@/components/photos/LazyPhoto";
 import styles from "@/components/photos/Decor.module.css";
 import { cn } from "@/lib/utils";
 
-/** A sticker to drag around. Only for show: put it over an edge or in a gap, never on words, a button or a face. */
-export function Sticker({ name, className, style }: { name: string; className?: string; style?: CSSProperties }) {
+/** A sticker to drag around. Only for show, unless it has an `alt`: put it over an edge or in a gap, never on words, a button or a face. */
+export function Sticker({ name, alt = "", className, style }: { name: string; alt?: string; className?: string; style?: CSSProperties }) {
   return (
-    <LazyImage data-loose src={`/scrapbook/${name}.webp`} alt="" aria-hidden width={160} height={160} className={cn(styles.sticker, className)} style={style} />
+    <LazyImage data-loose src={`/scrapbook/${name}.webp`} alt={alt} aria-hidden={!alt || undefined} width={160} height={160} className={cn(styles.sticker, className)} style={style} />
   );
 }
 

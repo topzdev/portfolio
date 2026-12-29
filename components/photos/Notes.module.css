@@ -59,6 +59,62 @@
   box-shadow: var(--paper-shadow);
 }
 
+/* The end of the page: they stand on the footer, LeBron James with the others under his arms. The powder is over the last photo, and the title beside it. */
+.goats {
+  margin-top: -3.5rem;
+}
+
+.stand {
+  position: relative;
+  margin-top: -7.5rem;
+}
+
+.lebron {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1720 / 1140;
+  clip-path: polygon(42% 0, 72% 0, 72% 38%, 100% 38%, 100% 100%, 0 100%, 0 48%, 42% 48%); /* what lies in the empty corners can be dragged */
+}
+
+.lebron:not([data-held]) {
+  filter: drop-shadow(0 2px 3px rgb(10 16 22 / 0.35));
+}
+
+.kanye,
+.pacquiao {
+  bottom: 0;
+  object-position: bottom;
+}
+
+.goat {
+  top: 21%;
+  left: 67%;
+  width: 14%;
+}
+
+.kanye {
+  left: 6%;
+  width: 27%;
+}
+
+.pacquiao {
+  right: -1%;
+  width: 28%;
+}
+
+@media (width >= 64rem) {
+  .stand {
+    margin-top: -10rem;
+  }
+
+  .goat {
+    top: 13%;
+    left: 23%;
+    width: 17%;
+  }
+}
+
 .story.story > :first-child {
   rotate: -0.4deg; /* a long one would lean out of the page */
 }

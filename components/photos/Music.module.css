@@ -28,7 +28,7 @@
 .sticker {
   width: min(100%, 10.5rem);
   height: auto;
-  aspect-ratio: 5 / 6;
+  aspect-ratio: 1;
   object-fit: contain;
 }
 
@@ -42,6 +42,32 @@
 
 .sticker:nth-of-type(even) {
   rotate: 5deg;
+}
+
+.records {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  place-items: center;
+  gap: 1.5rem 1.25rem;
+  width: 100%;
+  margin-top: 1rem;
+}
+
+.record {
+  width: auto;
+  max-width: 100%;
+  height: clamp(6.5rem, 30vw, 11.5rem);
+  object-fit: contain;
+  rotate: -3deg;
+}
+
+.record:nth-child(even) {
+  rotate: 4deg;
+}
+
+.record:not([data-held]) {
+  filter: drop-shadow(0 1px 2px rgb(10 16 22 / 0.4)) drop-shadow(0 7px 9px rgb(10 16 22 / 0.25));
 }
 
 /* Over the glass of the photo (public/scrapbook/walkman.webp). */
@@ -210,6 +236,10 @@
   .music {
     grid-template-columns: 1fr 1fr 18rem 1fr 1fr;
     gap: 1.5rem;
+  }
+
+  .records {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
   .walkman {
