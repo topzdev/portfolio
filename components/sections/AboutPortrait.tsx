@@ -9,7 +9,7 @@ import { fit, hasRoom, SHEET, sheetFrame, stepsFor, walkAt, wanted, type Pose } 
 import { prefersReducedMotion } from "@/lib/utils";
 import styles from "./AboutPortrait.module.css";
 
-/** Christian walks in from the right, side on, and turns to stand from the waist up behind the line under About. Scrolled back up, he walks out again. The 3D portrait is a 3.5 MB download, so touch screens and Save-Data keep the still pictures. */
+/** Christian walks in from the right, side on, and turns to stand from the waist up behind the line under About. Scrolled back up, he walks out again. On touch screens he is just there. The 3D portrait is a 3.5 MB download, so they and Save-Data keep the still pictures. */
 export function AboutPortrait() {
   const [use3D, setUse3D] = useState(false);
   const place = useRef<HTMLDivElement>(null);
@@ -25,9 +25,10 @@ export function AboutPortrait() {
     const [spot, walker, pictures] = [place.current, me.current, sheet.current];
     if (!spot || !walker || !pictures) return;
     const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
-    const in3D = !connection?.saveData && !window.matchMedia("(pointer: coarse)").matches;
+    const touch = window.matchMedia("(pointer: coarse)").matches;
+    const in3D = !connection?.saveData && !touch;
     setUse3D(in3D);
-    if (prefersReducedMotion()) {
+    if (touch || prefersReducedMotion()) {
       walker.dataset.state = "here";
       return;
     }

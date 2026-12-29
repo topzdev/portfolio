@@ -51,10 +51,17 @@
   clip-path: var(--outline);
 }
 
-/* Out of sight until he walks in. On paper, without scripts and with less motion he is just there. */
+/* Out of sight until he walks in. On paper, without scripts, with less motion and on touch screens he is just there. */
 @media screen and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
   .me[data-state="away"] {
     opacity: 0;
     pointer-events: none;
+  }
+}
+
+@media (pointer: coarse) {
+  .me[data-state="away"] {
+    opacity: 1;
+    pointer-events: auto;
   }
 }
