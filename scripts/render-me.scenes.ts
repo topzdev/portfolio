@@ -2,7 +2,7 @@
 import { BoxGeometry, CylinderGeometry, DirectionalLight, Matrix4, Mesh, MeshBasicMaterial, Quaternion, SkinnedMesh, Vector3, type Object3D } from "three";
 import { FIST, pose, type Pose } from "../components/draft/buildMe";
 import type { Portrait } from "../components/draft/createPortrait";
-import { FRAME, GAZE, LIFT, SCENES } from "../components/fx/scenes";
+import { FRAME, GAZE, LIFT, SCENES, type Scene } from "../components/fx/scenes";
 import { createArmor } from "./render-me.armor";
 import { createSuit } from "./render-me.suit";
 
@@ -274,7 +274,7 @@ export function createScenes({ stage, look }: Portrait) {
       me.position.set(0.04, mix(-1.02, 0, come), 0);
       me.rotation.set(0, -0.12, 0);
       // 8 to 10 lift his arm. From 11 on it is up: upright, halfway and all the way to one side, and the same to the other.
-      const swing = [0, 0.7, 1, -0.7, -1][i - 11] ?? 0;
+      const swing = ({ 11.5: 0.35, 12: 0.7, 12.5: 0.85, 13: 1, 13.5: -0.35, 14: -0.7, 14.5: -0.85, 15: -1 } as Record<number, number>)[i] ?? 0;
       if (!busy) rig.strike(null);
       else rig.strike([
         waving([-0.5, -0.7, 0.35], -0.04 + swing * 0.36, smooth((i - 7) / 4)),
@@ -523,9 +523,11 @@ export function createScenes({ stage, look }: Portrait) {
     const y = ((name === "skills" || name === "web" ? low : high) + 1) / 2;
     return [Number(((left + right) / 4 + 0.5).toFixed(3)), Number((y * (size.above + size.below) - size.below).toFixed(3))];
   };
-  /** Leaves picture `i` of a scene on the canvas, and returns where his head is in it. */
-  const draw = (name: Name, i: number) => {
-    const { size } = SCENES[name];
+  /** Leaves picture `index` of a scene on the canvas, and returns where his head is in it. */
+  const draw = (name: Name, index: number) => {
+    const { size, count, between = [] }: Scene = SCENES[name];
+    // One of `between` is half a picture before the second of the two. That holds for a round too, as what he does goes round.
+    const i = index < count ? index : between[index - count][1] - 0.5;
     rig.stand(1);
     rig.wear(null);
     rig.act("rest");

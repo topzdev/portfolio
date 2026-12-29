@@ -7,7 +7,7 @@ import { afterLoad } from "@/components/fx/afterLoad";
 import { anotherPose, anyWay, claimed, lifter, nextPlace, setGuyHere, spots, subscribe, teleports, type Place, type Spot, type Way } from "@/components/fx/onStage";
 import heads from "@/components/fx/heads.json";
 import outlines from "@/components/fx/outlines.json";
-import { COME, DANCE_IN, DANCE_OUT, FRAME, GAZE, gazeAt, GO, LIFT_OFF, NOD_OFF, pictureAt, playScene, REACTIONS, SCENES, type Reaction, type Scene } from "@/components/fx/scenes";
+import { all, changes, COME, DANCE_IN, DANCE_OUT, FRAME, GAZE, gazeAt, GO, LIFT_OFF, NOD_OFF, pictureAt, playScene, REACTIONS, SCENES, tween, type Reaction, type Scene } from "@/components/fx/scenes";
 import { Icon } from "@/components/icons/Icons";
 import { useMusic } from "@/components/providers/MusicProvider";
 import { cn, prefersReducedMotion } from "@/lib/utils";
@@ -41,6 +41,7 @@ function covered(guy: HTMLElement, places = PLACES): number[] {
   const phone = window.matchMedia("(width < 40rem), (width < 80rem) and (height < 32rem)").matches;
   const now = guy.dataset.place ?? "";
   const areas = places.map((place) => {
+    if (phone && place.endsWith("small")) return Infinity;
     guy.dataset.place = place;
     const box = guy.getBoundingClientRect();
     const bubble = guy.lastElementChild as HTMLElement;
@@ -54,7 +55,7 @@ function covered(guy: HTMLElement, places = PLACES): number[] {
     for (const [left, top, right, bottom] of mine) {
       for (const other of others) area += Math.max(0, Math.min(right, other.right) - Math.max(left, other.left)) * Math.max(0, Math.min(bottom, other.bottom, floor) - Math.max(top, other.top));
     }
-    return (dock && !place.startsWith("left")) || (phone && place.endsWith("small")) ? Infinity : area;
+    return dock && !place.startsWith("left") ? Infinity : area;
   });
   guy.dataset.place = now;
   return areas;
@@ -71,19 +72,26 @@ function onSideOf(at: number, areas: number[]) {
 const sheetOf = (name: Sheet) => `/desk/peek-${name}.webp`;
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 const between = (from: number, to: number) => from + Math.random() * (to - from);
+const pictures = new Map<Sheet, { picture: HTMLImageElement; there: Promise<void> }>(); // kept, so that each is unpacked once and not every time he is back
 const load = (name: Sheet) => {
-  const picture = new Image();
-  picture.src = sheetOf(name);
-  return picture.decode();
+  let one = pictures.get(name);
+  if (!one) {
+    const picture = new Image();
+    picture.src = sheetOf(name);
+    one = { picture, there: picture.decode() };
+    pictures.set(name, one);
+    one.there.catch(() => pictures.delete(name)); // the next one tries again
+  }
+  return one.there;
 };
 let portal: typeof import("@/components/fx/portal").portal | undefined;
 const loadPortal = () => import("@/components/fx/portal").then((module) => { portal = module.portal; });
 
 /** What the bubble is over in a picture: his head, or his hands where they are up over it. How far that is from the left, and above the edge, in metres. While he looks around or flexes it stays where it is. */
 function headAt(name: Sheet, frame: number) {
-  const sheet = name === "gaze" || name === "antics" ? "corner" : name;
-  const [x, y] = heads[sheet][sheet === "corner" ? Math.min(frame, still) : frame];
-  const hands = sheet === "contact" ? 0.06 : (sheet === "fly" || sheet === "armor") && frame > 1 ? FLY.above : -Infinity;
+  const [sheet, at] = name === "gaze" || name === "antics" ? (["corner", still] as const) : [name, frame];
+  const [x, y] = heads[sheet][at];
+  const hands = sheet === "contact" ? 0.06 : (sheet === "fly" || sheet === "armor") && at > 1 ? FLY.above : -Infinity;
   return { x: x * SCENES[sheet].size.width, y: Math.max(y, hands) };
 }
 
@@ -114,7 +122,7 @@ function keepIn(actor: HTMLElement) {
 /** Puts one picture of a sheet on him. */
 function show(actor: HTMLElement, name: Sheet, frame: number) {
   label(actor, name, frame);
-  Object.assign(actor.style, { backgroundImage: `url(${sheetOf(name)})`, backgroundSize: `${SCENES[name].count * 100}% 100%`, backgroundPositionX: pictureAt(SCENES[name], frame) });
+  Object.assign(actor.style, { backgroundImage: `url(${sheetOf(name)})`, backgroundSize: `${all(SCENES[name]) * 100}% 100%`, backgroundPositionX: pictureAt(SCENES[name], frame) });
 }
 
 const FLY = SCENES.fly.size;
@@ -176,15 +184,17 @@ function perform(actor: HTMLElement, name: Sheet, frames: number[], options?: Ke
   const bubble = actor.parentElement!.lastElementChild!;
   bubble.getAnimations().forEach((one) => { if (one.id === "follow") one.cancel(); });
   const end = headAt(name, last);
-  const way = [...frames, last].map((frame) => {
+  const shown = tween(SCENES[name], frames, options?.iterations === Infinity);
+  const way = changes([...shown, last], (frame) => {
     const { x, y } = headAt(name, frame);
-    return { translate: `calc(-50% + ${x - end.x} * var(--m)) calc(${end.y - y} * var(--m))`, easing: "step-end" };
+    return { translate: `calc(-50% + ${x - end.x} * var(--m)) calc(${end.y - y} * var(--m))` };
   });
-  const far = frames.map((frame) => ((headAt(name, frame).x - end.x) * actor.offsetWidth) / SCENES[name].size.width);
+  const metre = actor.offsetWidth / SCENES[name].size.width;
+  const far = shown.map((frame) => (headAt(name, frame).x - end.x) * metre);
   sway = [Math.min(0, ...far), Math.max(0, ...far)];
   keepIn(actor);
   bubble.animate(way, { id: "follow", duration: frames.length * FRAME, ...options });
-  return playScene(actor, SCENES[name], frames, { fill: "none", ...options });
+  return playScene(actor, SCENES[name], shown, { fill: "none", ...options });
 }
 
 function react(actor: HTMLElement, { scene, play, line }: Reaction, done?: () => void) {
@@ -202,7 +212,7 @@ function fits(actor: HTMLElement, line: string) {
   const button = actor.parentElement!;
   const bubble = button.lastElementChild!;
   bubble.textContent = line;
-  const free = !covered(button)[Math.max(0, PLACES.indexOf(button.dataset.place ?? ""))];
+  const free = !covered(button, [button.dataset.place ?? ""])[0];
   bubble.textContent = ASK;
   return free;
 }
@@ -929,8 +939,8 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
     else if (before === "corner") {
       // From how far he had come up.
       const { backgroundImage, backgroundPositionX } = getComputedStyle(actor);
-      const now = backgroundImage.includes("peek-corner") ? (parseFloat(backgroundPositionX) / 100) * (SCENES.corner.count - 1) : still;
-      const way = [...GO.filter((frame) => frame < now), 0];
+      const now = backgroundImage.includes("peek-corner") ? Math.round((parseFloat(backgroundPositionX) / 100) * (all(SCENES.corner) - 1)) : still;
+      const way = [...GO.filter((frame) => frame < (SCENES.corner.between[now - SCENES.corner.count]?.[1] ?? now)), 0];
       perform(actor, "corner", way, { duration: (way.length * FRAME) / 2 }).onfinish = () => setGuyHere(false);
       return;
     }
@@ -1088,7 +1098,7 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
           style={{ "--width": size.width, "--height": size.above, "--below": size.below } as CSSProperties}
         >
           <span ref={line} className={styles.rope} />
-          <span ref={me} className={styles.me} style={{ backgroundSize: `${SCENES.corner.count * 100}% 100%`, backgroundPositionX: 0 }} />
+          <span ref={me} className={styles.me} style={{ backgroundSize: `${all(SCENES.corner) * 100}% 100%`, backgroundPositionX: 0 }} />
           <span className={styles.touch} style={{ clipPath: outlines.corner }} />
           <span className={styles.bubble}>{ASK}</span>
         </button>

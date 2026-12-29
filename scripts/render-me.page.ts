@@ -3,10 +3,11 @@ import { createPortrait, FULL } from "../components/draft/createPortrait";
 import { SHEET } from "../components/draft/walk";
 import before from "../components/fx/outlines.json";
 import headsBefore from "../components/fx/heads.json";
-import { SCENES } from "../components/fx/scenes";
+import { all, SCENES } from "../components/fx/scenes";
 import { createScenes } from "./render-me.scenes";
 
-const send = (name: string, body: BodyInit) => fetch(`/${name}`, { method: "POST", body });
+/** With a `quality` the picture comes without loss, and render-me.mjs packs it: smaller than the browser does. */
+const send = (name: string, body: BodyInit, quality = "") => fetch(`/${name}`, { method: "POST", body, headers: { quality } });
 
 async function draw() {
   const canvas = document.createElement("canvas");
@@ -62,7 +63,8 @@ async function draw() {
   /** Where his head is in every picture: see `draw` in render-me.scenes.ts. */
   const heads: Record<string, number[][]> = { ...headsBefore };
   for (const name of Object.keys(SCENES) as (keyof typeof SCENES)[]) {
-    const { size, count, still } = SCENES[name];
+    const { size, still } = SCENES[name];
+    const count = all(SCENES[name]);
     if (only.length && !only.includes(name)) {
       if (only.includes("heads")) heads[name] = Array.from({ length: count }, (_, i) => draw(name, i));
       continue;
@@ -78,8 +80,8 @@ async function draw() {
       pen.drawImage(canvas, 0, 0, canvas.width, canvas.height, i * width, 0, width, height);
     }
     // Whatever he does in the corner, a click only counts where he stands.
-    if (!["gaze", "antics", "dance", "doze"].includes(name)) outlines[name] = outline(name === "corner" ? [still, ...Array.from({ length: count - 8 }, (_, i) => i + 8)] : [still], (i) => draw(name, i));
-    await send(`peek-${name}.webp`, await sheet.convertToBlob({ type: "image/webp", quality: name === "armor" ? 0.66 : name === "gaze" || name === "lift" ? 0.7 : 0.76 }));
+    if (!["gaze", "antics", "dance", "doze"].includes(name)) outlines[name] = outline(name === "corner" ? [still, ...Array.from({ length: SCENES[name].count - 8 }, (_, i) => i + 8)] : [still], (i) => draw(name, i));
+    await send(`peek-${name}.webp`, await sheet.convertToBlob({ type: "image/png" }), name === "armor" ? "66" : name === "gaze" || name === "lift" ? "70" : "76");
   }
   await send("outlines.json", JSON.stringify(outlines, null, 2) + "\n");
   await send("heads.json", `{\n${Object.keys(SCENES).filter((name) => heads[name]).map((name) => `  "${name}": ${JSON.stringify(heads[name])}`).join(",\n")}\n}\n`);
