@@ -252,32 +252,40 @@ export function createScenes({ stage, look }: Portrait) {
         },
       };
     },
-    // Along his own length, up to the visitor's left, half turned to the visitor.
+    // 0 to 2 are the take-off: he bends his knees, more, and jumps. From 3 on he flies: upright, his right fist up, the other one at his waist, one knee bent, looking up.
     fly: (i) => {
-      const beat = (i / SCENES.fly.count) * Math.PI * 2;
-      const bob = Math.sin(beat);
-      me.rotation.order = "ZYX";
-      me.rotation.set(0.15, -0.55 + bob * 0.05, 0.5 + bob * 0.02);
-      const middle = new Vector3(0, 1.08, 0).applyEuler(me.rotation);
-      me.position.set(0.02 - middle.x, 0.99 - middle.y, 0);
+      const edge = -0.04; // as low as in the corner, so that he takes off from where he stands
+      const down = [0.14, 0.32][i];
+      if (down) {
+        me.rotation.set(down * 0.8, -0.12, 0);
+        me.position.set(0.04, -down, -0.2 - down * 0.6);
+        const back = (side: 1 | -1) => arm(side, [side * 0.36, 0.95 - down, -0.2 - down], [side * 0.1, -1, -0.2], [-side, 0, 0], [side * 0.5, 0, -1], FIST);
+        rig.strike([back(-1), back(1)]);
+        look(-0.1, -0.6 - down);
+        return { edge, legs: () => plant(0.13, 0.1 + down * 0.5) };
+      }
+      const beat = ((i - 3) / (SCENES.fly.count - 3)) * Math.PI * 2;
+      const [air, bob, kick] = i === 2 ? [0.6, 0, 0] : [1, Math.sin(beat), Math.cos(beat)];
+      me.rotation.set(-0.16 * air, 0.2 * air + bob * 0.05, 0.07 * air + bob * 0.03);
+      me.position.set(0.04, 0.14 * air, 0);
       rig.strike([
-        pose([0.17, 1.72, 0.14], [0, 1, 0.1], [0, -0.1, 1], [1, 0, 0.3], FIST, -18),
-        pose([0.3, 0.62, 0.0], [-0.35, -0.8, 0.35], [-1, 0.2, 0], [0.8, 0.1, -1], FIST, 4),
+        pose([0.2, mix(1.2, 1.79, (air - 0.6) / 0.4) + bob * 0.012, 0.1], [0, 1, 0.05], [0, -0.1, 1], [1, 0, 0.3], FIST, -18),
+        pose([0.33, 0.67 + bob * 0.012, 0.13], [-0.45, -0.25, 0.85], [-0.9, 0.2, -0.4], [1, -0.1, -0.8], FIST, 4),
       ]);
       while (rig.flexed) rig.flexAnew();
       rig.act("flex"); // closes his fists and puts his chest out
-      look(0.7, -1.6);
+      look(-0.35, -2.2);
       return {
-        edge: 0.05,
+        edge,
         legs: () => {
-          const local = (x: number, y: number, z: number): Spot => new Vector3(x, y, z).applyQuaternion(me.quaternion).toArray();
-          for (const [end, side, thigh, shin] of [["L", 1, [0.06, -1, -0.12], [0, -1, -0.3]], ["R", -1, [-0.04, -0.85, 0.5], [0, -0.75, -0.75]]] as const) {
-            const kick = Math.sin(beat + side) * 0.07;
-            aim(`thigh${end}`, `shin${end}`, local(thigh[0], thigh[1], thigh[2] + kick), 1);
+          swing("head", 0.34 * air); // further up than his eyes and neck go
+          const local = (way: Spot): Spot => new Vector3(...way).applyQuaternion(me.quaternion).toArray();
+          for (const [end, thigh, shin, toes] of [["L", [0.05, -1, -0.06 - kick * 0.03], [0, -1, -0.2 - kick * 0.14], -0.75], ["R", [-0.62 * air, -1, 0.9 * air + kick * 0.1], [0.75 * air, -1, -1.1 * air - kick * 0.2], -0.6]] as const) {
+            aim(`thigh${end}`, `shin${end}`, local([...thigh]), 1);
             me.updateMatrixWorld(true);
-            aim(`shin${end}`, `foot${end}`, local(shin[0], shin[1], shin[2] - kick), 1);
+            aim(`shin${end}`, `foot${end}`, local([...shin]), 1);
             me.updateMatrixWorld(true);
-            swing(`foot${end}`, -0.6); // his toes point back
+            swing(`foot${end}`, toes); // his toes point down
           }
         },
       };
@@ -327,7 +335,7 @@ export function createScenes({ stage, look }: Portrait) {
     }
     Math.random = random;
     legs?.();
-    for (const { light, full } of behind) light.intensity = name === "lift" ? full * 0.3 : full; // or they shine on his seat, between his knees
+    for (const { light, full } of behind) light.intensity = name === "lift" || name === "fly" ? full * 0.3 : full; // or they shine on his seat, between his knees
     renderer.render(scene, camera);
   };
   return draw;

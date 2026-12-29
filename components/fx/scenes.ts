@@ -16,6 +16,8 @@ const hold = (frame: number, count: number) => Array.from({ length: count }, () 
 /** Pictures 0 to 6 bring him in, and the other way round they take him away. 7 is a blink and 8 to 13 are what he does there. */
 export const [COME, GO] = [run(0, 6), run(5, 0)];
 const DO = run(8, 13);
+/** How he takes off in `fly`: down on his knees, and a jump. */
+export const LIFT_OFF = [0, 1, 1, 2];
 /** A pull-up: up fast, every other picture, a moment with his chin over the line, and down slowly. */
 const PULL = [15, 17, 19, 21, ...hold(23, 4), ...run(22, 14), 6, 6, 6];
 const visit = (...middle: number[]) => [...COME, ...hold(6, 5), 7, 7, ...middle, 7, 7, ...hold(6, 4), ...GO];
@@ -35,8 +37,8 @@ export const SCENES = {
   gaze: { size: { width: 1.16, above: 0.98, below: 1.12 }, count: 42, play: [], still: 34 },
   /** The corner again: two flexes of nine pictures each and a yawn of ten. */
   antics: { size: { width: 1.16, above: 0.98, below: 1.12 }, count: 28, play: [], still: 5 },
-  /** Flies up the screen, fist first, when the page goes back to the top. */
-  fly: { size: { width: 1.72, above: 1.88, below: 0 }, count: 8, play: run(0, 7), still: 0 },
+  /** Flies up the screen, his right fist first, when the page goes back to the top. 0 to 2 are how he takes off (LIFT_OFF). */
+  fly: { size: { width: 1.16, above: 2.5, below: 0 }, count: 11, play: run(3, 10), still: 3 },
 } satisfies Record<string, Scene>;
 
 /** Where he looks in the pictures of `gaze`: from the visitor's left to right, and from up to level. The middle of the bottom row is how he stands in the corner. */

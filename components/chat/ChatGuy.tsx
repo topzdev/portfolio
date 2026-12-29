@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import outlines from "@/components/fx/outlines.json";
-import { COME, FRAME, GAZE, gazeAt, GO, pictureAt, playScene, REACTIONS, SCENES, type Reaction } from "@/components/fx/scenes";
+import { COME, FRAME, GAZE, gazeAt, GO, LIFT_OFF, pictureAt, playScene, REACTIONS, SCENES, type Reaction } from "@/components/fx/scenes";
 import { Icon } from "@/components/icons/Icons";
 import { cn, prefersReducedMotion } from "@/lib/utils";
 import styles from "./ChatGuy.module.css";
@@ -340,7 +340,7 @@ export function ChatGuy({ here, onClick, ref }: { here: boolean; onClick: () => 
     };
   }, [up]);
 
-  /** Back to the top, and he flies along: he ducks, shoots up from below and leaves over the top of the screen, or lands again where he is still needed. The page waits for him to take off. */
+  /** Back to the top, and he flies along: he takes off from where he stands and leaves over the top of the screen, or lands again where he is still needed. The page waits for him to take off. */
   const goUp = async () => {
     // The button is about to go, and the keyboard goes on from the start of the page.
     const main = document.getElementById("main-content");
@@ -356,36 +356,41 @@ export function ChatGuy({ here, onClick, ref }: { here: boolean; onClick: () => 
       return;
     }
     flying.current = true;
-    // From the click on: a visitor who scrolls while he ducks keeps the page.
+    // From the click on: a visitor who scrolls while he takes off keeps the page.
     let taken = false;
     const takeOver = () => { taken = true; };
     const theirs = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
     theirs.forEach((type) => window.addEventListener(type, takeOver, { passive: true }));
     while (button.dataset.moving !== undefined) await wait(50); // on his way to the other side
     const pictures = Promise.race([load("fly").then(() => true, () => false), wait(800).then(() => false)]);
-    button.dataset.moving = "";
-    await perform(actor, "corner", [5, 3, 1, 0], { fill: "both" }).finished.catch(() => {});
+    const { bottom: floor } = actor.getBoundingClientRect(); // of the whole picture: on a wide screen his legs are below the screen
+    perform(actor, "corner", [still], { duration: 900 }); // he waits for the pictures
     if (await pictures) {
       const { scene, play, line } = REACTIONS.fly;
-      const side = button.dataset.place?.startsWith("left") ? 1 : -1;
+      const side = button.dataset.place?.startsWith("left") ? 1 : -1; // to the middle of the screen
       const { width, above, below } = SCENES.fly.size;
       button.style.setProperty("--width", `${width}`);
       button.style.setProperty("--height", `${above}`);
       button.style.setProperty("--below", `${below}`);
       touch.style.clipPath = outlines.fly;
       button.dataset.flying = "";
-      delete button.dataset.moving;
+      const box = button.getBoundingClientRect();
+      const from = `0 ${floor - box.bottom}px`;
+      const high = Math.max(0, Math.min(window.innerHeight * 0.44, window.innerHeight - box.height - 96)); // his fist stays under the header
+      const ready = button.animate([{ translate: from }, { translate: from }], { fill: "both" });
+      await perform(actor, scene, LIFT_OFF, { fill: "both" }).finished.catch(() => {});
       perform(actor, scene, play, { iterations: Infinity });
       say(actor, line);
       const rise = button.animate([
-        { translate: "0 115%", easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
-        { translate: `${side * 1.5}rem -34vh`, offset: 0.4 },
-        { translate: `${side * 2.5}rem -44vh` },
+        { translate: from, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+        { translate: `${side * 0.5}rem ${high * -0.85}px`, offset: 0.45, easing: "ease-in-out" },
+        { translate: `${side}rem ${-high}px` },
       ], { duration: 2400, fill: "both" });
+      ready.cancel();
       await Promise.all([wait(1300), glide(() => taken)]);
-      const from = getComputedStyle(button).translate;
-      const to = upNow.current ? "0 115%" : `${side * 5}rem calc(-100vh - 100%)`;
-      const leave = button.animate([{ translate: from }, { translate: to }], { duration: 600, easing: "cubic-bezier(0.5, 0, 0.9, 0.6)", fill: "both" });
+      const now = getComputedStyle(button).translate;
+      const to = upNow.current ? "0 115%" : `${side * 1.5}rem calc(-100vh - 100%)`;
+      const leave = button.animate([{ translate: now }, { translate: to }], { duration: 600, easing: "cubic-bezier(0.5, 0, 0.9, 0.6)", fill: "both" });
       await leave.finished.catch(() => {});
       rise.cancel();
       leave.cancel();
@@ -396,7 +401,6 @@ export function ChatGuy({ here, onClick, ref }: { here: boolean; onClick: () => 
       delete button.dataset.flying;
     } else if (!taken) window.scrollTo({ top: 0 });
     theirs.forEach((type) => window.removeEventListener(type, takeOver));
-    delete button.dataset.moving;
     flying.current = false;
     wasUp.current = upNow.current;
     if (upNow.current) react(actor, REACTIONS.landing);
