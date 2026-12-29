@@ -27,14 +27,14 @@ export const SCENES = {
   testimonials: { size: { width: 1.2, above: 0.96, below: 0.14 }, count: 14, play: visit(6, 6, ...times(3, DO)), still: 6 },
   /** 14 to 23 pull him up. */
   contact: { size: { width: 1.3, above: 0.46, below: 2.28 }, count: 24, play: visit(6, ...times(3, PULL), ...DO), still: 6 },
-  /** Not at a section but at the bottom of the screen, as the button of the chat: his arm comes up (8 to 10) and swings from side to side (11 to 15). REACTIONS has what he does there. Below the edge is what shows through Safari's toolbar on an iPhone. */
-  corner: { size: { width: 1.16, above: 0.98, below: 0.95 }, count: 16, play: [], still: 6 },
+  /** Not at a section but at the bottom of the screen, as the button of the chat: his arm comes up (8 to 10) and swings from side to side (11 to 15). REACTIONS has what he does there. The edge is the bottom of the screen, but on a phone all of him is on it, down to his shoes. */
+  corner: { size: { width: 1.16, above: 0.98, below: 1.12 }, count: 16, play: [], still: 6 },
   /** In the footer: he lifts the section above it like a barbell, out of a squat. Scrolling shows the pictures (Footer.module.css), so it has no `play`. The edge here is where the door ends, and he starts with it `LIFT` metres lower. */
   lift: { size: { width: 1.24, above: 0.12, below: 2.06 }, count: 28, play: [], still: 27 },
   /** The corner again, while he looks around: a picture for every way in GAZE, each with his eyes open and shut. */
-  gaze: { size: { width: 1.16, above: 0.98, below: 0.95 }, count: 42, play: [], still: 34 },
+  gaze: { size: { width: 1.16, above: 0.98, below: 1.12 }, count: 42, play: [], still: 34 },
   /** The corner again: two flexes of nine pictures each and a yawn of ten. */
-  antics: { size: { width: 1.16, above: 0.98, below: 0.95 }, count: 28, play: [], still: 5 },
+  antics: { size: { width: 1.16, above: 0.98, below: 1.12 }, count: 28, play: [], still: 5 },
   /** Flies up the screen, fist first, when the page goes back to the top. */
   fly: { size: { width: 1.72, above: 1.88, below: 0 }, count: 8, play: run(0, 7), still: 0 },
 } satisfies Record<string, Scene>;

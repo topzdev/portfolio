@@ -66,7 +66,7 @@ export function Header({ links = LINKS, home = "/", action }: { links?: typeof L
     <header
       data-scrolled={below || undefined}
       className={cn(
-        "fixed top-[calc(1.25rem+env(safe-area-inset-top))] [@media(max-height:500px)]:top-[calc(0.75rem+env(safe-area-inset-top))] right-[max(0.5rem,env(safe-area-inset-right))] left-[max(0.5rem,env(safe-area-inset-left))] z-30 mx-auto max-w-[71rem] rounded-3xl border transition-[color,background-color,border-color,box-shadow,opacity,translate] print:hidden",
+        "fixed top-[calc(0.875rem+env(safe-area-inset-top))] [@media(max-height:500px)]:top-[calc(0.75rem+env(safe-area-inset-top))] right-[max(0.5rem,env(safe-area-inset-right))] left-[max(0.5rem,env(safe-area-inset-left))] z-30 mx-auto max-w-[71rem] rounded-3xl border transition-[color,background-color,border-color,box-shadow,opacity,translate] print:hidden",
         // It floats, also at the top of the page: Safari paints the strip behind the clock solid for good
         // once anything fixed and wide has been within 4px of the top edge, even if it is see-through.
         scrolled || open ? styles.glass : "border-transparent",

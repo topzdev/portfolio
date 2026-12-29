@@ -93,15 +93,22 @@
   }
 }
 
+/* On a phone all of him is there, with "Back to top" over him. */
+@media (width < 40rem), (width < 80rem) and (height < 32rem) {
+  .text {
+    padding-bottom: 8.75rem;
+  }
+}
+
 /* Room under the last line for the music player (MusicDock.tsx), while it is there. */
 :global(body:has([data-dock])) .text {
   padding-bottom: 10rem;
 }
 
 /* On a phone the player is the whole width, and "Ask me" stands on it. */
-@media (width < 40rem) {
+@media (width < 40rem), (width < 80rem) and (height < 32rem) {
   :global(body:has([data-dock])) .text {
-    padding-bottom: calc(6rem + var(--dock-height, 5.5rem));
+    padding-bottom: calc(10.75rem + var(--dock-height, 5.5rem));
   }
 }
 

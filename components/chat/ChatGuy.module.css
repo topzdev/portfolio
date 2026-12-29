@@ -22,9 +22,17 @@
   background: url("/desk/peek-corner.webp") no-repeat;
 }
 
-/* Ducked, he would still be seen through Safari's toolbar. */
+/* On a phone all of him stands on the bottom of the screen: Safari cuts whatever is fixed off at its toolbar, and shows the page below that. */
+@media (width < 40rem), (width < 80rem) and (height < 32rem) {
+  .guy {
+    --m: 4rem;
+    --shows: calc((var(--height) + var(--below)) * var(--m));
+  }
+}
+
+/* Ducked, he is all below the bottom of the screen. */
 .guy:is(:not(.up), [data-moving]):not([data-flying]) .me {
-  translate: 0 7rem;
+  translate: 0 100%;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -267,9 +275,9 @@
   clip-path: inset(-100vh -100vw calc(var(--height) * var(--m) - var(--shows)) -100vw);
 }
 
-/* On a phone it reaches under the back-to-top button too. */
-@media (width < 40rem) {
+/* On a phone all of him is under the back-to-top button, and the player reaches under it too. */
+@media (width < 40rem), (width < 80rem) and (height < 32rem) {
   .top {
-    bottom: calc(6.75rem + max(var(--dock-height, 0px), env(safe-area-inset-bottom)));
+    bottom: calc(10.75rem + max(var(--dock-height, 0px), env(safe-area-inset-bottom)));
   }
 }

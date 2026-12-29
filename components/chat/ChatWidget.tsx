@@ -74,8 +74,8 @@ export function ChatWidget() {
       >
         {mounted ? <PortfolioChat onClose={closeChat} className="h-full sm:rounded-3xl sm:border sm:border-border sm:shadow-2xl" /> : null}
       </div>
-      {/* Gone while the question bar is on the screen or the chat is open. A layer of its own, or Safari cuts him off at its toolbar. */}
-      <div className={cn("relative z-40 will-change-[opacity]", (isOpen || askBarVisible) && "invisible transition-[visibility] delay-500")}>
+      {/* Gone while the question bar is on the screen or the chat is open. */}
+      <div className={cn((isOpen || askBarVisible) && "invisible transition-[visibility] delay-500")}>
         <ChatGuy ref={launcherRef} here={!isOpen && !askBarVisible} onClick={openChat} />
       </div>
     </>

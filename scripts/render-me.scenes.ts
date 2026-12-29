@@ -301,7 +301,7 @@ export function createScenes({ stage, look }: Portrait) {
     const { edge, door = edge, legs, shut, frames = 0, begin } = act[name](i, come, beat, busy);
 
     const front = name === "music" ? 0.36 : 0.1;
-    ledge.visible = name !== "projects" && name !== "fly";
+    ledge.visible = !["projects", "fly", "corner", "gaze", "antics"].includes(name);
     ledge.position.set(0, name === "skills" || name === "contact" || name === "lift" ? door + 3 : door - 3, front - 0.5);
 
     const [top, bottom] = [edge + size.above, edge - size.below];

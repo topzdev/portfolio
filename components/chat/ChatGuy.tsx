@@ -32,7 +32,7 @@ function covered(guy: HTMLElement, places = PLACES): number[] {
     })
     .filter((box) => box.right > box.left && box.bottom > box.top);
   // On a phone he is one size: something is nearly always under him there, and he was small most of the time.
-  const phone = window.matchMedia("(width < 40rem)").matches;
+  const phone = window.matchMedia("(width < 40rem), (width < 80rem) and (height < 32rem)").matches;
   const now = guy.dataset.place ?? "";
   const areas = places.map((place) => {
     guy.dataset.place = place;
