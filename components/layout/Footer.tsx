@@ -53,7 +53,7 @@ export function Footer() {
         {/* Share is on the left: "Back to top" floats over the right end. */}
         <div className="flex items-center gap-1 border-t border-white/10 pt-3 text-sm text-white/70">
           <ShareButton className="-ml-3 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white hover:text-spark" />
-          <p className="pr-12">Designed and built by {profile.name}, © {new Date().getFullYear()}</p>
+          <p className="pr-12 max-sm:pr-24">Designed and built by {profile.name}, © {new Date().getFullYear()}</p>
         </div>
         </div>
       </div>

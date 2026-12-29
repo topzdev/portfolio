@@ -79,6 +79,14 @@ html.dark {
     line-height: 1.6;
   }
 
+  /* "Ask me" sticks to the bottom of the screen all along it on a phone (ChatGuy.module.css). */
+  @media (width < 40rem), (width < 80rem) and (height < 32rem) {
+    body {
+      position: relative;
+      min-height: 100dvh;
+    }
+  }
+
   /* The chat page, also behind the clock and the toolbar of an iPhone. */
   body:has(main.bg-sky) {
     @apply bg-sky;

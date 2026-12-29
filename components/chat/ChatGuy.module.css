@@ -22,14 +22,6 @@
   background: url("/desk/peek-corner.webp") no-repeat;
 }
 
-/* On a phone all of him stands on the bottom of the screen: Safari cuts whatever is fixed off at its toolbar, and shows the page below that. */
-@media (width < 40rem), (width < 80rem) and (height < 32rem) {
-  .guy {
-    --m: 4rem;
-    --shows: calc((var(--height) + var(--below)) * var(--m));
-  }
-}
-
 /* Ducked, he is all below the bottom of the screen. */
 .guy:is(:not(.up), [data-moving]):not([data-flying]) .me {
   translate: 0 100%;
@@ -38,6 +30,56 @@
 @media (prefers-reduced-motion: no-preference) {
   .guy:not([data-flying]) .me {
     transition: translate 600ms;
+  }
+}
+
+.layer {
+  display: contents;
+}
+
+/* On a phone the rest of him goes on behind Safari's see-through toolbar. Safari cuts whatever is fixed, or sticky in the page itself, off there.
+   Tried on an iPhone: only sticky inside a layer of its own, as long as the page, is whole and steady. At the end of the page all of him comes up. */
+@media (width < 40rem), (width < 80rem) and (height < 32rem) {
+  .layer {
+    position: absolute; /* in the body: globals.css */
+    inset: 0;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-end;
+    opacity: 0.999; /* this makes the layer */
+    pointer-events: none;
+  }
+
+  .guy {
+    --shows: 3.9rem;
+    position: sticky;
+    flex: none;
+    bottom: calc(var(--shows) - var(--height) * var(--m));
+    margin-bottom: calc(var(--below) * var(--m));
+  }
+
+  .guy[data-place^="left"] {
+    align-self: flex-start;
+  }
+
+  /* On the music player, all of him. */
+  :global(body):has(:global([data-dock]:not([data-chatting]))) .guy[data-place^="left"] {
+    --m: 4rem;
+    --shows: calc((var(--height) + var(--below)) * var(--m));
+  }
+
+  /* He ducks inside his picture: below it he would make the page longer. */
+  .guy:is(:not(.up), [data-moving]):not([data-flying]) .me {
+    translate: none;
+    background-position-y: calc((var(--height) + var(--below)) * var(--m));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (width < 40rem), (prefers-reduced-motion: no-preference) and (width < 80rem) and (height < 32rem) {
+  .guy:not([data-flying]) .me {
+    transition: background-position-y 600ms;
   }
 }
 
@@ -265,9 +307,15 @@
   clip-path: inset(-100vh -100vw calc(var(--height) * var(--m) - var(--shows)) -100vw);
 }
 
-/* On a phone all of him is under the back-to-top button, and the player reaches under it too. */
+/* On a phone it is beside him, as at the end of the page all of him is there. With the music player he is on the left, and it is over the player. */
 @media (width < 40rem), (width < 80rem) and (height < 32rem) {
   .top {
-    bottom: calc(10.75rem + max(var(--dock-height, 0px), env(safe-area-inset-bottom)));
+    right: calc(7.25rem + env(safe-area-inset-right));
+    bottom: calc(1rem + env(safe-area-inset-bottom));
+  }
+
+  :global(body):has(:global([data-dock]:not([data-chatting]))) .top {
+    right: calc(0.75rem + env(safe-area-inset-right));
+    bottom: calc(1rem + var(--dock-height, 0px));
   }
 }

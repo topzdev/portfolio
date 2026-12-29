@@ -415,24 +415,26 @@ export function ChatGuy({ here, onClick, ref }: { here: boolean; onClick: () => 
     <>
       {/* His flight is fetched only when the button is reached for. */}
       <ToTop onClick={goUp} onIntent={() => { if (!prefersReducedMotion()) load("fly").catch(() => {}); }} />
-      <button
-        ref={(button) => {
-          guy.current = button;
-          ref.current = button;
-        }}
-        type="button"
-        onClick={onClick}
-        onFocus={(event) => setFocused(event.currentTarget.matches(":focus-visible"))}
-        onBlur={() => setFocused(false)}
-        aria-haspopup="dialog"
-        aria-label="Ask me: open the AI assistant"
-        className={cn(styles.guy, up && styles.up, ready && (here || focused) && styles.asks, "print:hidden")}
-        style={{ "--width": size.width, "--height": size.above, "--below": size.below } as CSSProperties}
-      >
-        <span ref={me} className={styles.me} style={{ backgroundSize: `${SCENES.corner.count * 100}% 100%`, backgroundPositionX: 0 }} />
-        <span className={styles.touch} style={{ clipPath: outlines.corner }} />
-        <span className={styles.bubble}>{ASK}</span>
-      </button>
+      <div className={styles.layer}>
+        <button
+          ref={(button) => {
+            guy.current = button;
+            ref.current = button;
+          }}
+          type="button"
+          onClick={onClick}
+          onFocus={(event) => setFocused(event.currentTarget.matches(":focus-visible"))}
+          onBlur={() => setFocused(false)}
+          aria-haspopup="dialog"
+          aria-label="Ask me: open the AI assistant"
+          className={cn(styles.guy, up && styles.up, ready && (here || focused) && styles.asks, "print:hidden")}
+          style={{ "--width": size.width, "--height": size.above, "--below": size.below } as CSSProperties}
+        >
+          <span ref={me} className={styles.me} style={{ backgroundSize: `${SCENES.corner.count * 100}% 100%`, backgroundPositionX: 0 }} />
+          <span className={styles.touch} style={{ clipPath: outlines.corner }} />
+          <span className={styles.bubble}>{ASK}</span>
+        </button>
+      </div>
     </>
   );
 }

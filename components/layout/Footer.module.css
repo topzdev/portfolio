@@ -93,7 +93,7 @@
   }
 }
 
-/* On a phone all of him is there, with "Back to top" over him. */
+/* On a phone all of him comes up at the end of the page, beside the last line. */
 @media (width < 40rem), (width < 80rem) and (height < 32rem) {
   .text {
     padding-bottom: 8.75rem;
