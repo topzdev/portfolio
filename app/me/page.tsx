@@ -75,8 +75,6 @@ const Box = ({ done }: { done?: boolean }) => (
 export default function MePage() {
   return (
     <>
-      {/* Not preconnect() of react-dom: that also runs on every page that prefetches this one. */}
-      <link rel="preconnect" href={PHOTO_HOST} />
       <Header />
       <div className={styles.whole}>
       <Hold>
@@ -212,6 +210,9 @@ export default function MePage() {
       <Footer />
       </Hold>
       </div>
+      {/* Last, never first: Next scrolls to the page's first element, and this one moves to the head, so it wouldn't scroll at all.
+          Not preconnect() of react-dom: that also runs on every page that prefetches this one. */}
+      <link rel="preconnect" href={PHOTO_HOST} />
     </>
   );
 }
