@@ -53,7 +53,7 @@
   }
 
   .guy {
-    --shows: calc(var(--m) * 1.15 + 0.75rem); /* to the waist, and what the toolbar takes */
+    --shows: 3.9rem;
     position: sticky;
     flex: none;
     bottom: calc(var(--shows) - var(--height) * var(--m));
