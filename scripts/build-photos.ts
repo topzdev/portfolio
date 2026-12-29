@@ -139,10 +139,10 @@ const PHOTOS: Record<string, [original: string, hide?: Box[], turn?: number, kee
   "cebu-2024-11-09-14": ["archive/photos/041-cebu-2024-11-09-post.jpg"],
   "bohol-2024-02-21-1": ["archive/photos/044-bohol-2024-02-21-archive.jpg", [], 0, [3, 244, 1074, 1086]],
   "bohol-2024-02-18-1": ["archive/photos/042-bohol-2024-02-18-archive.jpg", [[106, 1294, 40, 32], [20, 1279, 48, 23], [1048, 1183, 32, 24], [754, 1250, 29, 37], [436, 1172, 20, 20]]], // a child’s or young person’s face, plate, tricycle number, windscreen number sticker
-  "bohol-2024-02-21-2": ["archive/photos/043-bohol-2024-02-21-archive.jpg", [[300, 910, 68, 76], [360, 890, 62, 78], [810, 880, 74, 78], [888, 866, 72, 78]], 0, [20, 598, 1057, 876]], // a child’s or young person’s face
-  "bohol-2024-02-21-3": ["archive/photos/045-bohol-2024-02-21-archive.jpg", [[68, 855, 58, 66], [150, 842, 60, 70], [380, 796, 66, 76], [616, 794, 76, 80]], 0, [3, 244, 1074, 1431]], // a child’s or young person’s face
+  "bohol-2024-02-21-2": ["archive/photos/043-bohol-2024-02-21-archive.jpg", [], 0, [20, 598, 1057, 876]], // my family, not blurred
+  "bohol-2024-02-21-3": ["archive/photos/045-bohol-2024-02-21-archive.jpg", [], 0, [3, 244, 1074, 1431]], // my family, not blurred
   "bohol-2024-02-21-4": ["archive/photos/046-bohol-2024-02-21-archive.jpg", [], 0, [3, 244, 1074, 1431]],
-  "bohol-2024-02-21-5": ["archive/photos/047-bohol-2024-02-21-archive.jpg", [[345, 625, 72, 88], [112, 696, 60, 58], [576, 672, 30, 44], [864, 716, 40, 58], [505, 856, 78, 90], [598, 876, 60, 70], [696, 873, 70, 78], [0, 655, 36, 100]]], // a child’s or young person’s face
+  "bohol-2024-02-21-5": ["archive/photos/047-bohol-2024-02-21-archive.jpg", [[112, 696, 60, 58], [576, 672, 30, 44], [864, 716, 40, 58]]], // strangers behind my family
   "bohol-2024-02-21-6": ["archive/photos/048-bohol-2024-02-21-archive.jpg", [], 0, [3, 244, 1074, 1452]],
   "bohol-2024-02-22-1": ["archive/photos/049-bohol-2024-02-22-archive.jpg", [], 0, [3, 244, 1074, 1431]],
   "bohol-2024-02-23-1": ["archive/photos/050-bohol-2024-02-23-archive.jpg", [], 0, [3, 244, 1074, 1431]],

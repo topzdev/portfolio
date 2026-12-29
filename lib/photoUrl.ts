@@ -10,5 +10,6 @@ export type PhotoSize = keyof typeof SIZES;
 export const photoFolder = (file: string) => file.replace(/-\d{4}-\d\d-\d\d-\d+$/, "");
 export const photoId = (file: string) => `portfolio/travel/${photoFolder(file)}/${file}`;
 
+/** Browsers keep a photo for 30 days. Raise the number after `v` when one was changed. */
 export const photoUrl = (file: string, size: PhotoSize) =>
-  `${PHOTO_HOST}/${PHOTO_CLOUD}/image/upload/${SIZES[size]}/f_auto,q_auto/${photoId(file)}`;
+  `${PHOTO_HOST}/${PHOTO_CLOUD}/image/upload/${SIZES[size]}/f_auto,q_auto/v2/${photoId(file)}`;

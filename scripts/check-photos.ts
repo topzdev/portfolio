@@ -19,7 +19,7 @@ for (const { file, alt, place } of photos) {
   assert.equal(photoFolder(file), albums.find((album) => album.place === place)!.photos[0].file.replace(/-\d.*/, ""), `${file} is in the folder of another place`);
 }
 assert.equal(new Set(photos.map(({ file }) => file)).size, photos.length, "two photos have the same name");
-assert.equal(photoUrl("el-nido-2025-05-17-4", "square").split("/upload/")[1], "c_fill,g_auto,h_240,w_240/f_auto,q_auto/portfolio/travel/el-nido/el-nido-2025-05-17-4");
+assert.equal(photoUrl("el-nido-2025-05-17-4", "square").split("/upload/")[1], "c_fill,g_auto,h_240,w_240/f_auto,q_auto/v2/portfolio/travel/el-nido/el-nido-2025-05-17-4");
 assert.equal(boardPhotos.length, 6, "a photo on the board has another name");
 for (const { photo } of hobbies) assert.ok(!photo || photos.some(({ file }) => file === photo), `${photo} is not in the list`);
 const tracked = execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard"], { encoding: "utf8" });

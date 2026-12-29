@@ -281,10 +281,10 @@ export const albums: Album[] = [
   { place: "Bohol", island: "Bohol", lat: 9.85, lng: 124.14, note: "The Chocolate Hills, the tarsier sign, very large pythons and an old church. Then slow beach days: coffee, a crab and a white dog.", photos: [
     { file: "bohol-2024-02-21-1", alt: "Me in a sun hat at a railing in front of the Chocolate Hills", note: "The Chocolate Hills, on a cloudy day. More green than chocolate." },
     { file: "bohol-2024-02-18-1", alt: "Church in Talibon, Bohol, with motorcycles parked in front" },
-    { file: "bohol-2024-02-21-2", alt: "Me with a group at a viewpoint over green hills in Bohol" },
-    { file: "bohol-2024-02-21-3", alt: "Me with a group in front of the Bohol tarsier sign" },
+    { file: "bohol-2024-02-21-2", alt: "Me with my family at a viewpoint over green hills in Bohol" },
+    { file: "bohol-2024-02-21-3", alt: "Me with my family in front of the Bohol tarsier sign" },
     { file: "bohol-2024-02-21-4", alt: "A hand next to two black and white butterflies on a green bush" },
-    { file: "bohol-2024-02-21-5", alt: "Me with a group behind large pythons at an animal park", note: "Everyone is behind the pythons, not next to them." },
+    { file: "bohol-2024-02-21-5", alt: "Me with my family behind large pythons at an animal park", note: "Everyone is behind the pythons, not next to them." },
     { file: "bohol-2024-02-21-6", alt: "Baclayon Church in Bohol with its old stone bell tower" },
     { file: "bohol-2024-02-22-1", alt: "White dog sitting on a sandy beach next to dark seaweed" },
     { file: "bohol-2024-02-23-1", alt: "A hand holding a crab with a big white claw on a beach" },
