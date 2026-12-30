@@ -32,9 +32,9 @@ export function SkillsSection() {
         </div>
 
         <div className="mt-12 grid gap-12 lg:grid-cols-[1.6fr_1fr] lg:gap-16">
-          <div className="space-y-8">
+          <div className="reveal space-y-8">
             {skillGroups.map((group) => (
-              <div key={group.label} className="keys">
+              <div key={group.label}>
                 <h3 className="text-lg">{group.label}</h3>
                 <ul className="mt-3 flex flex-wrap gap-2">
                   {group.skills.map((skill) => {

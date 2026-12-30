@@ -35,12 +35,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 const longDate = (date: string) => new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "UTC" }).format(new Date(date));
 const idOf = (heading: string) => heading.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
-function Part({ image, heading, note, stats, text, small, fade }: Block & { fade?: string }) {
+function Part({ image, heading, note, stats, text, small }: Block) {
   // Drawings go into the page itself, where they take the colors of the theme.
   if (image?.startsWith("/blog/") && image.endsWith(".svg"))
-    return <div role="img" aria-label={text} className={`${fade} mx-auto max-w-[26rem] [&>svg]:h-auto [&>svg]:w-full`} dangerouslySetInnerHTML={{ __html: readFileSync(join(process.cwd(), "public", image), "utf8") }} />;
+    return <div role="img" aria-label={text} className="mx-auto max-w-[26rem] [&>svg]:h-auto [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: readFileSync(join(process.cwd(), "public", image), "utf8") }} />;
   // Pictures are 1200 x 630 covers, or the desk's own stills at 1600 x 900.
-  if (image) return <Image src={image} alt={text} width={image.endsWith(".webp") ? 1600 : 1200} height={image.endsWith(".webp") ? 900 : 630} sizes="(width >= 64rem) 60rem, 100vw" className={`${fade} h-auto w-full rounded-2xl`} />;
+  if (image) return <Image src={image} alt={text} width={image.endsWith(".webp") ? 1600 : 1200} height={image.endsWith(".webp") ? 900 : 630} sizes="(width >= 64rem) 60rem, 100vw" className="h-auto w-full rounded-2xl" />;
   if (stats)
     return (
       <dl className="grid gap-3 sm:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]">
@@ -72,10 +72,9 @@ export default async function PostPage({ params }: Props) {
     <>
       {text && <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(postSchema(post))} />}
       <Header />
-      {text && <div aria-hidden className="read-progress" />}
       <Hold>
       <main id="main-content" className="wrap pb-24 pt-28 md:pb-36 md:pt-36">
-        <article className="read mx-auto max-w-[60rem] break-words">
+        <article className="mx-auto max-w-[60rem] break-words">
           <Link href="/blog" className="link inline-flex min-h-11 items-center">← All posts</Link>
           <h1 className="display mt-4">{post.title}</h1>
           {text && (
@@ -97,8 +96,7 @@ export default async function PostPage({ params }: Props) {
                 </nav>
               )}
               <div className="min-w-0 space-y-5 text-lg">
-                {/* A picture right at the start, or after one paragraph, can be on the first screen: it is left alone. */}
-                {blocks.map((block, i) => <Part key={i} {...block} fade={i > 1 ? "fade" : ""} />)}
+                {blocks.map((block, i) => <Part key={i} {...block} />)}
               </div>
             </div>
           ) : (

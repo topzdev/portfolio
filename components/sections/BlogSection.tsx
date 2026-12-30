@@ -7,7 +7,7 @@ import styles from "./BlogSection.module.css";
 /** Each post is a row with its cover: always in the row on phones, and sliding in next to the pointer (or for the keyboard) on a computer. */
 export function PostList({ as: Title = "h3", limit }: { as?: "h2" | "h3"; limit?: number }) {
   return (
-    <FollowPointer className={`mt-10 border-t border-border ${Title === "h2" ? "rows-below" : "rows"}`}>
+    <FollowPointer className="mt-10 border-t border-border">
       {posts.slice(0, limit).map((post, i) => {
         const text = readPost(post.slug);
         return (
@@ -41,10 +41,10 @@ export function Arrow({ className }: { className?: string }) {
 export function BlogSection() {
   return (
     <section id="blog" className="section">
-      <div className="wrap">
-        <h2 className="reveal section-title">Blog</h2>
+      <div className="reveal wrap">
+        <h2 className="section-title">Blog</h2>
         <PostList limit={5} />
-        <Link href="/blog" className="reveal btn btn-quiet mt-8">View all blogs</Link>
+        <Link href="/blog" className="btn btn-quiet mt-8">View all blogs</Link>
       </div>
     </section>
   );

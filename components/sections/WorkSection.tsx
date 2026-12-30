@@ -56,13 +56,13 @@ export function WorkSection() {
           </div>
         </div>
 
-        <ul className="mt-8 border-b border-border" onPointerLeave={() => setShown(false)}>
+        <ul className="reveal mt-8 border-b border-border" onPointerLeave={() => setShown(false)}>
           {workProjects.map((project, index) => (
             <li
               key={project.id}
               id={`project-${project.id}`}
               onPointerMove={(event) => follow(event, index)}
-              className="deal grid scroll-mt-20 gap-x-12 gap-y-3 border-t border-border py-8 md:grid-cols-[1fr_1.35fr] md:py-10"
+              className="grid scroll-mt-20 gap-x-12 gap-y-3 border-t border-border py-8 md:grid-cols-[1fr_1.35fr] md:py-10"
             >
               <div>
                 {/* No hover on touch screens, so the picture sits in the row. */}

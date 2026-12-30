@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/icons/Icons";
 import { cloudinaryUrl } from "@/lib/data/profile";
 import { sideProjects, type SideProject } from "@/lib/data/projects";
@@ -135,14 +135,14 @@ export function SideProjectsSection() {
 
       <ul
         ref={rowRef}
-        className="deal-hand mt-8 flex snap-x gap-5 overflow-x-auto overflow-y-hidden py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="reveal mt-8 flex snap-x gap-5 overflow-x-auto py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         style={{
           paddingInline: "max(1.25rem, calc((100vw - 72rem) / 2 + 2rem))",
           scrollPaddingInline: "max(1.25rem, calc((100vw - 72rem) / 2 + 2rem))",
         }}
       >
-        {sideProjects.map((project, index) => (
-          <li key={project.id} className="deal w-[min(78vw,19rem)] shrink-0 snap-start" style={{ "--i": Math.min(index, 4) } as CSSProperties}>
+        {sideProjects.map((project) => (
+          <li key={project.id} className="w-[min(78vw,19rem)] shrink-0 snap-start">
             <button
               type="button"
               onClick={(event) => toggle(event.currentTarget.closest("li")!)}
