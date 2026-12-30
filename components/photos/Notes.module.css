@@ -21,8 +21,17 @@
 
 .family {
   width: min(100%, 19rem);
-  margin-bottom: -1.25rem; /* they stand just above the papers */
+  position: relative;
+  z-index: 1;
+  margin-bottom: -3.5rem; /* over the top of the papers, clear of their titles, and the heading comes up with them */
   rotate: 1.5deg;
+}
+
+/* On a computer the story starts lower than the notes. */
+@media (width >= 64rem) {
+  .family {
+    margin-bottom: -5rem;
+  }
 }
 
 /* Under my lifts: the kettlebell and the shaker hang into this gap. */

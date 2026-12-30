@@ -71,12 +71,6 @@
   stroke: rgb(20 70 80 / 0.16);
 }
 
-.flight {
-  stroke: rgb(140 40 30 / 0.7);
-  stroke-dasharray: 5 6;
-  stroke-width: 1.5px;
-}
-
 /* As printed on an old map. */
 .name {
   fill: #4a3018;
@@ -371,7 +365,6 @@
 @media (width >= 64rem) {
   /* Between the glasses and the passport. */
   .credit {
-    min-height: calc(40 * var(--mm));
     margin: 0.6rem 22% 0 42%;
   }
 

@@ -14,7 +14,7 @@ export function AboutSection() {
             {profile.bio.map((paragraph) => (
               <p key={paragraph} className="mt-6 max-w-[36rem] text-lg sm:text-xl">{paragraph}</p>
             ))}
-            <p className="mt-6"><Link href="/me" className="link">See my travel photos on a map</Link></p>
+            <p className="mt-6"><Link href="/me" className="link">More about me: travels, hobbies and music</Link></p>
           </div>
           <AboutPortrait />
         </div>

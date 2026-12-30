@@ -18,19 +18,11 @@ const biggerOnes = () =>
 /** Grows out of where the big player was, just under the header, or else rises from below. */
 function arrive(dock: HTMLElement, from: DOMRect | null) {
   if (prefersReducedMotion()) return;
-  const spot = dock.offsetLeft, to = dock.getBoundingClientRect();
+  const to = dock.getBoundingClientRect();
   const start = from
     ? `translate(${from.left - to.left}px, ${Math.min(Math.max(from.top, 64), window.innerHeight - from.height) - to.top}px) scale(${from.width / to.width})`
     : "translateY(1.5rem)";
-  const flight = dock.animate([{ transformOrigin: "0 0", transform: start, opacity: 0.3 }, { transformOrigin: "0 0", transform: "none", opacity: 1 }], { duration: 450, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
-  // "Ask me" can send the card to the other side on the way, and then it must aim again. Checked before each frame is painted.
-  const watch = () => {
-    if (!dock.isConnected || flight.playState !== "running") return;
-    if (dock.offsetLeft === spot) return void requestAnimationFrame(watch);
-    flight.cancel();
-    arrive(dock, from);
-  };
-  requestAnimationFrame(watch);
+  dock.animate([{ transformOrigin: "0 0", transform: start, opacity: 0.3 }, { transformOrigin: "0 0", transform: "none", opacity: 1 }], { duration: 450, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
 }
 
 /** A compact copy of the desk's player that follows the visitor around once music has been started. */
@@ -46,7 +38,7 @@ export function MusicDock() {
   const land = useCallback((dock: HTMLDivElement | null) => {
     if (!dock) return;
     arrive(dock, big.current);
-    // "Ask me" stands on the card, so he is told how far up it reaches (ChatGuy.module.css).
+    // On a phone "Ask me" stands on the card, so he is told how far up it reaches (ChatGuy.module.css).
     const root = document.documentElement;
     const size = new ResizeObserver(() => root.style.setProperty("--dock-height", `${window.innerHeight - dock.offsetTop}px`));
     size.observe(dock);
