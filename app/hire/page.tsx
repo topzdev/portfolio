@@ -28,8 +28,8 @@ const github = socialLinks.find((link) => link.label === "GitHub")!.url;
 
 function Block({ id, heading, children }: { id: string; heading: string; children: React.ReactNode }) {
   return (
-    <section id={id} className="reveal grid gap-4 border-t border-border py-10 md:grid-cols-[14rem_1fr] md:gap-8 md:py-14 print:block print:py-3">
-      <h2 className="block-title print:mb-2 print:break-after-avoid print:text-lg">{heading}</h2>
+    <section id={id} className="grid gap-4 border-t border-border py-10 md:grid-cols-[14rem_1fr] md:gap-8 md:py-14 print:block print:py-3">
+      <h2 className="reveal block-title print:mb-2 print:break-after-avoid print:text-lg">{heading}</h2>
       {children}
     </section>
   );
@@ -58,7 +58,7 @@ export default function HirePage() {
           </div>
 
           <Block id="highlights" heading="Highlights">
-            <ul className="list-disc space-y-1 pl-5">
+            <ul data-each className="list-disc space-y-1 pl-5">
               {HIGHLIGHTS.map((line, i) => <li key={i}>{line}</li>)}
             </ul>
           </Block>
@@ -67,8 +67,8 @@ export default function HirePage() {
         <div className="wrap print:max-w-none print:px-0">
           <Block id="work" heading="Projects">
             <div className="space-y-4 print:space-y-2">
-              <p className="text-sm text-ink-muted">{WORK_NOTE}</p>
-              <ul className="grid gap-6 sm:grid-cols-2 print:grid-cols-2 print:gap-3">
+              <p className="reveal text-sm text-ink-muted">{WORK_NOTE}</p>
+              <ul data-each className="grid gap-6 sm:grid-cols-2 print:grid-cols-2 print:gap-3">
                 {workProjects.map((project) => (
                   <li key={project.id} className="break-inside-avoid">
                     <h3 className="text-xl print:text-base">
@@ -84,7 +84,7 @@ export default function HirePage() {
           </Block>
 
           <Block id="skills" heading="Skills">
-            <dl className="space-y-2">
+            <dl data-each className="space-y-2">
               {skillGroups.map((group) => (
                 <div key={group.label} className="break-inside-avoid">
                   <dt className="font-semibold">{group.label}</dt>
@@ -95,7 +95,7 @@ export default function HirePage() {
           </Block>
 
           <Block id="experience" heading="Work history">
-            <div className="space-y-6 print:space-y-3">
+            <div data-each className="space-y-6 print:space-y-3">
               {jobs.map((job) => (
                 <div key={job.company} className="break-inside-avoid">
                   <h3 className="text-xl print:text-base">{job.title}, {job.company}</h3>
@@ -109,7 +109,7 @@ export default function HirePage() {
           </Block>
 
           <Block id="education" heading="Education">
-            <ul className="space-y-3">
+            <ul data-each className="space-y-3">
               {education.map((item) => (
                 <li key={item.title} className="break-inside-avoid">
                   <p className="font-semibold">{item.title}</p>
@@ -120,7 +120,7 @@ export default function HirePage() {
           </Block>
 
           <Block id="awards" heading="Awards">
-            <ul className="space-y-1">
+            <ul data-each className="space-y-1">
               {awards.map((award) => (
                 <li key={award.title} className="break-inside-avoid">
                   <span className="font-semibold">{award.title}</span>, {award.from}, {award.year}

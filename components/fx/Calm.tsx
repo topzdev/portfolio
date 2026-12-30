@@ -1,9 +1,11 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
 /** Each block fades up once, as it comes onto the screen. Done in script: scroll timelines are missing from older iPhones and Firefox. */
 export function Calm() {
+  const page = usePathname(); // Again on each page reached by a link.
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const waiting = new Set<HTMLElement>();
@@ -43,6 +45,6 @@ export function Calm() {
       all();
       seen.disconnect();
     };
-  }, []);
+  }, [page]);
   return null;
 }

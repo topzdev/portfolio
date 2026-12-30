@@ -1,7 +1,6 @@
 import type { Viewport } from "next";
 import { Desk } from "@/components/draft/Desk";
 import { stillPreload } from "@/components/draft/stills";
-import { Calm } from "@/components/fx/Calm";
 import { Peek } from "@/components/fx/Peek";
 import { TechStrip } from "@/components/fx/TechStrip";
 import { MusicSection } from "@/components/music/MusicSection";
@@ -43,7 +42,6 @@ export default function HomePage() {
       <BlogSection />
       <Peek at="contact" />
       <ContactSection />
-      <Calm />
     </>
   );
 }

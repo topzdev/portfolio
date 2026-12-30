@@ -41,10 +41,10 @@ export function Arrow({ className }: { className?: string }) {
 export function BlogSection() {
   return (
     <section id="blog" className="section">
-      <div className="reveal wrap">
-        <h2 className="section-title">Blog</h2>
+      <div className="wrap">
+        <h2 className="reveal section-title">Blog</h2>
         <PostList limit={5} />
-        <Link href="/blog" className="btn btn-quiet mt-8">View all blogs</Link>
+        <Link href="/blog" className="reveal btn btn-quiet mt-8">View all blogs</Link>
       </div>
     </section>
   );

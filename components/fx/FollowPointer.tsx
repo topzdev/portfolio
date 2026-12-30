@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 export function FollowPointer({ className, children }: { className?: string; children: ReactNode }) {
   return (
     <ul
+      data-each
       className={className}
       onPointerMove={({ currentTarget, clientX, pointerType }) => {
         if (pointerType !== "mouse") return;
