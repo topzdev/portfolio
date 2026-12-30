@@ -1,4 +1,5 @@
 import { Caveat, Kaushan_Script } from "next/font/google";
+import { Calm } from "@/components/fx/Calm";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { Hold } from "@/components/layout/Hold";
@@ -218,6 +219,7 @@ export default function MePage() {
         </div>
       </main>
       <Footer />
+      <Calm />
       </Hold>
       </div>
       {/* Last, never first: Next scrolls to the page's first element, and this one moves to the head, so it wouldn't scroll at all.

@@ -207,12 +207,6 @@ html.dark {
       animation-timeline: view();
       animation-range: entry 0% entry 12rem;
     }
-
-    /* The home page fades up further and higher on the screen, where it is seen. */
-    #main-content:has(#testimonials) .reveal {
-      --rise: 40px;
-      animation-range: entry 2rem entry 20rem;
-    }
   }
 }
 

@@ -556,22 +556,3 @@
     display: block;
   }
 }
-
-/* The papers fade up as they are scrolled to, like `.reveal` (globals.css). Only with `transform`: translate is for dragging.
-   Nothing stays applied once it is done, and a paper that was moved or is held is left alone, or scrolling would take it back. */
-@media screen and (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    :is(.spot, .prints, .stand) > [data-loose]:not([data-held], [style*="translate"], [src^="data:"]) {
-      animation: rise linear backwards;
-      animation-timeline: view();
-      animation-range: entry 2rem entry 20rem;
-    }
-  }
-}
-
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(2.5rem);
-  }
-}
