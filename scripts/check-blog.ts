@@ -19,6 +19,9 @@ assert.deepEqual(splitBlocks("a > b\n\n> One\n> two\n\n= 60 fps | On a phone\n= 
   { heading: false, text: "End" },
 ]);
 assert.deepEqual(splitBlocks(""), []);
+const cloud = "https://res.cloudinary.com/topzdev/image/upload/v1/a";
+assert.deepEqual(splitBlocks(`![Me](${cloud})`), [{ image: cloud, text: "Me" }]);
+assert.equal(splitBlocks("![x](https://example.com/a.jpg)")[0].image, undefined, "only my own Cloudinary");
 assert.deepEqual(splitBlocks("Above\n\n{work-note}")[1], { small: true, text: WORK_NOTE });
 assert.ok(readFileSync("docs/resume.html", "utf8").includes(WORK_NOTE), "the line under the résumé's projects differs from the site's");
 for (const post of posts) {
@@ -31,7 +34,7 @@ for (const post of posts) {
     for (const { value, label } of stats ?? []) assert.ok(value && label, `${post.slug}: a big number needs a value and a label, as in "= 60 fps | On a phone"`);
     if (!image) continue;
     assert.ok(text, `${post.slug}: ${image} needs words that say what it shows`);
-    assert.ok(existsSync(`public${image}`), `${post.slug}: public${image} is missing`);
+    if (image.startsWith("/")) assert.ok(existsSync(`public${image}`), `${post.slug}: public${image} is missing`);
   }
 }
 console.log("blog ok");
