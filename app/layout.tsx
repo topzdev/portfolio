@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Figtree } from "next/font/google";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { ChatProvider } from "@/components/providers/ChatProvider";
+import { Calm } from "@/components/fx/Calm";
 import { Favourites } from "@/components/music/Favourites";
 import { MusicDock } from "@/components/music/MusicDock";
 import { MusicProvider } from "@/components/providers/MusicProvider";
@@ -68,6 +69,7 @@ export default function RootLayout({
               Skip to content
             </a>
             {children}
+            <Calm />
             <Favourites />
             <MusicDock />
             <ChatWidget />

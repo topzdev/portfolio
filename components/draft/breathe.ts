@@ -1,5 +1,13 @@
-/** Lets the page react between two pieces of work. It needs nothing else, so it stays out of the 3D download. */
-export function breathe(): Promise<void> {
+let scrolled = -Infinity;
+if (typeof window !== "undefined") window.addEventListener("scroll", () => { scrolled = performance.now(); }, { passive: true });
+
+/** Lets the page react between two pieces of work, and holds the next one back while the page is being scrolled: the pieces keep the graphics card busy, and the scrolling would stutter. It needs nothing else, so it stays out of the 3D download. */
+export async function breathe(): Promise<void> {
+  await yielded();
+  while (performance.now() - scrolled < 300) await new Promise((done) => setTimeout(done, 100));
+}
+
+function yielded(): Promise<void> {
   // Not setTimeout: after a few in a row it waits 4 ms each time.
   const { scheduler } = globalThis as { scheduler?: { yield?: () => Promise<void> } };
   if (scheduler?.yield) return scheduler.yield();

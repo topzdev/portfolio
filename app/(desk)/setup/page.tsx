@@ -21,8 +21,8 @@ export default function SetupPage() {
       {/* Readable text for visitors and search engines without the 3D. */}
       <section className="section">
         <div className="wrap">
-          <h2 className="section-title">What’s on my desk</h2>
-          <ul className="mt-8 grid list-disc gap-x-12 gap-y-1 pl-5 sm:grid-cols-2">
+          <h2 className="reveal section-title">What’s on my desk</h2>
+          <ul data-each className="mt-8 grid list-disc gap-x-12 gap-y-1 pl-5 sm:grid-cols-2">
             {shop.map((item) => <li key={item.name}>{item.name}</li>)}
           </ul>
         </div>

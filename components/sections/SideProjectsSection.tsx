@@ -135,7 +135,8 @@ export function SideProjectsSection() {
 
       <ul
         ref={rowRef}
-        className="reveal mt-8 flex snap-x gap-5 overflow-x-auto py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        data-each
+        className="mt-8 flex snap-x gap-5 overflow-x-auto py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         style={{
           paddingInline: "max(1.25rem, calc((100vw - 72rem) / 2 + 2rem))",
           scrollPaddingInline: "max(1.25rem, calc((100vw - 72rem) / 2 + 2rem))",

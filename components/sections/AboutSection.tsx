@@ -19,10 +19,10 @@ export function AboutSection() {
           <AboutPortrait />
         </div>
 
-        <div className="reveal mt-14 grid gap-14 lg:grid-cols-[1.4fr_1fr] lg:gap-16">
+        <div className="mt-14 grid gap-14 lg:grid-cols-[1.4fr_1fr] lg:gap-16">
           <div>
-            <h3 className="text-2xl">Experience</h3>
-            <ol className="mt-6 space-y-10">
+            <h3 className="reveal text-2xl">Experience</h3>
+            <ol data-each className="mt-6 space-y-10">
               {jobs.map((job) => (
                 <li key={job.company}>
                   <h4 className="text-xl font-bold tracking-tight">{job.title}</h4>
@@ -36,8 +36,8 @@ export function AboutSection() {
           </div>
           <div className="space-y-12">
             <div>
-              <h3 className="text-2xl">Education</h3>
-              <ul className="mt-6 space-y-5">
+              <h3 className="reveal text-2xl">Education</h3>
+              <ul data-each className="mt-6 space-y-5">
                 {education.map((item) => (
                   <li key={item.title}>
                     <p className="font-semibold">{item.title}</p>
@@ -47,8 +47,8 @@ export function AboutSection() {
               </ul>
             </div>
             <div>
-              <h3 className="text-2xl">Awards</h3>
-              <ul className="mt-6 space-y-5">
+              <h3 className="reveal text-2xl">Awards</h3>
+              <ul data-each className="mt-6 space-y-5">
                 {awards.map((award) => (
                   <li key={award.title}>
                     {award.certificate || award.plaque ? (

@@ -95,7 +95,7 @@ export default async function PostPage({ params }: Props) {
                   </ul>
                 </nav>
               )}
-              <div className="min-w-0 space-y-5 text-lg">
+              <div data-each className="min-w-0 space-y-5 text-lg">
                 {blocks.map((block, i) => <Part key={i} {...block} />)}
               </div>
             </div>
@@ -103,7 +103,7 @@ export default async function PostPage({ params }: Props) {
             <p className="mt-10 rounded-2xl bg-sky p-6 text-xl font-semibold">Coming soon</p>
           )}
         </article>
-        <Link href={`/blog/${next.slug}`} className="group mx-auto mt-20 grid max-w-[60rem] items-center gap-6 rounded-3xl bg-sky p-5 sm:grid-cols-[16rem_1fr_auto] sm:pr-8">
+        <Link href={`/blog/${next.slug}`} className="reveal group mx-auto mt-20 grid max-w-[60rem] items-center gap-6 rounded-3xl bg-sky p-5 sm:grid-cols-[16rem_1fr_auto] sm:pr-8">
           <Image src={coverOf(next.slug)} alt="" width={1200} height={630} sizes="(width >= 40rem) 16rem, 100vw" className="h-auto w-full rounded-2xl" />
           <span>
             <span className="text-ink-muted">Next post</span>
