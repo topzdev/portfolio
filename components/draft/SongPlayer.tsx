@@ -131,7 +131,7 @@ function NowPlaying() {
 }
 
 /** The whole player, in the style of YouTube Music. `on`: where it is. On the glass of a 3D screen, home.ts puts it in place; in the card it is for small windows and for when there is no 3D. */
-export function MusicApp({ on, box, live, onStop }: { on: "phone" | "tall" | "card"; box?: Ref<HTMLDivElement>; live?: boolean; onStop: () => void }) {
+export function MusicApp({ on, box, live, onMinimize, onStop }: { on: "phone" | "tall" | "card"; box?: Ref<HTMLDivElement>; live?: boolean; onMinimize: () => void; onStop: () => void }) {
   const { tracks, index, error } = useMusic();
   const track = tracks[index];
   return (
@@ -140,6 +140,7 @@ export function MusicApp({ on, box, live, onStop }: { on: "phone" | "tall" | "ca
       <div className={styles.appTop}>
         <svg viewBox="0 0 24 24" aria-hidden><circle cx="12" cy="12" r="11" fill="#f03" /><circle cx="12" cy="12" r="6" fill="none" stroke="#fff" /><path d="M10 9l5 3-5 3z" fill="#fff" /></svg>
         <span>Music</span>
+        <button type="button" onClick={onMinimize} aria-label="Minimize the music player" title="Minimize"><svg viewBox="0 0 24 24" aria-hidden fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M6 12h12" /></svg></button>
         <button type="button" onClick={onStop} aria-label="Stop the music" title="Stop the music"><Icon name="close" /></button>
       </div>
       {/* eslint-disable-next-line @next/next/no-img-element */}

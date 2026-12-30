@@ -109,7 +109,7 @@ export default function MePage() {
                         {nextTrips.map(({ place }) => <li key={place}><Box />{place}</li>)}
                       </ul>
                     </section>
-                    <Sticker name="plane" style={{ bottom: "-3.6rem", left: "4%", width: "8rem", rotate: "-8deg" }} />
+                    <Sticker name="trip-plane" style={{ bottom: "-3.6rem", left: "4%", width: "8rem", rotate: "-8deg" }} />
                   </div>
                   {hobbies.map(({ name, note, photo }) => photo && (
                     <div key={name} className={notes.spot}>
