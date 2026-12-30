@@ -207,6 +207,158 @@ html.dark {
       animation-timeline: view();
       animation-range: entry 0% entry 12rem;
     }
+
+    /* Projects are dealt like cards: the work rows one by one as each is reached. */
+    .deal {
+      animation: deal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 14rem;
+    }
+
+    /* The hobby cards share their row's timeline (view() would follow the sideways scroll), each --i a bit after the one before. */
+    .deal-hand {
+      view-timeline: --hand block;
+
+      .deal {
+        animation-timeline: --hand;
+        animation-range: entry calc(var(--i) * 3rem) entry calc(var(--i) * 3rem + 10rem);
+      }
+    }
+
+    /* Tools are set down like keys, a group at a time. */
+    .keys {
+      view-timeline: --keys block;
+
+      li {
+        animation: key linear both;
+        animation-timeline: --keys;
+        animation-range: entry 0% entry 10rem;
+      }
+    }
+
+    /* A highlighter stroke, drawn as it is reached. */
+    blockquote:has(> .marked) {
+      view-timeline: --mark block;
+    }
+
+    .marked {
+      animation: marked linear both;
+      animation-timeline: --mark;
+      animation-range: cover 25% cover 50%;
+    }
+
+    /* Post rows slide up. On /blog only those below the first screen: the rows are at least 125px, under a title of 195px. */
+    .rows > li {
+      --rise: 2rem;
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 12rem;
+    }
+
+    @media (height <= 51rem) {
+      .rows-below > li:nth-child(n + 6) {
+        --rise: 2rem;
+        animation: reveal linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 12rem;
+      }
+    }
+
+    @media (height <= 43rem), (width >= 40rem) and (height <= 48rem) {
+      .rows-below > li:nth-child(n + 5) {
+        --rise: 2rem;
+        animation: reveal linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 12rem;
+      }
+    }
+
+    /* Pictures in a post. */
+    .fade {
+      animation: fade linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 12rem;
+    }
+
+    /* Nothing with the focus is faded out or on its way. */
+    :is(.deal, .keys li, .rows > li, .rows-below > li):focus-within {
+      animation: none;
+    }
+  }
+
+  /* The line at the top of a post: how much of the article has been read. */
+  @supports (animation-timeline: view()) and (timeline-scope: none) {
+    body:has(.read-progress) {
+      timeline-scope: --read;
+    }
+
+    .read {
+      view-timeline: --read block;
+    }
+
+    .read-progress {
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 50;
+      height: 3px;
+      background: var(--color-primary);
+      transform-origin: left;
+      pointer-events: none;
+      animation: read linear both;
+      animation-timeline: --read;
+      animation-range: contain;
+    }
+
+    /* Not on an iPhone: anything fixed and wide at the top edge leaves Safari's strip behind the clock solid (Header.tsx). */
+    @supports (-webkit-touch-callout: none) {
+      .read-progress {
+        display: none;
+      }
+    }
+  }
+}
+
+.marked {
+  --stroke: color-mix(in srgb, var(--color-spark) 75%, transparent);
+  background: linear-gradient(var(--stroke) 0 0) no-repeat 0 82% / 100% 0.4em;
+}
+
+/* Fainter on the dark page, so the words stay easy to read. */
+html.dark .marked {
+  --stroke: color-mix(in srgb, var(--color-spark) 35%, transparent);
+}
+
+@keyframes deal {
+  from {
+    opacity: 0;
+    translate: 0 3rem;
+    rotate: 2deg;
+  }
+}
+
+@keyframes key {
+  from {
+    opacity: 0;
+    translate: 0 -0.75rem;
+    scale: 1.2;
+  }
+}
+
+@keyframes marked {
+  from {
+    background-size: 0 0.4em;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes read {
+  from {
+    scale: 0 1;
   }
 }
 

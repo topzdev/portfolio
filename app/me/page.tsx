@@ -1,4 +1,5 @@
 import { Caveat, Kaushan_Script } from "next/font/google";
+import { CountUp } from "@/components/fx/CountUp";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { Hold } from "@/components/layout/Hold";
@@ -149,7 +150,7 @@ export default function MePage() {
                         {lifts.map(({ name, lbs }) => (
                           <li key={name}>
                             <LazyImage src={`/scrapbook/${name.toLowerCase()}.webp`} alt="" width={240} height={240} />
-                            {name} <b className={notes.record}><span>{lbs}</span> lbs</b>
+                            {name} <b className={notes.record}><CountUp to={lbs} /> lbs</b>
                           </li>
                         ))}
                       </ul>
@@ -165,7 +166,7 @@ export default function MePage() {
                 <div className={`${notes.spot} ${notes.story}`}>
                   <section data-loose className={styles.torn}>
                     <h2>My story</h2>
-                    <ol className="mt-5 border-l-2 border-dashed border-[#b9b2a5]">
+                    <ol className={`mt-5 ${notes.timeline}`}>
                       {story.map(({ when, title, at }) => (
                         <li key={title} className={`relative pb-6 pl-6 last:pb-0 before:absolute before:-left-[7px] before:top-1.5 before:h-3 before:w-3 before:rounded-full before:bg-[#0570b5] ${title === "Freelance front-end developer" ? notes.work : ""}`}>
                           <p className="text-sm font-semibold text-[#0a5c93]">{when}</p>
