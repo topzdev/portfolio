@@ -80,7 +80,7 @@ function YouTubePlayer({ asked }: { asked: boolean }) {
   const { closeLocal, borrow } = useMusic();
   const box = useRef<HTMLDivElement>(null);
   const player = useRef<Player | null>(null);
-  const started = useRef(false); // has a song of this player been heard yet?
+  const started = useRef(false); // has a song of the shuffled order been asked for yet?
   const [now, setNow] = useState(NOTHING);
   const [failed, setFailed] = useState(false);
   const [named, setNamed] = useState(0); // goes up when more titles are known
@@ -134,13 +134,15 @@ function YouTubePlayer({ asked }: { asked: boolean }) {
             setFailed(false);
             read();
             // The click on the headset starts the song.
-            if (wanted.current || !prefersReducedMotion()) target.playVideoAt(0); // the first of the new order, not of the playlist
+            if (wanted.current || !prefersReducedMotion()) {
+              started.current = true; // even if the phone then holds it back, this is the song Play belongs to
+              target.playVideoAt(0); // the first of the new order, not of the playlist
+            }
           },
           onStateChange: ({ data }) => {
             if (gone) return;
             read(data === BUFFERING ? undefined : data === PLAYING);
             if (data !== PLAYING) return;
-            started.current = true;
             skipped = 0;
             setFailed(false);
           },
@@ -195,8 +197,10 @@ function YouTubePlayer({ asked }: { asked: boolean }) {
         if (picked === undefined && !started.current) player.current?.playVideoAt(0);
         else if (next !== index) player.current?.playVideoAt(next);
         else player.current?.playVideo();
+        started.current = true;
       },
       step: (by) => {
+        started.current = true;
         if (by < 0) player.current?.previousVideo();
         else player.current?.nextVideo();
       },
