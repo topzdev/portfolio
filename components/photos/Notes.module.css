@@ -10,6 +10,7 @@
   flex-wrap: wrap;
   align-items: flex-end;
   gap: 1.25rem 2rem;
+  margin-top: -2rem; /* close under the map */
 }
 
 .family,
@@ -19,13 +20,14 @@
 }
 
 .family {
-  width: min(100%, 34rem);
+  width: min(100%, 19rem);
+  margin-bottom: -1.25rem; /* they stand just above the papers */
   rotate: 1.5deg;
 }
 
 /* Under my lifts: the kettlebell and the shaker hang into this gap. */
 .riders {
-  margin-top: 0.5rem;
+  margin-top: -1rem;
 }
 
 .riders img {
@@ -34,11 +36,11 @@
   rotate: -2deg;
 }
 
-/* Beside the job I drank the most of it in. */
+/* On the corner of my story. */
 .coffee {
-  top: -0.25rem;
-  right: -1.75rem;
-  width: 4.75rem;
+  top: -2.25rem;
+  left: -2.75rem;
+  width: 5rem;
   rotate: 8deg;
 }
 
@@ -67,11 +69,17 @@
   display: none;
 }
 
+/* Beside the job I did on it: the words keep clear of it. */
+.work {
+  --laptop: clamp(5rem, 11vw, 9rem);
+  padding-right: var(--laptop);
+}
+
 .laptop {
-  top: 44%;
-  right: -1rem;
-  width: clamp(4.25rem, 11vw, 7rem);
-  rotate: -7deg;
+  top: calc(50% - var(--laptop) / 2 - 0.75rem);
+  right: -0.5rem;
+  width: var(--laptop);
+  rotate: -5deg;
 }
 
 /* In the empty corner of my hobbies on a phone, beside them on a wide screen. */
@@ -477,11 +485,11 @@
 
   /* In the pocket beside my bear: the records start lower down. */
   .riders {
-    margin-bottom: -5rem;
+    margin-bottom: -8rem;
   }
 
   .riders img {
-    margin-inline: auto 0;
+    margin-inline: auto 3.5rem; /* left of the shaker */
   }
 
   .story {
@@ -537,12 +545,5 @@
 @media (width >= 90rem) {
   .beside.beside {
     display: block;
-  }
-
-  .laptop {
-    top: 22%;
-    right: auto;
-    left: -10rem;
-    width: 9rem;
   }
 }

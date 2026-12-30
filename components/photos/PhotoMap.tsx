@@ -42,7 +42,7 @@ const DRAWINGS = [
 ];
 /** What I left on the map: the middle, the width and the turn, in map points. In the empty seas and lands: never on a pin. */
 const THINGS = [
-  { name: "wps", x: -42, y: 245, width: 150, turn: -5 },
+  { name: "wps", x: -42, y: 245, width: 100, turn: -5 },
   { name: "obj-compass", x: -270, y: 130, width: 200, turn: -10 },
   { name: "obj-magnifier", x: -405, y: 335, width: 170, turn: -12 },
   { name: "obj-pencil", x: -150, y: 175, width: 80, turn: 6 },

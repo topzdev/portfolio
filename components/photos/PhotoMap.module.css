@@ -1,10 +1,10 @@
 /* Never turned: the map is measured by its box. */
 .sheet {
+  --high: min(56vw, 100svh - 6.5rem); /* of the map; my glasses reach up over it */
   color: var(--ink);
 }
 
 .map {
-  --high: min(56vw, 100svh - 6.5rem);
   position: relative;
   isolation: isolate;
   height: var(--high);
@@ -196,6 +196,14 @@
   margin: 3.75rem calc(88 * var(--mm) + 1.5rem) 0 0.25rem; /* beside the passport, under the glasses */
   color: var(--color-ink-muted);
   font-size: 0.8rem;
+}
+
+/* Nothing hangs far under the map there. */
+@media (width >= 64rem) {
+  .credit {
+    min-height: 0;
+    margin-top: 2rem;
+  }
 }
 
 .mouse {

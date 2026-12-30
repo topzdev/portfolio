@@ -98,9 +98,10 @@
     rotate: 180deg;
   }
 
-  /* A bit right of the compass rose. */
+  /* Half over the top edge of the map, right of the boarding pass. */
   .glasses {
     --wide: calc(140 * var(--mm));
-    left: 13%;
+    top: calc(var(--high) * -1 - var(--wide) / 2);
+    left: 47%;
   }
 }

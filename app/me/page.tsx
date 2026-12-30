@@ -167,16 +167,16 @@ export default function MePage() {
                     <h2>My story</h2>
                     <ol className="mt-5 border-l-2 border-dashed border-[#b9b2a5]">
                       {story.map(({ when, title, at }) => (
-                        <li key={title} className="relative pb-6 pl-6 last:pb-0 before:absolute before:-left-[7px] before:top-1.5 before:h-3 before:w-3 before:rounded-full before:bg-[#0570b5]">
+                        <li key={title} className={`relative pb-6 pl-6 last:pb-0 before:absolute before:-left-[7px] before:top-1.5 before:h-3 before:w-3 before:rounded-full before:bg-[#0570b5] ${title === "Freelance front-end developer" ? notes.work : ""}`}>
                           <p className="text-sm font-semibold text-[#0a5c93]">{when}</p>
                           <h3 className="text-lg">{title}</h3>
                           {at && <p className={styles.muted}>{at}</p>}
-                          {title === "Freelance front-end developer" && <Sticker name="coffee" className={notes.coffee} />}
+                          {title === "Freelance front-end developer" && <Sticker name="laptop" className={notes.laptop} />}
                         </li>
                       ))}
                     </ol>
                   </section>
-                  <Sticker name="laptop" className={notes.laptop} />
+                  <Sticker name="coffee" className={notes.coffee} />
                   <Sticker name="bible" alt="Sticker of a Holy Bible" style={{ right: "23%", bottom: "-2rem", width: "clamp(6.5rem, 9vw, 8.5rem)", rotate: "-5deg" }} />
                   <Sticker name="crucifix" alt="Sticker of a golden crucifix" style={{ right: "-1%", bottom: "-2.25rem", width: "clamp(7rem, 10vw, 9.25rem)", rotate: "4deg" }} />
                   <Sticker name="slogan-leg" className={notes.beside} style={{ top: "62%", left: "-9.75rem", width: "8.5rem", rotate: "-7deg" }} />
