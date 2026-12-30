@@ -79,10 +79,11 @@
     rotate: -5deg;
   }
 
+  /* On its bottom edge, clear of the print. */
   .ticket::after {
-    top: calc(38 * var(--mm) - 1.7rem);
-    bottom: auto;
-    left: 58%;
+    bottom: -2.4rem;
+    left: 71%;
+    rotate: 180deg;
   }
 
   .passport {
