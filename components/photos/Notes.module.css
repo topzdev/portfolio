@@ -578,7 +578,7 @@
     :is(.spot, .prints) > [data-loose]:not([data-held], [style*="translate"]) {
       animation: drop linear backwards;
       animation-timeline: view();
-      animation-range: entry 0% entry 14rem;
+      animation-range: entry 2rem entry 22rem;
     }
 
     /* My GOATs stand up, each over its own height. Only once fetched: folded flat, LazyImage would not see it coming. */
@@ -607,7 +607,7 @@
 @keyframes drop {
   from {
     opacity: 0;
-    transform: translateY(-2rem) scale(1.12) rotate(3deg);
+    transform: translateY(-8rem) scale(1.35) rotate(10deg);
   }
 }
 

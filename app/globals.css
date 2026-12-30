@@ -212,7 +212,7 @@ html.dark {
     .deal {
       animation: deal linear both;
       animation-timeline: view();
-      animation-range: entry 0% entry 14rem;
+      animation-range: entry 3rem entry 26rem;
     }
 
     /* The hobby cards share their row's timeline (view() would follow the sideways scroll), each --i a bit after the one before. */
@@ -221,7 +221,7 @@ html.dark {
 
       .deal {
         animation-timeline: --hand;
-        animation-range: entry calc(var(--i) * 3rem) entry calc(var(--i) * 3rem + 10rem);
+        animation-range: entry calc(var(--i) * 4rem + 6rem) entry calc(var(--i) * 4rem + 20rem);
       }
     }
 
@@ -232,7 +232,7 @@ html.dark {
       li {
         animation: key linear both;
         animation-timeline: --keys;
-        animation-range: entry 0% entry 10rem;
+        animation-range: entry 6rem entry 22rem;
       }
     }
 
@@ -249,10 +249,10 @@ html.dark {
 
     /* Post rows slide up. On /blog only those below the first screen: the rows are at least 125px, under a title of 195px. */
     .rows > li {
-      --rise: 2rem;
+      --rise: 6rem;
       animation: reveal linear both;
       animation-timeline: view();
-      animation-range: entry 0% entry 12rem;
+      animation-range: entry 2rem entry 20rem;
     }
 
     @media (height <= 51rem) {
@@ -331,16 +331,17 @@ html.dark .marked {
 @keyframes deal {
   from {
     opacity: 0;
-    translate: 0 3rem;
-    rotate: 2deg;
+    translate: 0 9rem;
+    rotate: 7deg;
+    scale: 0.85;
   }
 }
 
 @keyframes key {
   from {
     opacity: 0;
-    translate: 0 -0.75rem;
-    scale: 1.2;
+    translate: 0 -2.5rem;
+    scale: 1.8;
   }
 }
 
