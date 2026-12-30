@@ -31,7 +31,7 @@ export function Calm() {
       { rootMargin: "100000px 0px -10% 0px" },
     );
     for (const el of document.querySelectorAll<HTMLElement>("#main-content :is(.reveal, [data-loose], [data-each] > *, .marked)")) {
-      el.style.animation = "none"; // Instead of the scroll-linked `.reveal`.
+      if (el.matches(".reveal")) el.style.animation = "none"; // Instead of the scroll-linked one; others, like the flying bear, keep theirs.
       if (el.getBoundingClientRect().top < innerHeight * 0.9) continue; // On screen already: left alone.
       if (el.matches(".marked")) el.dataset.wait = "";
       else el.style.opacity = "0";
