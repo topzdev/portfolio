@@ -7,6 +7,7 @@ import { Icon } from "@/components/icons/Icons";
 import { ShareButton } from "@/components/layout/ShareButton";
 import { SiteLogo } from "@/components/layout/SiteLogo";
 import { useTheme } from "@/components/providers/ThemeProvider";
+import { pictureUrl } from "@/lib/pictureUrl";
 import { cn } from "@/lib/utils";
 import styles from "./Header.module.css";
 
@@ -21,7 +22,7 @@ const LINKS = [
 
 // Ko-fi's own button, saved here so visitors load nothing from Ko-fi. Lazy, or React preloads it on phones too, where it is in the closed menu.
 // eslint-disable-next-line @next/next/no-img-element -- a 4 KB fixed-size picture
-const badge = <img src="/kofi-badge.png" alt="Buy me a coffee on Ko-fi" width={143} height={36} loading="lazy" />;
+const badge = <img src={pictureUrl("/kofi-badge.png")} alt="Buy me a coffee on Ko-fi" width={143} height={36} loading="lazy" />;
 
 export function Header({ links = LINKS, home = "/", action }: { links?: typeof LINKS; home?: string; action?: React.ReactNode }) {
   const { resolvedTheme, toggleTheme } = useTheme();

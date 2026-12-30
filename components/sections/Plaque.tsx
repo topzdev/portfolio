@@ -1,6 +1,7 @@
 "use client";
 
 import { useId } from "react";
+import { pictureUrl } from "@/lib/pictureUrl";
 
 /* The glass awards as modelled on the desk (components/draft/setup/shelf.ts): same outlines and engraving, seen from the front, in millimetres. */
 type Point = [x: number, up: number];
@@ -85,7 +86,7 @@ export function Glass({ name, className }: { name: PlaqueName; className?: strin
         <path d={face} {...edge} strokeWidth="0.8" />
       </g>
       <g transform={`translate(${middle} ${-top - lift})`}>
-        <image href="/desk/webdev200.png" x={-logo.wide / 2} y={logo.fromTop} width={logo.wide} height={(logo.wide * 50) / 254} />
+        <image href={pictureUrl("/desk/webdev200.png")} x={-logo.wide / 2} y={logo.fromTop} width={logo.wide} height={(logo.wide * 50) / 254} />
         {lines.map(([text, size, fromTop, weight]) => (
           <text key={text} y={fromTop} fontSize={size} fontWeight={weight}>{text}</text>
         ))}

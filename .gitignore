@@ -47,3 +47,6 @@ next-env.d.ts
 
 # personal photos: the build gets them from Cloudinary
 /public/travel/
+
+# copies of pictures, made by next.config.ts
+/public/v/

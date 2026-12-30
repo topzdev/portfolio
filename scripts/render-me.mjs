@@ -14,7 +14,7 @@ const browser = [
 if (!browser) throw new Error("No Chrome or Edge found: set CHROME to its path");
 
 const root = join(import.meta.dir, "..");
-const built = await Bun.build({ entrypoints: [join(import.meta.dir, "render-me.page.ts")], target: "browser", define: { "process.env.NODE_ENV": '"development"' } });
+const built = await Bun.build({ entrypoints: [join(import.meta.dir, "render-me.page.ts")], target: "browser", define: { "process.env.NODE_ENV": '"development"', "process.env.NEXT_PUBLIC_PICTURES": '""' } });
 if (!built.success) throw new AggregateError(built.logs, "The page did not build");
 const code = await built.outputs[0].text();
 

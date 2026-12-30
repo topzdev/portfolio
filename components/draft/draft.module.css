@@ -3076,7 +3076,7 @@ button.invite {
   width: 9rem;
   aspect-ratio: 1.16 / 0.98;
   margin: 0.6rem auto 0;
-  background: url("/desk/peek-corner.webp") 0 0 / 3000% auto no-repeat; /* as many as `corner` has: components/fx/scenes.ts */
+  background: 0 0 / 3000% auto no-repeat; /* as many as `corner` has: components/fx/scenes.ts. The picture is in DeskCamera.tsx */
 }
 
 .self {

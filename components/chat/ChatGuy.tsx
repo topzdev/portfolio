@@ -10,6 +10,7 @@ import outlines from "@/components/fx/outlines.json";
 import { all, changes, COME, DANCE_IN, DANCE_OUT, FRAME, GAZE, gazeAt, GO, LIFT_OFF, NOD_OFF, pictureAt, playScene, REACTIONS, SCENES, tween, type Reaction, type Scene } from "@/components/fx/scenes";
 import { Icon } from "@/components/icons/Icons";
 import { useMusic } from "@/components/providers/MusicProvider";
+import { pictureUrl } from "@/lib/pictureUrl";
 import { cn, prefersReducedMotion } from "@/lib/utils";
 import styles from "./ChatGuy.module.css";
 
@@ -69,7 +70,7 @@ function onSideOf(at: number, areas: number[]) {
   return near.reduce((best, i) => (areas[i] < areas[best] ? i : best));
 }
 
-const sheetOf = (name: Sheet) => `/desk/peek-${name}.webp?v=${process.env.NEXT_PUBLIC_PICTURES}`;
+const sheetOf = (name: Sheet) => pictureUrl(`/desk/peek-${name}.webp`);
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 const between = (from: number, to: number) => from + Math.random() * (to - from);
 const pictures = new Map<Sheet, { picture: HTMLImageElement; there: Promise<void> }>(); // kept, so that each is unpacked once and not every time he is back

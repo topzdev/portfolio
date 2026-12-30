@@ -34,6 +34,16 @@ function* shadowShaders(renderer: WebGLRenderer, scene: Scene, camera: Perspecti
   target.dispose();
 }
 
+/** Waits until the graphics card has done all it was given. Not between the pieces of warmUp: the desk would come seconds later. */
+export async function caughtUp(renderer: WebGLRenderer) {
+  const gl = renderer.getContext() as WebGL2RenderingContext;
+  const mark = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+  if (!mark) return; // the context is lost
+  gl.flush();
+  while (gl.clientWaitSync(mark, 0, 0) === gl.TIMEOUT_EXPIRED) await new Promise((done) => setTimeout(done, 4));
+  gl.deleteSync(mark);
+}
+
 /** Makes the shaders and sends the shapes and pictures to the graphics card bit by bit, or the first draw would hold up the page. Nothing shows on the canvas yet. */
 export async function warmUp(renderer: WebGLRenderer, scene: Scene, camera: PerspectiveCamera, signal: AbortSignal) {
   let until = performance.now() + 8;

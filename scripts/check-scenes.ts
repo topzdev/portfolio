@@ -32,6 +32,6 @@ assert.deepEqual(tween(corner, [6, 5]).slice(0, 2), [6, corner.count + 5], "and 
 assert.deepEqual(tween(contact, [15, 17]), [15, 16, 17, 17], "a quick pull-up shows the pictures it skips");
 assert.equal(tween(dance, [6, 7, 0], true)[3], dance.count + 7, "a round goes on without a stop");
 assert.ok(Object.values(SCENES).every((scene: Scene) => tween(scene, scene.play, true).every((frame) => frame < all(scene))), "and only pictures there are");
-assert.match(readFileSync(new URL("../components/draft/draft.module.css", import.meta.url), "utf8"), new RegExp(`peek-corner\\.webp"\\) 0 0 / ${all(corner) * 100}%`), "the camera app knows how many pictures the corner has");
+assert.match(readFileSync(new URL("../components/draft/draft.module.css", import.meta.url), "utf8"), new RegExp(`background: 0 0 / ${all(corner) * 100}%`), "the camera app knows how many pictures the corner has");
 assert.deepEqual(changes([4, 4, 5, 5, 5], (frame) => ({ scale: `${frame}` })).map(({ scale, offset }) => [scale, offset]), [["4", 0], ["5", 0.5], ["5", 1]], "each picture comes at its time");
 console.log("scenes ok");

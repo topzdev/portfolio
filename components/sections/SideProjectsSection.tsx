@@ -5,15 +5,25 @@ import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/icons/Icons";
 import { cloudinaryUrl } from "@/lib/data/profile";
 import { sideProjects, type SideProject } from "@/lib/data/projects";
+import { pictureUrl } from "@/lib/pictureUrl";
 import { cn, prefersReducedMotion } from "@/lib/utils";
 
-function Shot({ project, width, className }: { project: SideProject; width: number; className?: string }) {
+/** The middle 4:5 of a project's picture, which is all a card shows: 304 wide on a normal screen, more on phones and sharp screens. scripts/render-collage.mjs cuts our own. */
+const cut = (image: string, width: number) => cloudinaryUrl(image.replace(".webp", `-${width}.webp`), width).replace("c_limit", "c_fill,ar_4:5,g_center");
+
+/** Without a `width` it is as big as a card. */
+function Shot({ project, width, className }: { project: SideProject; width?: number; className?: string }) {
   if (!project.image) {
     return (
       <span className={cn("flex items-end p-6 text-3xl font-bold leading-none tracking-tight text-white", className)}>
         {project.title}
       </span>
     );
+  }
+  const look = cn("object-cover object-[50%_35%]", className);
+  if (!width) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img loading="lazy" decoding="async" srcSet={[304, 532, 608].map((w) => `${cut(project.image!, w)} ${w}w`).join(", ")} sizes="304px" src={cut(project.image, 608)} alt="" width={304} height={380} className={look} />;
   }
   return (
     <Image
@@ -22,7 +32,7 @@ function Shot({ project, width, className }: { project: SideProject; width: numb
       width={600}
       height={616}
       unoptimized
-      className={cn("object-cover object-[50%_35%]", className)}
+      className={look}
     />
   );
 }
@@ -36,7 +46,7 @@ function Gallery({ project }: { project: SideProject & { shots: NonNullable<Side
       {/* The box is limited, not the picture, so a short window keeps the round corners. */}
       <div className="morph-shot mx-auto overflow-hidden rounded-xl" style={{ maxWidth: project.wide ? "calc(50dvh * 16 / 9)" : "calc(50dvh * 16 / 10)" }}>
         {/* Lazy, so a closed popup's picture is not fetched. */}
-        <Image src={src} alt={alt} width={1440} height={900} unoptimized className={cn("w-full object-contain", project.wide ? "aspect-video" : "aspect-[16/10]")} />
+        <Image src={pictureUrl(src)} alt={alt} width={1440} height={900} unoptimized className={cn("w-full object-contain", project.wide ? "aspect-video" : "aspect-[16/10]")} />
       </div>
       {project.shots.length > 1 ? (
         <div className="mt-3 flex justify-center gap-1.5 p-1 sm:gap-2">
@@ -49,7 +59,7 @@ function Gallery({ project }: { project: SideProject & { shots: NonNullable<Side
               aria-pressed={i === at}
               className="w-full min-w-0 max-w-20 overflow-hidden rounded-md opacity-60 outline-white aria-pressed:opacity-100 aria-pressed:outline-2"
             >
-              <Image src={shot.src} alt="" width={80} height={50} unoptimized className="aspect-[16/10] w-full object-cover" />
+              <Image src={pictureUrl(shot.src)} alt="" width={80} height={50} unoptimized className="aspect-[16/10] w-full object-cover" />
             </button>
           ))}
         </div>
@@ -143,13 +153,12 @@ export function SideProjectsSection() {
                 {/* A collage is two columns of screens, so it is drawn twice, half each, and the halves slide apart on hover. */}
                 {project.image && !project.image.endsWith(".svg") ? (
                   <span className="card-screens">
-                    <Shot project={project} width={700} className="aspect-[4/5] w-full" />
-                    <Shot project={project} width={700} className="absolute inset-0 h-full w-full" />
+                    <Shot project={project} className="aspect-[4/5] w-full" />
+                    <Shot project={project} className="absolute inset-0 h-full w-full" />
                   </span>
                 ) : (
                   <Shot
                     project={project}
-                    width={700}
                     className="aspect-[4/5] w-full transition-transform duration-500 ease-out-soft group-hover:scale-[1.04]"
                   />
                 )}

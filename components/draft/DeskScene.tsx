@@ -6,7 +6,7 @@ import { breathe } from "@/components/draft/breathe";
 import type { Home, Pick, Progress } from "@/components/draft/setup/home";
 import type { Song } from "@/components/draft/setup/song";
 import styles from "@/components/draft/draft.module.css";
-import { STILLS, stillFile, stillSet } from "@/components/draft/stills";
+import { STILLS, stillSet, stillUrl } from "@/components/draft/stills";
 import { whenAsked, type Waiting } from "@/components/draft/whenAsked";
 import { watchStutter } from "@/lib/slow";
 import { prefersReducedMotion } from "@/lib/utils";
@@ -227,7 +227,7 @@ export function DeskScene({ home, night, listening, loud, song, onLive, onWait, 
           <picture key={look} className={styles[look]}>
             {STILLS.flatMap((still) => (["avif", "webp"] as const).map((type) => (still.media || type === "avif") && <source key={still.name + type} type={`image/${type}`} media={still.media} srcSet={stillSet(look, still, type)} sizes={still.sizes} />))}
             {/* loading goes first: Safari starts the download as soon as it reads the file name */}
-            <img loading="lazy" fetchPriority="high" alt="" sizes={TALL.sizes} srcSet={stillSet(look, TALL, "webp")} src={stillFile(look, TALL.name, 816)} className={styles.still} />
+            <img loading="lazy" fetchPriority="high" alt="" sizes={TALL.sizes} srcSet={stillSet(look, TALL, "webp")} src={stillUrl(look, TALL.name, 816)} className={styles.still} />
           </picture>
         ))}
       </div>
