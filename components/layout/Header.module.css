@@ -66,8 +66,8 @@
   line-height: 1.15;
 }
 
-/* Stronger than the hover colour of the other header links. */
-header a.hire:hover {
+/* Stronger than the hover colour of the other header links, also the desk pages' own, whatever order the styles load in. */
+header a.hire.hire:hover {
   color: var(--color-on-action);
 }
 
