@@ -32,6 +32,8 @@ export const shop: { thing: Thing; name: string; line?: string; icon?: string; w
     links: { shopee: "https://s.shopee.ph/7fcVI0AIy2", tiktok: "https://vt.tiktok.com/ZS9mjbUr8ypP9-p1Euk/", lazada: "https://s.lazada.com.ph/s.0Ir2ct?t=p-i2zwqeD-sEOAacq" } },
   { thing: "chair", name: "Sihoo M57 chair", words: "Sihoo M57 ergonomic chair",
     links: { shopee: "https://s.shopee.ph/BWUME6lFp", tiktok: "https://vt.tiktok.com/ZS9mjb7t8jXyf-vXr48/", lazada: "https://s.lazada.com.ph/s.0Ir2Xi?t=p-i20Ml5D-s8Y4Ttu" } },
+  { thing: "fan", name: "Xiaomi Smart Standing Fan 2 Pro", words: "Xiaomi Smart Standing Fan 2 Pro",
+    links: { shopee: "https://s.shopee.ph/qmEpwFu7l", tiktok: "https://vt.tiktok.com/ZS9mU6urdxfVw-zhKme/" } },
   { thing: "keyboard", name: "Keychron K6", words: "Keychron K6",
     links: { shopee: "https://s.shopee.ph/9KkjPywMyL", tiktok: "https://vt.tiktok.com/ZS9mjboqnmW46-WJMty/", lazada: "https://s.lazada.com.ph/s.0Irddt?t=p-i3mzmfS-sJUgYX4" } },
   { thing: "mouse", name: "Logitech G Pro X Superlight", words: "Logitech G Pro X Superlight",
