@@ -83,7 +83,7 @@ export function SetupView() {
 
   return (
     <div className={styles.view}>
-      <picture>
+      <picture onClick={() => waiting?.quiet && waiting.press?.()}>
         {SETUP_STILLS.flatMap((still) => (["avif", "webp"] as const).map((type) => (still.media || type === "avif") && <source key={still.name + type} type={`image/${type}`} media={still.media} srcSet={stillSet("setup", still, type)} sizes={still.sizes} />))}
         <img fetchPriority="high" alt="My desk at night, with my PC, screens, chair and awards" sizes={TALL.sizes} srcSet={stillSet("setup", TALL, "webp")} src={stillFile("setup", TALL.name, 816)} className={styles.still} />
       </picture>

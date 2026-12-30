@@ -28,12 +28,13 @@ type Props = {
 
 const TALL = STILLS[STILLS.length - 1];
 
-/** The 3D desk. A still picture of it shows until it is ready (on a phone built only after a touch or scroll, on a slow device after a press on a button), and stays if the browser cannot draw it or the visitor wants less motion. */
+/** The 3D desk. A still picture of it shows until it is ready (on a phone built only after a tap on the picture or its button, on a slow device after a press on the button), and stays if the browser cannot draw it or the visitor wants less motion. */
 export function DeskScene({ home, night, listening, loud, song, onLive, onWait, onPick, onProgress }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const latest = useRef({ night, listening, loud, song, onLive, onWait, onPick, onProgress });
   const [hovered, setHovered] = useState<string | null>(null);
   const [covered, setCovered] = useState(false); // the 3D has faded in over the still, so a new theme needs no new still
+  const tap = useRef<() => void>(undefined); // on a phone the picture does what "Tap for 3D" does
 
   useEffect(() => {
     latest.current = { night, listening, loud, song, onLive, onWait, onPick, onProgress };
@@ -185,7 +186,10 @@ export function DeskScene({ home, night, listening, loud, song, onLive, onWait, 
     };
 
     whenAsked(signal, {
-      onWait: (waiting) => latest.current.onWait(waiting),
+      onWait: (waiting) => {
+        tap.current = waiting?.quiet ? waiting.press : undefined; // a slow device has the warning on its button to read first
+        latest.current.onWait(waiting);
+      },
       onAsked: announce,
       onNever: () => latest.current.onLive(false),
       go: () => {
@@ -227,7 +231,7 @@ export function DeskScene({ home, night, listening, loud, song, onLive, onWait, 
           </picture>
         ))}
       </div>
-      <div ref={box} role="img" aria-label="Christian as a 3D memoji at his desk, with his PC, screens, phone, coffee and awards" className={styles.scene}>
+      <div ref={box} onClick={() => tap.current?.()} role="img" aria-label="Christian as a 3D memoji at his desk, with his PC, screens, phone, coffee and awards" className={styles.scene}>
         {hovered && <p aria-hidden className={styles.hovered}>{hovered}</p>}
       </div>
     </>
