@@ -9,26 +9,30 @@ export function Calm() {
     const waiting = new Set<HTMLElement>();
     const show = (el: HTMLElement) => {
       el.style.opacity = "";
+      delete el.dataset.wait;
       waiting.delete(el);
       seen.unobserve(el);
     };
     const seen = new IntersectionObserver(
       (entries) => {
-        for (const { isIntersecting, target } of entries) {
+        let turn = 0; // Those arriving together go one after another.
+        for (const { isIntersecting, target, boundingClientRect } of entries) {
           if (!isIntersecting) continue;
           const el = target as HTMLElement;
           show(el);
+          if (el.matches(".marked") || boundingClientRect.bottom < 0) continue; // The stroke draws by CSS; jumped past needs nothing.
           // One keyframe: it ends on whatever the element already has, so a turned or dragged paper stays put.
-          el.animate({ opacity: 0, transform: "translateY(48px)", offset: 0 }, { duration: 800, easing: "ease-out" });
+          el.animate({ opacity: 0, transform: "translateY(48px)", offset: 0 }, { duration: 800, delay: turn++ * 100, easing: "ease-out", fill: "backwards" });
         }
       },
       // The huge top margin counts blocks jumped past (a menu link, the End key) as seen, so none is left blank.
       { rootMargin: "100000px 0px -10% 0px" },
     );
-    for (const el of document.querySelectorAll<HTMLElement>("#main-content :is(.reveal, [data-loose])")) {
+    for (const el of document.querySelectorAll<HTMLElement>("#main-content :is(.reveal, [data-loose], [data-each] > *, .marked)")) {
       el.style.animation = "none"; // Instead of the scroll-linked `.reveal`.
       if (el.getBoundingClientRect().top < innerHeight * 0.9) continue; // On screen already: left alone.
-      el.style.opacity = "0";
+      if (el.matches(".marked")) el.dataset.wait = "";
+      else el.style.opacity = "0";
       waiting.add(el);
       seen.observe(el);
     }

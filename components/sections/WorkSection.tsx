@@ -56,7 +56,7 @@ export function WorkSection() {
           </div>
         </div>
 
-        <ul className="reveal mt-8 border-b border-border" onPointerLeave={() => setShown(false)}>
+        <ul data-each className="mt-8 border-b border-border" onPointerLeave={() => setShown(false)}>
           {workProjects.map((project, index) => (
             <li
               key={project.id}

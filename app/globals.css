@@ -210,6 +210,23 @@ html.dark {
   }
 }
 
+/* A highlighter stroke, drawn once it is reached (Calm.tsx holds it back with data-wait). */
+.marked {
+  --stroke: color-mix(in srgb, var(--color-spark) 75%, transparent);
+  background: linear-gradient(var(--stroke) 0 0) no-repeat 0 82% / 100% 0.4em;
+  transition: background-size 0.9s ease-out 0.6s;
+}
+
+.marked[data-wait] {
+  background-size: 0 0.4em;
+  transition: none;
+}
+
+/* Fainter on the dark page, so the words stay easy to read. */
+html.dark .marked {
+  --stroke: color-mix(in srgb, var(--color-spark) 35%, transparent);
+}
+
 @keyframes reveal {
   from {
     opacity: 0;
