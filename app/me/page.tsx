@@ -109,7 +109,7 @@ export default function MePage() {
                         {nextTrips.map(({ place }) => <li key={place}><Box />{place}</li>)}
                       </ul>
                     </section>
-                    <Sticker name="trip-plane" style={{ bottom: "-3.6rem", left: "4%", width: "8rem", rotate: "-8deg" }} />
+                    <Sticker name="trip-plane-sticker" style={{ bottom: "-3.6rem", left: "4%", width: "8rem", rotate: "-8deg" }} />
                   </div>
                   {hobbies.map(({ name, note, photo }) => photo && (
                     <div key={name} className={notes.spot}>
@@ -132,7 +132,7 @@ export default function MePage() {
                       </ul>
                     </section>
                     <Sticker name="controller-sticker" style={{ top: "-1.5rem", right: "-0.9rem", width: "6.5rem", rotate: "12deg" }} />
-                    <Sticker name="printer" className={notes.roomy} style={{ bottom: "-5.75rem", left: "5%", width: "7.5rem", rotate: "-6deg" }} />
+                    <Sticker name="printer" className={notes.roomy} style={{ bottom: "-2.25rem", right: "-4.5rem", width: "7.5rem", rotate: "-6deg" }} />
                     <Sticker name="motorcycle" className={notes.motorcycle} />
                   </div>
                   <div className={`${notes.spot} ${notes.wide}`}>
@@ -147,7 +147,7 @@ export default function MePage() {
                         ))}
                       </ul>
                     </section>
-                    <Sticker name="slogan-lift" style={{ top: "-3.1rem", right: "2%", width: "clamp(5.5rem, 9vw, 8rem)", rotate: "6deg" }} />
+                    <Sticker name="slogan-lift" className={notes.slogan} style={{ width: "clamp(5.5rem, 9vw, 8rem)", rotate: "6deg" }} />
                     <Sticker name="kettlebell" className={notes.roomy} style={{ bottom: "-2rem", left: "-1rem", width: "5rem", rotate: "-10deg" }} />
                     <Sticker name="shaker" className={notes.roomy} style={{ right: "-1.4rem", bottom: "-1.75rem", width: "5.5rem", rotate: "9deg" }} />
                   </div>
@@ -187,7 +187,7 @@ export default function MePage() {
                 <div className={`${notes.spot} ${notes.booth}`}>
                   <div data-loose><LazyPhoto file="photo-booth" alt="Photo booth print with four pictures of the two of us, and the letters C and K with a heart" size="card" /></div>
                 </div>
-                  <Sticker name="jeepney" className={notes.jeepney} />
+                  <Sticker name="raptor" className={notes.raptor} />
                   <Sticker name="backpack" className={notes.backpack} />
                 </div>
               </div>
