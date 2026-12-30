@@ -5,6 +5,48 @@
   margin-top: 2.25rem;
 }
 
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1.25rem 2rem;
+}
+
+.family,
+.riders img {
+  height: auto;
+  filter: drop-shadow(0 2px 3px rgb(10 16 22 / 0.35));
+}
+
+.family {
+  width: min(100%, 34rem);
+  rotate: 1.5deg;
+}
+
+/* Under my lifts: the kettlebell and the shaker hang into this gap. */
+.riders {
+  margin-top: 0.5rem;
+}
+
+.riders img {
+  width: min(100%, 24rem);
+  margin-inline: auto;
+  rotate: -2deg;
+}
+
+/* Beside the job I drank the most of it in. */
+.coffee {
+  top: -0.25rem;
+  right: -1.75rem;
+  width: 4.75rem;
+  rotate: 8deg;
+}
+
+/* A paper's shadow makes a layer of it: lift that while the coffee is carried off it. */
+.story > section:has([data-held]) {
+  z-index: 50;
+}
+
 /* Holds a paper and the stickers on its edges. Not a layer of its own, or a dragged sticker would go under the next paper. */
 .spot {
   position: relative;
@@ -66,7 +108,7 @@
 .backpack {
   right: -0.5rem;
   bottom: 2.5rem;
-  width: 5.5rem;
+  width: 5rem;
   rotate: 9deg;
 }
 
@@ -431,6 +473,15 @@
     top: -4.3rem;
     right: auto;
     left: 38%;
+  }
+
+  /* In the pocket beside my bear: the records start lower down. */
+  .riders {
+    margin-bottom: -5rem;
+  }
+
+  .riders img {
+    margin-inline: auto 0;
   }
 
   .story {

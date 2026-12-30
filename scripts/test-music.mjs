@@ -16,7 +16,7 @@ window.YT = { Player: class {
   playVideo() { calls.push("play"); this.set(true); }
   pauseVideo() { calls.push("pause"); this.set(false); }
   destroy() { calls.push("destroy"); }
-  nextVideo() {} previousVideo() {} playVideoAt() {} seekTo() {} setLoop() {}
+  nextVideo() {} previousVideo() {} playVideoAt() { this.playVideo(); } seekTo() {} setLoop() {} setShuffle() {}
   getPlaylist() { return ["a", "b"]; } getPlaylistIndex() { return 0; } getCurrentTime() { return 1; } getDuration() { return 100; }
   getVideoData() { return { video_id: "a", title: "A fairly long song title to truncate", author: "Someone" }; }
 } };

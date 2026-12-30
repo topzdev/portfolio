@@ -4,7 +4,7 @@ export const hobbies: { name: string; note: string; photo?: string }[] = [
   { name: "Building PCs and tech", note: "" },
   { name: "Travel and the outdoors", note: "" },
   { name: "Motorcycle riding", note: "Honda ADV 160", photo: "baguio-2023-11-28-2" },
-  { name: "3D printing", note: "Planning to get into it" },
+  { name: "3D printing (Soon!)", note: "" },
 ];
 
 export type Place = { name: string; region: string; note: string; lat: number; lng: number };

@@ -22,6 +22,10 @@ import { PHOTO_HOST, TOP_PHOTOS } from "@/lib/photoUrl";
 import { pageMeta } from "@/lib/seo";
 import { trips } from "@/lib/trips";
 
+// Cut-outs of my own photos: kept at the photo host, not in this public repo.
+const FAMILY = "https://res.cloudinary.com/topzdev/image/upload/f_auto,q_auto/v1798594930/portfolio/me/family-sticker-1";
+const RIDERS = "https://res.cloudinary.com/topzdev/image/upload/f_auto,q_auto/v1798594931/portfolio/me/riders-sticker-1";
+
 const hand = Caveat({ subsets: ["latin"], weight: "600", variable: "--font-hand", display: "swap", preload: false });
 const brush = Kaushan_Script({ subsets: ["latin"], weight: "400", variable: "--font-brush", display: "swap", preload: false });
 
@@ -86,7 +90,10 @@ export default function MePage() {
 
           <section className={styles.page} data-page="me">
             <div className="wrap">
-              <h2 className={styles.heading}>The rest of me</h2>
+              <div className={notes.top}>
+                <h2 className={styles.heading}>The rest of me</h2>
+                <LazyImage data-loose src={FAMILY} alt="My family" width={962} height={488} className={notes.family} />
+              </div>
               <div className={notes.board}>
                 <div className={notes.notes}>
                   <div className={notes.spot}>
@@ -151,6 +158,9 @@ export default function MePage() {
                     <Sticker name="kettlebell" className={notes.roomy} style={{ bottom: "-2rem", left: "-1rem", width: "5rem", rotate: "-10deg" }} />
                     <Sticker name="shaker" className={notes.roomy} style={{ right: "-1.4rem", bottom: "-1.75rem", width: "5.5rem", rotate: "9deg" }} />
                   </div>
+                  <div className={`${notes.spot} ${notes.wide} ${notes.riders}`}>
+                    <LazyImage data-loose src={RIDERS} alt="Sticker of four riders in helmets on their motorcycles" width={771} height={501} />
+                  </div>
                 </div>
                 <div className={`${notes.spot} ${notes.story}`}>
                   <section data-loose className={styles.torn}>
@@ -161,12 +171,12 @@ export default function MePage() {
                           <p className="text-sm font-semibold text-[#0a5c93]">{when}</p>
                           <h3 className="text-lg">{title}</h3>
                           {at && <p className={styles.muted}>{at}</p>}
+                          {title === "Freelance front-end developer" && <Sticker name="coffee" className={notes.coffee} />}
                         </li>
                       ))}
                     </ol>
                   </section>
                   <Sticker name="laptop" className={notes.laptop} />
-                  <Sticker name="coffee" style={{ top: "-2.25rem", right: "6%", width: "clamp(5rem, 8vw, 6.5rem)", rotate: "8deg" }} />
                   <Sticker name="bible" alt="Sticker of a Holy Bible" style={{ right: "23%", bottom: "-2rem", width: "clamp(6.5rem, 9vw, 8.5rem)", rotate: "-5deg" }} />
                   <Sticker name="crucifix" alt="Sticker of a golden crucifix" style={{ right: "-1%", bottom: "-2.25rem", width: "clamp(7rem, 10vw, 9.25rem)", rotate: "4deg" }} />
                   <Sticker name="slogan-leg" className={notes.beside} style={{ top: "62%", left: "-9.75rem", width: "8.5rem", rotate: "-7deg" }} />
@@ -188,7 +198,7 @@ export default function MePage() {
                   <div data-loose><LazyPhoto file="photo-booth" alt="Photo booth print with four pictures of the two of us, and the letters C and K with a heart" size="card" /></div>
                 </div>
                   <Sticker name="raptor" className={notes.raptor} />
-                  <Sticker name="backpack" className={notes.backpack} />
+                  <Sticker name="cabin-bag" className={notes.backpack} />
                 </div>
               </div>
             </div>

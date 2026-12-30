@@ -20,6 +20,7 @@ type Player = {
   playVideoAt: (index: number) => void;
   seekTo: (seconds: number, load: boolean) => void;
   setLoop: (on: boolean) => void;
+  setShuffle: (on: boolean) => void;
   getPlaylist: () => string[] | null;
   getPlaylistIndex: () => number;
   getCurrentTime: () => number;
@@ -128,10 +129,11 @@ function YouTubePlayer({ asked }: { asked: boolean }) {
             clearTimeout(timer);
             player.current = target;
             target.setLoop(true);
+            target.setShuffle(true);
             setFailed(false);
             read();
             // The click on the headset starts the song.
-            if (wanted.current || !prefersReducedMotion()) target.playVideo();
+            if (wanted.current || !prefersReducedMotion()) target.playVideoAt(0); // the first of the new order, not of the playlist
           },
           onStateChange: ({ data }) => {
             if (gone) return;
