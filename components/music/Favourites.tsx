@@ -80,6 +80,7 @@ function YouTubePlayer({ asked }: { asked: boolean }) {
   const { closeLocal, borrow } = useMusic();
   const box = useRef<HTMLDivElement>(null);
   const player = useRef<Player | null>(null);
+  const started = useRef(false); // has a song of this player been heard yet?
   const [now, setNow] = useState(NOTHING);
   const [failed, setFailed] = useState(false);
   const [named, setNamed] = useState(0); // goes up when more titles are known
@@ -139,6 +140,7 @@ function YouTubePlayer({ asked }: { asked: boolean }) {
             if (gone) return;
             read(data === BUFFERING ? undefined : data === PLAYING);
             if (data !== PLAYING) return;
+            started.current = true;
             skipped = 0;
             setFailed(false);
           },
@@ -186,9 +188,12 @@ function YouTubePlayer({ asked }: { asked: boolean }) {
     const { index, playing, time, duration } = now;
     borrow({
       tracks, index, playing, time, duration, error: failed ? "My songs can’t play here right now." : null,
-      toggle: (next = index) => {
+      toggle: (picked) => {
+        const next = picked ?? index;
         if (next === index && playing) return player.current?.pauseVideo();
-        if (next !== index) player.current?.playVideoAt(next);
+        // Before the first song, what is cued is still the playlist's own first one, so Play takes the first of the shuffled order.
+        if (picked === undefined && !started.current) player.current?.playVideoAt(0);
+        else if (next !== index) player.current?.playVideoAt(next);
         else player.current?.playVideo();
       },
       step: (by) => {
