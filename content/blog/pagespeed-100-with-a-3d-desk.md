@@ -27,7 +27,7 @@ The real 3D starts like this:
 - **On a phone:** tap the picture or the button.
 - **On a computer:** move the mouse over the picture, or click.
 
-The computer half is my newest change, and it was not live yet when I ran the tests. In the tested version, a computer with a graphics card still loaded the 3D by itself.
+The computer half is my newest change. When I ran the tests, a computer with a graphics card still loaded the 3D by itself.
 
 One exception to the waiting: the 3D me in the About section still loads by himself as you scroll to him, except on slow devices.
 

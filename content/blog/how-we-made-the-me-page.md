@@ -26,7 +26,7 @@ Then I said: you haven't got all of them, go through my archive too.
 
 It read the list slowly, from my own session, ready to stop the first time Instagram said no. More than half were videos, but a lot of "videos" that were exactly 15 or 20 seconds were really photos with music on top, so it took their pictures too. Helpers sorted them in parallel into numbered sheets, grouped by place, with red warnings on anything private. My answer to 228 photos was "Put all". My posts had more in them too: the site had only been using the first picture of each.
 
-Before anything went online, helpers looked at every photo at full size and blurred plates, names, phone numbers, ticket codes and children's faces. Then a fresh set of helpers looked again. All location data was removed. The photos live on Cloudinary, one folder per place.
+Before anything went online, helpers looked at every travel photo at full size and blurred plates, names, phone numbers, ticket codes and children's faces. Then a fresh set of helpers looked again. All location data was removed. The photos live on Cloudinary, one folder per place.
 
 ## Then it had to be a scrapbook
 
