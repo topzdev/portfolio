@@ -24,7 +24,7 @@ const LINKS = [
 // eslint-disable-next-line @next/next/no-img-element -- a 4 KB fixed-size picture
 const badge = <img src={pictureUrl("/kofi-badge.png")} alt="Buy me a coffee on Ko-fi" width={143} height={36} loading="lazy" />;
 
-export function Header({ links = LINKS, home = "/", action }: { links?: typeof LINKS; home?: string; action?: React.ReactNode }) {
+export function Header({ links = LINKS, home = "/" }: { links?: typeof LINKS; home?: string }) {
   const { resolvedTheme, toggleTheme } = useTheme();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -32,9 +32,10 @@ export function Header({ links = LINKS, home = "/", action }: { links?: typeof L
   const [away, setAway] = useState(false); // on phones: gone on the way down, back on the way up
   const menuButton = useRef<HTMLButtonElement>(null);
 
-  // An extra action leaves no room for the full links until a wider screen.
-  const hasAction = Boolean(action);
-  const hideOnWide = hasAction ? "lg:hidden" : "md:hidden";
+  // No links means /hire: no menu, and no asking for money or "Hiring?" on an employer page.
+  // Everywhere else the "Hiring?" button leaves no room for the full links until a wider screen.
+  const hiring = links.length > 0;
+  const hideOnWide = hiring ? "lg:hidden" : "md:hidden";
 
   useEffect(() => {
     let before = window.scrollY;
@@ -79,10 +80,10 @@ export function Header({ links = LINKS, home = "/", action }: { links?: typeof L
     >
       <div className={cn(
         "wrap flex h-14 items-center gap-2 px-3 sm:px-6 md:max-[54rem]:gap-1",
-        hasAction && "max-[26rem]:gap-0 max-[22rem]:px-1",
+        hiring && "max-[26rem]:gap-0 max-[22rem]:px-1",
       )}>
-        <SiteLogo href={home} compact={hasAction} />
-        <nav aria-label="Main" className={cn("hidden", hasAction ? "lg:block" : "md:block")}>
+        <SiteLogo href={home} compact={hiring} />
+        <nav aria-label="Main" className={cn("hidden", hiring ? "lg:block" : "md:block")}>
           <ul className="flex">
             {links.map((link) => (
               <li key={link.href}>
@@ -91,18 +92,17 @@ export function Header({ links = LINKS, home = "/", action }: { links?: typeof L
             ))}
           </ul>
         </nav>
-        {/* No links means /hire: an employer page doesn't ask for money. */}
         {links.length > 0 && <a
           href={KOFI}
           target="_blank"
           rel="noopener"
-          className={cn("hidden min-h-11 shrink-0 items-center rounded-xl", hasAction ? "lg:flex" : "md:flex")}
+          className={cn("hidden min-h-11 shrink-0 items-center rounded-xl", hiring ? "lg:flex" : "md:flex")}
         >
           {badge}
         </a>}
-        {action}
+        {hiring && <Link href="/hire" className={styles.hire}>Hiring?</Link>}
         {/* In the menu where there is one. */}
-        <ShareButton className={cn("h-11 w-11 shrink-0 items-center justify-center rounded-full hover:text-link", !links.length ? "flex" : hasAction ? "hidden lg:flex" : "hidden md:flex")} />
+        <ShareButton className={cn("h-11 w-11 shrink-0 items-center justify-center rounded-full hover:text-link", !links.length ? "flex" : hiring ? "hidden lg:flex" : "hidden md:flex")} />
         <button
           type="button"
           onClick={toggleTheme}
@@ -120,7 +120,7 @@ export function Header({ links = LINKS, home = "/", action }: { links?: typeof L
           aria-label={open ? "Close menu" : "Open menu"}
           className={cn(
             "-mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full",
-            hasAction && "max-[22rem]:-mr-1",
+            hiring && "max-[22rem]:-mr-1",
             hideOnWide,
           )}
         >

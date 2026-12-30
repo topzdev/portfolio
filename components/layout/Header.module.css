@@ -52,3 +52,25 @@
   text-decoration: underline;
   text-underline-offset: 0.3em;
 }
+
+.hire {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.8rem;
+  border-radius: 999px;
+  background: var(--color-action);
+  color: var(--color-on-action);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+/* Stronger than the hover colour of the other header links. */
+header a.hire:hover {
+  color: var(--color-on-action);
+}
+
+header a.hire:focus-visible {
+  outline-color: var(--color-ink);
+}
