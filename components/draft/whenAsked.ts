@@ -19,7 +19,7 @@ type Steps = {
   go: () => void;
 };
 
-/** Builds the 3D after the words and buttons, when the page has finished and the browser has time. On a phone and on a slow device only after a press on its button: a tap elsewhere or a swipe does nothing. */
+/** Builds the 3D after the words and buttons, when the page has finished and the browser has time. On a phone and on a slow device only after a press on its button, or on a phone a tap on the picture: a tap elsewhere or a swipe does nothing. */
 export function whenAsked(signal: AbortSignal, { onWait, onAsked, onNever, go }: Steps) {
   const signs = readSigns();
   let done = false;
