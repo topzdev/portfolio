@@ -1564,6 +1564,15 @@ button.invite {
   border-radius: 50%;
 }
 
+/* Minimize and close stand together at the end. */
+.appTop button:has(+ button) {
+  margin-right: 0;
+}
+
+.appTop button + button {
+  margin-left: 0;
+}
+
 .appTop button:hover {
   background: var(--soft);
 }
@@ -1792,8 +1801,13 @@ button.invite {
     display: block;
   }
 
+  /* Minimize, left of close. */
+  .app[data-on="card"] .appTop button:has(+ button) {
+    right: 2.65rem;
+  }
+
   .app[data-on="card"] .appTitle {
-    padding-right: 2.5rem;
+    padding-right: 4.5rem;
   }
 }
 

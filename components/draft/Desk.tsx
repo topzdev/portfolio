@@ -227,9 +227,10 @@ export function Desk() {
     toggle();
   }, [lebron, playing]); // eslint-disable-line react-hooks/exhaustive-deps -- `toggle` changes with the song
   const { full, howTo, explain, understood, enter, leave } = useFullScreen(wall, home, live);
-  const [photos, setPhotos] = useState(true); // what the phone shows: my photos, or else its start screen or the music
+  const [photos, setPhotos] = useState(false); // what the phone shows: my photos, or else its home screen or the music
+  const [minimized, setMinimized] = useState(false); // the music plays on with only the small bar; on the phone its home screen shows
   const gallery = view === "phone" && photos;
-  const player = musicOn && PLAYERS.includes(view) && !gallery; // the whole player is open, so the bar isn't needed
+  const player = musicOn && PLAYERS.includes(view) && !gallery && !minimized; // the whole player is open, so the bar isn't needed
   const glass = useRef<HTMLDivElement>(null);
   useEffect(() => home.current?.player(glass.current)); // it comes and goes with the view
   const song = track && (active || musicOn) ? { ...track, playing, time, duration, next: tracks.slice(index + 1, index + 7).map(({ title }) => title) } : null;
@@ -324,6 +325,7 @@ export function Desk() {
     if (!musicOn && home.current?.wearing() === "headphones") home.current.wear(null);
   }, [musicOn]);
   const playLoud = () => {
+    setMinimized(false);
     setLoud(true);
     if (!home.current?.wearing()) home.current?.wear("headphones"); // AirPods stay in
     if (musicOn && !playing) toggle();
@@ -372,6 +374,14 @@ export function Desk() {
     step(order.music === "next" ? 1 : -1);
     return `OK, the ${order.music} song.`;
   };
+  const showMusic = () => {
+    showPhotos(false);
+    setMinimized(false);
+  };
+  const minimize = () => {
+    keepFocus("[data-back]");
+    setMinimized(true);
+  };
   const showPhotos = (next: boolean) => {
     keepFocus("[data-back]"); // the button pressed may leave with what it closes
     setPhotos(next);
@@ -410,7 +420,8 @@ export function Desk() {
     home.current?.write(book, next);
   };
   const open = (thing: Thing) => {
-    setPhotos(true);
+    setPhotos(false);
+    setMinimized(thing === "phone"); // the phone opens at its home screen, also while music plays
     if (thing === "bible" || thing === "mastery") read(thing);
     if (thing === "clawd") {
       const next = LOOK_NAMES[(LOOK_NAMES.indexOf(look) + 1) % LOOK_NAMES.length];
@@ -566,8 +577,8 @@ export function Desk() {
           </div>
         )}
         {view !== "home" && <button type="button" onClick={back} data-back data-steers className={styles.back}>Back</button>}
-        {live && player && <MusicApp key={view} on={view === "tall" ? "tall" : "phone"} box={glass} onStop={stopMusic} />}
-        {live && gallery && <div key="photos" ref={glass} className={styles.app} data-on="phone" data-small="true"><Suspense><PhoneGallery on="phone" onHome={() => showPhotos(false)} /></Suspense></div>}
+        {live && player && <MusicApp key={view} on={view === "tall" ? "tall" : "phone"} box={glass} onMinimize={minimize} onStop={stopMusic} />}
+        {live && gallery && <div key="photos" ref={glass} className={styles.app} data-on="phone" data-small="true"><Suspense><PhoneGallery on="phone" onLeave={() => showPhotos(false)} /></Suspense></div>}
       </div>
       {loading && !live && !still && !waiting && view === "home" && <Loading {...loading} />}
       <div className={styles.over}>
@@ -644,7 +655,7 @@ export function Desk() {
           )}
           <div className={styles.cardSlot} data-right={live && view === "window"} aria-live="polite">
             {card && (
-              <div ref={cardBox} className={styles.card} data-view={view} data-photos={gallery && live} data-on-screen={live && view === "screen"}>
+              <div ref={cardBox} className={styles.card} data-view={view} data-photos={view === "phone" && !player && live} data-on-screen={live && view === "screen"}>
                 <button type="button" onClick={() => {
                   if (view !== "screen") return back();
                   keepFocus(`[data-app="${app}"]`);
@@ -652,10 +663,11 @@ export function Desk() {
                 }} aria-label="Close" className={styles.cardClose}><Icon name="close" /></button>
                 <div className={styles.cardTop}><h2>{stealing ? "Steal my Setup" : card.title}</h2>{titled && <Stores item={titled} />}{view === "pc" && live && !stealing && <button type="button" {...warns(on)} onClick={() => power(!on)} className={styles.cardPower} aria-label={on ? "Turn the PC off" : "Turn the PC on"} title={on ? "Turn the PC off" : "Turn the PC on"} data-off={!on}><svg viewBox="0 0 24 24" aria-hidden fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M12 3v9M7 6.3a8 8 0 1 0 10 0" /></svg></button>}</div>
                 <>
-                    {player ? <MusicApp on="card" live={live} onStop={stopMusic} /> : musicOn && SONG_VIEWS.includes(view) && <SongList />}
-                    {gallery && !live && <div className={styles.app} data-on="card"><Suspense><PhoneGallery on="card" /></Suspense></div>}
+                    {player ? <MusicApp on="card" live={live} onMinimize={minimize} onStop={stopMusic} /> : musicOn && SONG_VIEWS.includes(view) && <SongList />}
+                    {gallery && !live && <div className={styles.app} data-on="card"><Suspense><PhoneGallery on="card" onLeave={() => showPhotos(false)} /></Suspense></div>}
                     {!musicOn && FAVOURITES_PLAYLIST && PLAYERS.includes(view) && <div className={styles.choices}><button type="button" onClick={() => { showPhotos(false); playLoud(); }}>Play my favorites</button></div>}
-                    {view === "phone" && (musicOn || !photos) && <div className={styles.choices}><button type="button" onClick={() => showPhotos(!photos)}>{photos ? "Show the music" : "Show my photos"}</button></div>}
+                    {view === "phone" && !gallery && <div className={styles.choices}><button type="button" onClick={() => showPhotos(true)}>Show my photos</button></div>}
+                    {view === "phone" && musicOn && !player && <div className={styles.choices}><button type="button" onClick={showMusic}>Show the music</button></div>}
                     {view === "echo" && (
                       <Alexa onOrder={obey} onHear={hear} warns={(words) => warns(words.startsWith("Turn off"))} examples={[
                         resolvedTheme === "dark" ? "Turn on the bedroom light" : "Turn off the bedroom light", ...(live ? [`Turn ${cooling.fan ? "off" : "on"} the fan`, `Turn ${cooling.aircon ? "off" : "on"} the aircon`, "Set lights to red"] : []), musicOn ? "Stop the music" : "Play music",
@@ -726,7 +738,7 @@ export function Desk() {
                         {WEARABLE.includes(view) && (
                           <>
                             {song && <button type="button" onClick={() => open("tall")}>See it on my monitor</button>}
-                            {song && <button type="button" onClick={() => { open("phone"); setPhotos(false); }}>See it on my phone</button>}
+                            {song && <button type="button" onClick={() => { open("phone"); setMinimized(false); }}>See it on my phone</button>}
                             <button type="button" onClick={() => { setMusicOn(false); home.current?.wear(null); back(); }}>Put it back</button>
                           </>
                         )}
@@ -767,6 +779,7 @@ export function Desk() {
           <div className={styles.ask}>
             {live && view === "home" && (!full || tip) && <p className={styles.hint} data-tip={Boolean(tip)}>{tip || "Click anything on my desk"}</p>}
             {musicOn && !player && <SongBar onOpen={() => {
+              if (minimized && PLAYERS.includes(view)) return showMusic(); // back where it was minimized
               if (!loud) return open(home.current?.wearing() ?? "headphones");
               setApp(null); // not open("speakers"), which starts a paused song
               go("greet", "speakers");

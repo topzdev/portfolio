@@ -945,7 +945,7 @@ export async function createHome(canvas: HTMLCanvasElement, { small, onPick, onH
     boxes.keyboard.setFromObject(carried.keyboard.thing);
     if (glass) {
       inHand = carried.phone.held > 0.5 ? inHand + gap : 0;
-      glass.emissiveMap = song.on ? song.phone : view === "phone" ? startScreen : !inHand ? lockScreen : inHand < 5 ? startScreen : myFeed();
+      glass.emissiveMap = view === "phone" ? (player && song.on ? song.phone : startScreen) : song.on ? song.phone : !inHand ? lockScreen : inHand < 5 ? startScreen : myFeed();
       // one flick for each move of his thumb
       const flick = (seconds * 4) / (Math.PI * 2);
       if (feed) feed.offset.y = 2 / 3 - (((Math.floor(flick) + Math.min(1, (flick % 1) * 2.5)) * 0.11) % (2 / 3));
