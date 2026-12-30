@@ -24,7 +24,7 @@ export function Calm() {
           show(el);
           if (el.matches(".marked") || boundingClientRect.bottom < 0) continue; // The stroke draws by CSS; jumped past needs nothing.
           // One keyframe: it ends on whatever the element already has, so a turned or dragged paper stays put.
-          el.animate({ opacity: 0, transform: "translateY(48px)", offset: 0 }, { duration: 800, delay: turn++ * 100, easing: "ease-out", fill: "backwards" });
+          el.animate({ opacity: 0, transform: "translateY(48px)", offset: 0 }, { duration: 800, delay: Math.min(turn++, 6) * 100, /* a long list must not stay blank for seconds */ easing: "ease-out", fill: "backwards" });
         }
       },
       // The huge top margin counts blocks jumped past (a menu link, the End key) as seen, so none is left blank.
