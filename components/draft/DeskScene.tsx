@@ -28,13 +28,13 @@ type Props = {
 
 const TALL = STILLS[STILLS.length - 1];
 
-/** The 3D desk. A still picture of it shows until it is ready (on a phone built only after a tap on the picture or its button, on a slow device after a press on the button), and stays if the browser cannot draw it or the visitor wants less motion. */
+/** The 3D desk. A still picture of it shows until it is ready (built only after a click, tap or mouse over the picture or a press on its button, on a slow device after the button), and stays if the browser cannot draw it or the visitor wants less motion. */
 export function DeskScene({ home, night, listening, loud, song, onLive, onWait, onPick, onProgress }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const latest = useRef({ night, listening, loud, song, onLive, onWait, onPick, onProgress });
   const [hovered, setHovered] = useState<string | null>(null);
   const [covered, setCovered] = useState(false); // the 3D has faded in over the still, so a new theme needs no new still
-  const tap = useRef<() => void>(undefined); // on a phone the picture does what "Tap for 3D" does
+  const tap = useRef<() => void>(undefined); // the picture does what "Click for 3D" does
 
   useEffect(() => {
     latest.current = { night, listening, loud, song, onLive, onWait, onPick, onProgress };
@@ -231,7 +231,7 @@ export function DeskScene({ home, night, listening, loud, song, onLive, onWait, 
           </picture>
         ))}
       </div>
-      <div ref={box} onClick={() => tap.current?.()} role="img" aria-label="Christian as a 3D memoji at his desk, with his PC, screens, phone, coffee and awards" className={styles.scene}>
+      <div ref={box} onClick={() => tap.current?.()} onPointerMove={({ pointerType }) => { if (pointerType === "mouse") tap.current?.(); }} role="img" aria-label="Christian as a 3D memoji at his desk, with his PC, screens, phone, coffee and awards" className={styles.scene}>
         {hovered && <p aria-hidden className={styles.hovered}>{hovered}</p>}
       </div>
     </>
