@@ -2,7 +2,7 @@ My portfolio and I have both been through some things. It started as a page with
 
 ## Before: a short history of me on the internet
 
-The first commit is from November 2019, and I redesigned the site in May 2020. That era had enormous letters saying "Fullstack Developer", a blue "Hire me" button and a photo of me in a blazer, looking like I had just invented the internet. You will have to imagine the blazer.
+The first commit is from November 2019, and I redesigned the site in May 2020. That era had enormous letters saying "Fullstack Developer", a blue "Hire me" button and a photo of me in a blazer, looking like I had just invented the internet. The blazer is further down, for the record.
 
 In 2026 I rebuilt it: cleaner, with a dark mode, and with a memoji doing the job of the photo. This is that version:
 
@@ -12,9 +12,9 @@ Very calm. Very tidy. So much empty space that you could park a car in it.
 
 ## Then and now: the face
 
-Last version, "me" was a memoji hiding behind a laptop. Great eyebrows. No mouth that anyone could prove. No legs at all.
+First, "me" was an actual photo of me, blazer and all. Last version, "me" was a memoji hiding behind a laptop. Great eyebrows. No mouth that anyone could prove. No legs at all.
 
-![On the left, my memoji peeking over a laptop. On the right, the 3D me with a moustache and beard, in front of my desk](/blog/then-and-now.jpg)
+![Three versions of me: a photo in glasses and a tan blazer, then my memoji peeking over a laptop, then the 3D me with a moustache and beard in front of my desk](https://res.cloudinary.com/topzdev/image/upload/f_auto,q_auto/v1798593776/portfolio/blog/first-then-now)
 
 Now there is a whole person: mouth, moustache, legs, opinions about monitor arms. Time passed, and apparently I spent it growing facial hair.
 
