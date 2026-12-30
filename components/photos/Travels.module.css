@@ -57,6 +57,7 @@
 @media (width >= 64rem) {
   .spot {
     --mm: min(0.19vw, 3.78px);
+    margin-top: max(7rem, calc(45 * var(--mm))); /* room for the boarding pass under the intro */
   }
 
   .spot :is(.ticket, .passport, .glasses) {
@@ -71,16 +72,18 @@
 
   .ticket {
     position: absolute;
-    top: -0.75rem;
-    left: -0.5rem;
+    /* Half over the top edge of the map. */
+    top: calc(-38 * var(--mm));
+    left: 1rem;
     margin: 0;
     rotate: -5deg;
   }
 
+  /* On its bottom edge, clear of the print. */
   .ticket::after {
-    top: -1.1rem;
-    bottom: auto;
-    left: 58%;
+    bottom: -2.4rem;
+    left: 71%;
+    rotate: 180deg;
   }
 
   .passport {
@@ -96,9 +99,10 @@
     rotate: 180deg;
   }
 
-  /* A bit right of the compass rose. */
+  /* Half over the top edge of the map, right of the boarding pass. */
   .glasses {
     --wide: calc(140 * var(--mm));
-    left: 13%;
+    top: calc(var(--high) * -1 - var(--wide) / 2);
+    left: 47%;
   }
 }

@@ -22,7 +22,7 @@ export function Walkman() {
   };
 
   return (
-    <div data-loose role="region" aria-label="Music player" className={styles.walkman}>
+    <div data-loose role="region" aria-label="Music player" className={styles.walkman} data-playing={playing || undefined}>
       <LazyImage src="/scrapbook/walkman.webp" alt="" width={582} height={1011} />
       <div className={styles.screen}>
         <p role="status" className="sr-only">{track && playing && `Now playing: ${track.title}${track.artist && `, ${track.artist}`}`}</p>

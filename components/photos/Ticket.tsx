@@ -19,7 +19,7 @@ export function Ticket() {
       <div className={styles.paper}>
         <div aria-hidden className={styles.stub}>
           <p className={styles.rule}>Boarding gates close 15 minutes before departure time. Passengers may not be accepted for travel after gates close.</p>
-          <p>Economy<br />Boarding pass</p>
+          <p>Business Class<br />Boarding pass</p>
           <p>{last}/<wbr />{first}</p>
           <p>MNL {flight}<br />WLD Any day</p>
           <p>1A<br />SEQ 0028</p>
@@ -27,7 +27,7 @@ export function Ticket() {
         </div>
         <div className={styles.main}>
           <div className={styles.top}>
-            <p>Economy<br />{last}/{first}</p>
+            <p>Business Class<br />{last}/{first}</p>
             <p>Boarding pass<br /><span className={styles.gates}>Priority access</span></p>
           </div>
           <div className={styles.route}>

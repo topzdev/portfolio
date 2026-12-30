@@ -1,3 +1,5 @@
+import { pictureUrl } from "@/lib/pictureUrl";
+
 export const profile = {
   name: "Christian Lugod",
   alias: "TopzDev",
@@ -28,6 +30,7 @@ const CLOUDINARY_UPLOAD = "https://res.cloudinary.com/topzdev/image/upload";
 
 /** Builds an optimized image URL from a path in the Cloudinary /portfolio folder. */
 export function cloudinaryUrl(path: string, width = 800): string {
+  if (/^\/projects\/.*\.webp$/.test(path)) return pictureUrl(path);
   if (path.startsWith("data:") || /\.(svg|webp)$/.test(path)) return path; // our own files in /public, and inline icons such as the desk's
   return `${CLOUDINARY_UPLOAD}/c_limit,w_${width},f_auto,q_auto/portfolio${path}`;
 }

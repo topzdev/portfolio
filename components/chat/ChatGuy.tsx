@@ -10,6 +10,7 @@ import outlines from "@/components/fx/outlines.json";
 import { all, changes, COME, DANCE_IN, DANCE_OUT, FRAME, GAZE, gazeAt, GO, LIFT_OFF, NOD_OFF, pictureAt, playScene, REACTIONS, SCENES, tween, type Reaction, type Scene } from "@/components/fx/scenes";
 import { Icon } from "@/components/icons/Icons";
 import { useMusic } from "@/components/providers/MusicProvider";
+import { pictureUrl } from "@/lib/pictureUrl";
 import { cn, prefersReducedMotion } from "@/lib/utils";
 import styles from "./ChatGuy.module.css";
 
@@ -17,8 +18,10 @@ type Sheet = keyof typeof SCENES;
 const { size, still } = SCENES.corner;
 const ASK = "Ask me";
 
-/** Where he can be, the best first. */
-const PLACES = ["", "small", "left", "left small"];
+/** How he can stand at the bottom right, the best first. Never on the left: going to and fro was annoying. */
+const PLACES = ["", "small"];
+/** The small music player is on the left and clear of him, except on a narrow screen (ChatGuy.module.css): there it is his floor. */
+const dockUnder = () => (window.matchMedia("(width < 40rem)").matches ? document.querySelector<HTMLElement>("[data-dock]") : null);
 /** What he must not cover: whatever takes a click, the music player, and him elsewhere, with the legs he walks on. */
 const IN_THE_WAY = 'a[href], button, input, textarea, select, summary, [aria-label="Music player"], [data-state="walking"] :is(canvas, [aria-hidden])';
 
@@ -37,17 +40,12 @@ function covered(guy: HTMLElement, places = PLACES): number[] {
       return { left: left + air, right: right - air, top, bottom: Math.min(bottom, floor) };
     })
     .filter((box) => box.right > box.left && box.bottom > box.top);
-  // On a phone he is one size: something is nearly always under him there, and he was small most of the time.
-  const phone = window.matchMedia("(width < 40rem), (width < 80rem) and (height < 32rem)").matches;
   const now = guy.dataset.place ?? "";
   const areas = places.map((place) => {
-    if (phone && place.endsWith("small")) return Infinity;
     guy.dataset.place = place;
     const box = guy.getBoundingClientRect();
     const bubble = guy.lastElementChild as HTMLElement;
-    // The small music player floats at the bottom, on the left or from side to side. Its top is his floor: he stands on it, on the left.
-    const dock = document.querySelector<HTMLElement>("[data-dock]");
-    const floor = dock?.offsetTop ?? window.innerHeight; // not moved by the card's way in
+    const floor = dockUnder()?.offsetTop ?? window.innerHeight; // not moved by the card's way in
     const [x, y] = [box.left + bubble.offsetLeft - bubble.offsetWidth / 2, box.top + bubble.offsetTop];
     // His own shape in the picture, and the bubble. Offsets leave out its pop.
     const mine = [[box.left + box.width * 0.05, box.top + box.height * 0.08, box.left + box.width * 0.8, floor], [x, y, x + bubble.offsetWidth, y + bubble.offsetHeight]];
@@ -55,21 +53,13 @@ function covered(guy: HTMLElement, places = PLACES): number[] {
     for (const [left, top, right, bottom] of mine) {
       for (const other of others) area += Math.max(0, Math.min(right, other.right) - Math.max(left, other.left)) * Math.max(0, Math.min(bottom, other.bottom, floor) - Math.max(top, other.top));
     }
-    return dock && !place.startsWith("left") ? Infinity : area;
+    return area;
   });
   guy.dataset.place = now;
   return areas;
 }
 
-const onLeft = (place: number) => PLACES[place].startsWith("left");
-
-/** The first free place on the side of `at`, or else the least covered one there. */
-function onSideOf(at: number, areas: number[]) {
-  const near = areas.map((_, i) => i).filter((i) => onLeft(i) === onLeft(at));
-  return near.reduce((best, i) => (areas[i] < areas[best] ? i : best));
-}
-
-const sheetOf = (name: Sheet) => `/desk/peek-${name}.webp?v=${process.env.NEXT_PUBLIC_PICTURES}`;
+const sheetOf = (name: Sheet) => pictureUrl(`/desk/peek-${name}.webp`);
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 const between = (from: number, to: number) => from + Math.random() * (to - from);
 const pictures = new Map<Sheet, { picture: HTMLImageElement; there: Promise<void> }>(); // kept, so that each is unpacked once and not every time he is back
@@ -505,9 +495,7 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
     const button = guy.current!;
     const m = button.style.getPropertyValue("--m");
     button.style.removeProperty("--m");
-    if (document.querySelector("[data-dock]")) button.dataset.place = "left";
     const metre = button.offsetWidth / Number(button.style.getPropertyValue("--width"));
-    delete button.dataset.place;
     if (m) button.style.setProperty("--m", m);
     return metre;
   };
@@ -530,7 +518,7 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
   const strike = async (until: (...moves: Animation[]) => Promise<unknown>, back: boolean) => {
     const [button, actor] = [guy.current!, me.current!];
     const screen = document.documentElement.clientWidth;
-    const dock = document.querySelector<HTMLElement>("[data-dock]")?.offsetTop;
+    const dock = dockUnder()?.offsetTop;
     const { size } = SCENES.teleport;
     const [x, y] = heads.corner[still];
     const box = actor.getBoundingClientRect();
@@ -541,7 +529,7 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
       stance.current = { right: (screen - head) / m, low: (box.top - (dock ?? window.innerHeight)) / m + SCENES.corner.size.above - y + heads.teleport[0][1] };
     }
     const { right, low } = stance.current;
-    if (back) head = dock ? 0.7 * m : screen - Math.min(right, 1.2) * m;
+    if (back) head = screen - Math.min(right, 1.2) * m;
     const left = head - (size.width / 2) * m;
     put("teleport", { x: left + window.scrollX, y: (dock ?? window.innerHeight) - size.above * m + window.scrollY, m });
     button.style.setProperty("--cut", `${Math.max(0, left + size.width * m - screen)}px`);
@@ -646,7 +634,6 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
     };
 
     const go = async () => {
-      while (button.dataset.moving !== undefined) await wait(50); // on his way to the other side
       if (along || teleports(from, to)) return teleport();
       if (isSpot(to) && (by === "rope" || by === "web")) return slide(to, by);
       let start: Box;
@@ -669,8 +656,7 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
         flushSync(() => setPlace("away"));
       }
       if (stopped || (isSpot(to) && !spots.has(to))) return;
-      const left = document.querySelector("[data-dock]") ? 0 : document.documentElement.clientWidth - FLY.width * m;
-      const end = isSpot(to) ? flyingAt(to) : { x: window.scrollX + left, y: window.scrollY + window.innerHeight + 130, m }; // also under the toolbar of a phone
+      const end = isSpot(to) ? flyingAt(to) : { x: window.scrollX + document.documentElement.clientWidth - FLY.width * m, y: window.scrollY + window.innerHeight + 130, m }; // also under the toolbar of a phone
       put(flier, end);
       fly();
       await until(button.animate(flight(start, end), { duration: Math.min(1300, Math.max(750, 400 + Math.hypot(start.x - end.x, start.y - end.y))) , fill: "both" }));
@@ -858,13 +844,13 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
   useLayoutEffect(() => {
     if (!up) return;
     const [button, actor] = [guy.current!, me.current!];
-    let moving: Animation | null = null;
     let freeSince = 0;
     const makeWay = (first?: boolean) => {
-      if (moving || flying.current) return;
+      if (flying.current) return;
       const at = Math.max(0, PLACES.indexOf(button.dataset.place ?? ""));
+      const away = button.dataset.away !== undefined;
       // Free in the best place, nothing below can move him, so the other places are not measured.
-      if (at === 0 && !covered(button, [PLACES[0]])[0]) {
+      if (at === 0 && !away && !covered(button, [PLACES[0]])[0]) {
         freeSince = 0;
         return;
       }
@@ -877,49 +863,30 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
         return;
       }
       const free = areas.indexOf(0);
-      const least = areas.indexOf(Math.min(...areas));
-      let next = at;
-      if (first) next = free < 0 ? least : free;
-      else if (areas[at]) {
-        // The same side first, so that he does not go to and fro. Where nothing is free, only a clear gain is worth a move.
-        const near = onSideOf(at, areas);
-        if (!areas[near]) next = near;
-        else if (free >= 0) next = free;
-        else if (areas[least] < areas[at] * 0.3) next = least;
-        else if (areas[near] < areas[at] * 0.6) next = near;
-      } else if (free < at) {
-        // A better place has to stay free for a second.
-        freeSince ||= Date.now();
-        if (Date.now() - freeSince >= 1000) next = free;
-      }
-      if (areas[at] || free >= at) freeSince = 0;
-      if (next === at) return;
-      freeSince = 0;
-      // To the other side he ducks away and comes up again there.
-      if (first || prefersReducedMotion() || onLeft(next) === onLeft(at)) {
-        button.dataset.place = PLACES[next];
-        keepIn(actor);
+      // Nowhere without something under him: he stays ducked.
+      if (free < 0) {
+        freeSince = 0;
+        button.dataset.away = "";
         return;
       }
-      button.dataset.moving = "";
-      moving = perform(actor, "corner", GO, { fill: "both" });
-      moving.onfinish = () => {
-        // The page can have scrolled while he ducked.
-        button.dataset.place = PLACES[onSideOf(next, covered(button))];
-        keepIn(actor);
-        delete button.dataset.moving;
-        moving!.cancel();
-        moving = null;
-        react(actor, REACTIONS.aside);
-      };
+      // Up again, or back to a better place, only once that has been free for a second.
+      if (!first && (away || (!areas[at] && free < at))) {
+        freeSince ||= Date.now();
+        if (Date.now() - freeSince < 1000) return;
+      }
+      freeSince = 0;
+      delete button.dataset.away;
+      if (!away && !first && !areas[at] && free >= at) return;
+      button.dataset.place = PLACES[free];
+      keepIn(actor);
+      if (away && !first && !prefersReducedMotion()) perform(actor, "corner", COME); // he rises back in, not in one jump
     };
     makeWay(true);
     keepIn(actor);
     const every = setInterval(makeWay, 300);
     return () => {
       clearInterval(every);
-      moving?.cancel();
-      delete button.dataset.moving;
+      delete button.dataset.away;
     };
   }, [up]);
 
@@ -1004,7 +971,6 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
     const takeOver = () => { taken = true; };
     const theirs = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
     theirs.forEach((type) => window.addEventListener(type, takeOver, { passive: true }));
-    while (button.dataset.moving !== undefined) await wait(50); // on his way to the other side
     let scene = nextUp.current ?? "fly";
     nextUp.current = null;
     const pictures = Promise.race([load(scene).catch(() => load((scene = "fly"))).then(() => true, () => false), wait(800).then(() => false)]);
@@ -1027,7 +993,6 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
           start = { x: x - window.scrollX, y: y - window.scrollY, m };
         }
       }
-      const side = button.dataset.place?.startsWith("left") ? 1 : -1; // to the middle of the screen
       delete button.dataset.at;
       for (const key of ["--m", "--x", "--y", "--cut"]) button.style.removeProperty(key);
       button.style.setProperty("--width", `${FLY.width}`);
@@ -1053,14 +1018,14 @@ export function ChatGuy({ corner, open, onClick, ref }: { corner: boolean; open:
       keepIn(actor);
       const rise = button.animate([
         { ...begin, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
-        { translate: `${side * 0.5}rem ${high * -0.85}px`, scale: "1", offset: 0.45, easing: "ease-in-out" },
-        { translate: `${side}rem ${-high}px`, scale: "1" },
+        { translate: `-0.5rem ${high * -0.85}px`, scale: "1", offset: 0.45, easing: "ease-in-out" },
+        { translate: `-1rem ${-high}px`, scale: "1" },
       ], { duration: 2400, fill: "both" });
       await Promise.all([wait(1300), glide(() => taken)]);
       at.current = "out";
       const land = next(false) === "corner";
       const now = getComputedStyle(button).translate;
-      const to = land ? "0 115%" : `${side * 1.5}rem calc(-100vh - 100%)`;
+      const to = land ? "0 115%" : "-1.5rem calc(-100vh - 100%)";
       const leave = button.animate([{ translate: now }, { translate: to }], { duration: 600, easing: "cubic-bezier(0.5, 0, 0.9, 0.6)", fill: "both" });
       await leave.finished.catch(() => {});
       rise.cancel();

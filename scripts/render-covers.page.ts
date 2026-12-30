@@ -29,6 +29,8 @@ type Shot = {
   me?: [x: number, z: number, turn: number, act: Action];
   /** The link preview: the desk moves to the right, and the name, brand and job are written on the left. */
   words?: boolean;
+  /** The PageSpeed result on the left, with the desk moved to the right. */
+  score?: boolean;
   /** An older picture of him for the left half. The 3D view moves to the right half. */
   then?: string;
 };
@@ -36,6 +38,7 @@ type Shot = {
 const SHOTS: Shot[] = [
   { file: "then-and-now.jpg", from: [-0.05, 1.5, 2.75], to: [-0.05, 1.36, 1.6], fov: 38, bare: true, me: [-0.05, 1.6, Math.PI, "rest"], then: "/blog/memoji-then.png" },
   { file: "how-i-made-my-2027-portfolio.jpg", from: [-0.75, 1.55, 1.7], to: [0.0, 1.02, -0.05], fov: 36, bare: true, me: [-0.05, 0.56, 0, "type"] },
+  { file: "pagespeed-100-with-a-3d-desk.jpg", from: [1.7, 1.45, 1.35], to: [-0.12, 1.1, 0], fov: 34, bare: true, score: true, me: [-0.05, 0.56, 0, "type"] },
   { file: "real-desk-3d-portfolio.jpg", from: [0.75, 1.6, 2.65], to: [0.08, 1.05, 0], fov: 34, me: [-0.45, 0.95, 2.9, "rest"] },
   { file: "faster-3d-website-on-phones.jpg", from: [-0.12, 0.98, 0.5], to: [0.1, 0.84, 0.04], fov: 28 },
   { file: "building-with-ai-coding-tools.jpg", from: [0.72, 1.42, 1.25], to: [-0.12, 1.0, -0.1], fov: 38, bare: true, me: [-0.05, 0.56, 0, "type"] },
@@ -65,6 +68,34 @@ function words(pen: OffscreenCanvasRenderingContext2D, width: number, height: nu
   line(rest.join(" "), 660, 210, 800, "#ffffff");
   line(profile.title, 830, 84, 600, "#dbe7f2");
   line("topz.dev", 1020, 96, 800, "#62bff6");
+}
+
+/** The home page's PageSpeed score of 30 December 2026. Kept inside the middle 4:3 (x 360 to 2040), which is all the blog list shows on a phone. */
+function score(pen: OffscreenCanvasRenderingContext2D, width: number, height: number) {
+  const shade = pen.createLinearGradient(0, 0, width * 0.62, 0);
+  shade.addColorStop(0, "rgba(9,15,22,.97)");
+  shade.addColorStop(0.65, "rgba(9,15,22,.9)");
+  shade.addColorStop(1, "rgba(9,15,22,0)");
+  pen.fillStyle = shade;
+  pen.fillRect(0, 0, width, height);
+  pen.textAlign = "center";
+  const line = (text: string, y: number, size: number, weight: number, color: string) => {
+    pen.fillStyle = color;
+    pen.font = `${weight} ${size}px Figtree`;
+    pen.fillText(text, 750, y);
+  };
+  pen.beginPath();
+  pen.arc(750, 450, 300, 0, Math.PI * 2);
+  pen.fillStyle = "#0b2a20";
+  pen.fill();
+  pen.strokeStyle = "#0cce6b";
+  pen.lineWidth = 56;
+  pen.stroke();
+  line("100", 540, 260, 800, "#ffffff");
+  line("PageSpeed", 930, 130, 800, "#ffffff");
+  line("Home page · 30 Dec 2026", 1035, 56, 600, "#dbe7f2");
+  line("Mobile and desktop", 1110, 56, 600, "#dbe7f2");
+  pen.textAlign = "start";
 }
 
 const COLORS = ["#62bff6", "#ffd600", "#9fe3c0", "#f0a6b8", "#b9a5ff"];
@@ -362,7 +393,7 @@ async function draw() {
     camera.position.set(...shot.from);
     camera.fov = shot.fov;
     camera.lookAt(...shot.to);
-    if (shot.words || shot.then) camera.setViewOffset(2400, 1260, shot.then ? -600 : -520, 0, 2400, 1260);
+    if (shot.words || shot.then || shot.score) camera.setViewOffset(2400, 1260, shot.then || shot.score ? -600 : -520, 0, 2400, 1260);
     else camera.clearViewOffset();
     camera.updateProjectionMatrix();
 
@@ -423,6 +454,10 @@ async function draw() {
       await document.fonts.load("800 100px Figtree");
       await document.fonts.load("600 100px Figtree");
       words(pen, sheet.width, sheet.height);
+    }
+    if (shot.score) {
+      await Promise.all([800, 600].map((weight) => document.fonts.load(`${weight} 100px Figtree`)));
+      score(pen, sheet.width, sheet.height);
     }
     await fetch(`/${shot.file}`, { method: "POST", body: await sheet.convertToBlob() });
   }

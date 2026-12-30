@@ -5,6 +5,59 @@
   margin-top: 2.25rem;
 }
 
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1.25rem 2rem;
+  margin-top: -2rem; /* close under the map */
+}
+
+.family,
+.riders img {
+  height: auto;
+  filter: drop-shadow(0 2px 3px rgb(10 16 22 / 0.35));
+}
+
+.family {
+  width: min(100%, 19rem);
+  position: relative;
+  z-index: 1;
+  margin-bottom: -3.5rem; /* over the top of the papers, clear of their titles, and the heading comes up with them */
+  rotate: 1.5deg;
+}
+
+/* On a computer the story starts lower than the notes. */
+@media (width >= 64rem) {
+  .family {
+    margin-bottom: -5rem;
+  }
+}
+
+/* Under my lifts: the kettlebell and the shaker hang into this gap. */
+.riders {
+  margin-top: -1rem;
+}
+
+.riders img {
+  width: min(100%, 24rem);
+  margin-inline: auto;
+  rotate: -2deg;
+}
+
+/* On the corner of my story. */
+.coffee {
+  top: -2.25rem;
+  left: -2.75rem;
+  width: 5rem;
+  rotate: 8deg;
+}
+
+/* A paper's shadow makes a layer of it: lift that while the coffee is carried off it. */
+.story > section:has([data-held]) {
+  z-index: 50;
+}
+
 /* Holds a paper and the stickers on its edges. Not a layer of its own, or a dragged sticker would go under the next paper. */
 .spot {
   position: relative;
@@ -25,11 +78,17 @@
   display: none;
 }
 
+/* Beside the job I did on it: the words keep clear of it. */
+.work {
+  --laptop: clamp(5rem, 11vw, 9rem);
+  padding-right: var(--laptop);
+}
+
 .laptop {
-  top: 44%;
-  right: -1rem;
-  width: clamp(4.25rem, 11vw, 7rem);
-  rotate: -7deg;
+  top: calc(50% - var(--laptop) / 2 - 0.75rem);
+  right: -0.5rem;
+  width: var(--laptop);
+  rotate: -5deg;
 }
 
 /* In the empty corner of my hobbies on a phone, beside them on a wide screen. */
@@ -38,6 +97,11 @@
   bottom: 0.75rem;
   width: clamp(4.25rem, 45vw - 4.5rem, 7rem);
   rotate: 5deg;
+}
+
+.slogan {
+  top: -3.1rem;
+  right: 2%;
 }
 
 .notes,
@@ -51,17 +115,17 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.jeepney {
+.raptor {
   top: -2.75rem;
-  left: 14%;
-  width: 6.5rem;
+  left: 11%;
+  width: 11rem;
   rotate: -5deg;
 }
 
 .backpack {
   right: -0.5rem;
   bottom: 2.5rem;
-  width: 5.5rem;
+  width: 5rem;
   rotate: 9deg;
 }
 
@@ -412,6 +476,31 @@
     display: block;
   }
 
+  /* Where I dragged them: on the corner of my motorcycle photo, and above my lifts. */
+  .motorcycle.motorcycle {
+    display: block;
+    top: -4.75rem;
+    right: auto;
+    bottom: auto;
+    left: -9.5rem;
+    width: 9rem;
+  }
+
+  .slogan {
+    top: -4.3rem;
+    right: auto;
+    left: 38%;
+  }
+
+  /* In the pocket beside my bear: the records start lower down. */
+  .riders {
+    margin-bottom: -8rem;
+  }
+
+  .riders img {
+    margin-inline: auto 3.5rem; /* left of the shaker */
+  }
+
   .story {
     grid-row: 1;
     grid-column: 1;
@@ -446,10 +535,10 @@
     width: 100%;
   }
 
-  .jeepney {
-    top: 5rem;
-    left: 21.5%;
-    width: 12%;
+  .raptor {
+    top: 2.5rem;
+    left: 15.5%;
+    width: 24%;
   }
 
   .backpack {
@@ -465,19 +554,5 @@
 @media (width >= 90rem) {
   .beside.beside {
     display: block;
-  }
-
-  .laptop {
-    top: 22%;
-    right: auto;
-    left: -10rem;
-    width: 9rem;
-  }
-
-  .motorcycle.motorcycle {
-    right: -10rem;
-    bottom: 0;
-    display: block;
-    width: 9rem;
   }
 }

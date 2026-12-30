@@ -17,7 +17,7 @@ const browser = [
 if (!browser) throw new Error("No Chrome or Edge found: set CHROME to its path");
 
 const root = join(import.meta.dir, "..");
-const built = await Bun.build({ entrypoints: [join(import.meta.dir, "render-covers.page.ts")], target: "browser", define: { "process.env.NODE_ENV": '"development"' } });
+const built = await Bun.build({ entrypoints: [join(import.meta.dir, "render-covers.page.ts")], target: "browser", define: { "process.env.NODE_ENV": '"development"', "process.env.NEXT_PUBLIC_PICTURES": '""' } });
 if (!built.success) throw new AggregateError(built.logs, "The page did not build");
 const code = await built.outputs[0].text();
 
@@ -46,7 +46,7 @@ const server = Bun.serve({
         await Promise.all(widths.map(async (width) => {
           const file = stillFile(look, name, width);
           // The big ones are for screens with small dots, which hide more.
-          const coarse = width > (shape < 1 ? 816 : 3440); // shown with small dots, or shrunk
+          const coarse = width > (look === "setup" && shape < 1 ? 540 : shape < 1 ? 816 : 3440); // shown with small dots, or shrunk
           const picture = sharp(body).resize(width, Math.round(width / shape), { fit: "fill" }).removeAlpha();
           const webp = await picture.clone().webp({ quality: coarse ? 68 : 80, effort: 6 }).toFile(join(root, "public", file));
           const avif = await picture.avif({ quality: coarse ? 45 : 58, effort: 6 }).toFile(join(root, "public", file.replace("webp", "avif")));

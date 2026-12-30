@@ -20,6 +20,7 @@ type Player = {
   playVideoAt: (index: number) => void;
   seekTo: (seconds: number, load: boolean) => void;
   setLoop: (on: boolean) => void;
+  setShuffle: (on: boolean) => void;
   getPlaylist: () => string[] | null;
   getPlaylistIndex: () => number;
   getCurrentTime: () => number;
@@ -79,6 +80,7 @@ function YouTubePlayer({ asked }: { asked: boolean }) {
   const { closeLocal, borrow } = useMusic();
   const box = useRef<HTMLDivElement>(null);
   const player = useRef<Player | null>(null);
+  const started = useRef(false); // has a song of the shuffled order been asked for yet?
   const [now, setNow] = useState(NOTHING);
   const [failed, setFailed] = useState(false);
   const [named, setNamed] = useState(0); // goes up when more titles are known
@@ -128,10 +130,14 @@ function YouTubePlayer({ asked }: { asked: boolean }) {
             clearTimeout(timer);
             player.current = target;
             target.setLoop(true);
+            target.setShuffle(true);
             setFailed(false);
             read();
             // The click on the headset starts the song.
-            if (wanted.current || !prefersReducedMotion()) target.playVideo();
+            if (wanted.current || !prefersReducedMotion()) {
+              started.current = true; // even if the phone then holds it back, this is the song Play belongs to
+              target.playVideoAt(0); // the first of the new order, not of the playlist
+            }
           },
           onStateChange: ({ data }) => {
             if (gone) return;
@@ -184,12 +190,17 @@ function YouTubePlayer({ asked }: { asked: boolean }) {
     const { index, playing, time, duration } = now;
     borrow({
       tracks, index, playing, time, duration, error: failed ? "My songs can’t play here right now." : null,
-      toggle: (next = index) => {
+      toggle: (picked) => {
+        const next = picked ?? index;
         if (next === index && playing) return player.current?.pauseVideo();
-        if (next !== index) player.current?.playVideoAt(next);
+        // Before the first song, what is cued is still the playlist's own first one, so Play takes the first of the shuffled order.
+        if (picked === undefined && !started.current) player.current?.playVideoAt(0);
+        else if (next !== index) player.current?.playVideoAt(next);
         else player.current?.playVideo();
+        started.current = true;
       },
       step: (by) => {
+        started.current = true;
         if (by < 0) player.current?.previousVideo();
         else player.current?.nextVideo();
       },

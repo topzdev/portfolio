@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 import styles from "@/components/draft/draft.module.css";
 import type { Home } from "@/components/draft/setup/home";
 import { pictureAt, SCENES } from "@/components/fx/scenes";
+import { pictureUrl } from "@/lib/pictureUrl";
 
 /** The visitor's own camera, on the Ace Pro 2 and in the Camera app. The picture never leaves the browser. Without it, those show me. */
 export function DeskCamera({ home, live }: { home: RefObject<Home | null>; live: boolean }) {
@@ -42,7 +43,7 @@ export function DeskCamera({ home, live }: { home: RefObject<Home | null>; live:
       </p>
       {/* With the 3D desk the picture is on the camera or the screen there, and this one only feeds it. */}
       <video ref={video} muted playsInline aria-label="Your camera" className={live ? "sr-only" : styles.self} hidden={!mine || state !== "on"} />
-      {!live && (!mine || state === "no") && <div role="img" aria-label="My character" className={styles.character} style={{ backgroundPositionX: pictureAt(SCENES.corner, SCENES.corner.still) }} />}
+      {!live && (!mine || state === "no") && <div role="img" aria-label="My character" className={styles.character} style={{ backgroundImage: `url(${pictureUrl("/desk/peek-corner.webp")})`, backgroundPositionX: pictureAt(SCENES.corner, SCENES.corner.still) }} />}
       <div className={styles.choices}>
         {mine && state !== "no"
           ? <button type="button" onClick={() => setMine(false)}>Show my character</button>

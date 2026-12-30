@@ -1,5 +1,5 @@
 /* He shows from the waist up at the bottom of the screen with the bubble over his head, from 80rem up in the margin. Only his own shape and the
-   bubble take clicks. Where that is on a link, a field, a button or another of him, data-place makes him smaller or moves him (ChatGuy.tsx). */
+   bubble take clicks. Where that is on a link, a field, a button or another of him, data-place makes him smaller, or data-away ducks him (ChatGuy.tsx). */
 .guy {
   --m: 5.4rem;
   --shows: calc(var(--m) * 1.1); /* how much of the picture is on the screen: to the waist */
@@ -23,7 +23,8 @@
 }
 
 /* Ducked, he is all below the bottom of the screen. */
-.guy:is(:not(.up), [data-moving]):not([data-flying], [data-at]) .me {
+.guy:not(.up, [data-flying], [data-at]) .me,
+.guy[data-away] .me {
   translate: 0 100%;
 }
 
@@ -67,18 +68,9 @@
     }
   }
 
-  .guy[data-place^="left"] {
-    align-self: flex-start;
-  }
-
-  /* On the music player, all of him. */
-  :global(body):has(:global([data-dock]:not([data-chatting]))) .guy[data-place^="left"] {
-    --m: 4rem;
-    --shows: calc((var(--height) + var(--below)) * var(--m));
-  }
-
   /* He ducks inside his picture: below it he would make the page longer. */
-  .guy:is(:not(.up), [data-moving]):not([data-flying], [data-at]) .me {
+  .guy:not(.up, [data-flying], [data-at]) .me,
+  .guy[data-away] .me {
     translate: none;
     background-position-y: calc((var(--height) + var(--below)) * var(--m));
   }
@@ -91,7 +83,7 @@
 }
 
 /* On the way up his pictures bring him in. */
-.guy.up:not([data-moving], [data-flying], [data-at]) .me {
+.guy.up:not([data-away], [data-flying], [data-at]) .me {
   transition: none;
 }
 
@@ -118,6 +110,17 @@
   opacity: 1;
   scale: 1;
   transition: scale 420ms cubic-bezier(0.34, 1.7, 0.5, 1) 200ms, opacity 120ms 200ms;
+}
+
+/* Ducked to stay off what is under him. The keyboard still finds the bubble. */
+.guy[data-away] .touch,
+.guy[data-away]:not(:focus-visible) .bubble {
+  pointer-events: none;
+}
+
+.guy[data-away]:not(:focus-visible) .bubble {
+  opacity: 0;
+  scale: 0;
 }
 
 .guy:focus-visible {
@@ -152,24 +155,14 @@
   }
 }
 
-/* Out of the way: smaller, or on the other side. */
-.guy:is([data-place="small"], [data-place="left small"]) {
+/* Out of the way: smaller. */
+.guy[data-place="small"] {
   --m: 3.6rem;
 }
 
-.guy[data-place^="left"] {
-  right: auto;
-  left: calc(0.25rem + env(safe-area-inset-left));
-}
-
-.guy:is([data-place="small"], [data-place="left small"]) .bubble {
+.guy[data-place="small"] .bubble {
   padding: 0.25rem 0.6rem;
   font-size: 0.8125rem;
-}
-
-.guy[data-moving] .bubble {
-  opacity: 0;
-  transition: none;
 }
 
 /* At a section, or on his way between one and the corner (`fly`): at a point of the page, so that he scrolls with it. Under the header, like the rest of the page. */
@@ -282,7 +275,7 @@
   inset: -0.25rem auto auto calc(50% - 0.3rem);
 }
 
-/* Back to the top: beside him, so that he never has to make way for it. In his place while he is somewhere else, or with the music player, where he is on the left. */
+/* Back to the top: beside him, so that he never has to make way for it. In his place while he is somewhere else. */
 .top {
   position: fixed;
   right: calc(7.25rem + env(safe-area-inset-right));
@@ -322,17 +315,27 @@
   }
 }
 
-/* The small music player floats at the bottom (MusicDock.tsx). He comes to the left, where it is, and stands on it: the rest of him is cut off. */
-:global(body):has(:global([data-dock]:not([data-chatting]))) .guy[data-place^="left"]:not([data-flying]) {
-  bottom: calc(var(--shows) - var(--height) * var(--m) + var(--dock-height, 0px));
-  clip-path: inset(-100vh -100vw calc(var(--height) * var(--m) - var(--shows)) -100vw);
-}
-
 .top[data-alone] {
   right: calc(0.75rem + env(safe-area-inset-right));
 }
 
-:global(body):has(:global([data-dock]:not([data-chatting]))) .top {
-  right: calc(0.75rem + env(safe-area-inset-right));
-  bottom: calc(1rem + var(--dock-height, 0px));
+/* On a narrow screen the small music player is from side to side (MusicDock.tsx): he stands on it, all of him, and the rest is cut off. */
+@media (width < 40rem) {
+  :global(body):has(:global([data-dock]:not([data-chatting]))) .guy {
+    --m: 4rem;
+    --shows: calc((var(--height) + var(--below)) * var(--m));
+  }
+
+  :global(body):has(:global([data-dock]:not([data-chatting]))) .guy[data-place="small"] {
+    --m: 3.2rem;
+  }
+
+  :global(body):has(:global([data-dock]:not([data-chatting]))) .guy:not([data-flying], [data-at]) {
+    bottom: calc(var(--shows) - var(--height) * var(--m) + var(--dock-height, 0px));
+    clip-path: inset(-100vh -100vw calc(var(--height) * var(--m) - var(--shows)) -100vw);
+  }
+
+  :global(body):has(:global([data-dock]:not([data-chatting]))) .top {
+    bottom: calc(1rem + var(--dock-height, 0px));
+  }
 }

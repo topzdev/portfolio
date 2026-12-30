@@ -15,6 +15,8 @@ export type Post = {
 };
 
 export const posts: Post[] = [
+  { slug: "pagespeed-100-with-a-3d-desk", title: "100 on PageSpeed, with a 3D desk on the page", date: "2026-12-30", description: "How my home page scores 100 on PageSpeed with a 3D desk in it, and why my photo page does not quite.", cover: "A PageSpeed score of 100 for the home page on mobile and desktop, 30 December 2026, next to my memoji typing at the 3D desk" },
+  { slug: "how-we-made-the-me-page", title: "How we made my Me page: a map, a scrapbook and too many stickers", date: "2026-12-30", description: "From one mock-up and a photo booth print to a map and scrapbook of my trips, with photos from Instagram and stickers painted by Codex.", cover: "Stickers from my Me page: an action camera, iced coffee, a laptop, a pickup truck, a gamepad, a 3D printer and a Cebu Pacific plane" },
   { slug: "how-i-made-my-2027-portfolio", title: "My portfolio grew up, and apparently so did I", date: "2026-12-28", description: "From a memoji behind a laptop to a 3D me at my desk: the 2027 revamp and everything that went wrong.", cover: "Seen from behind, my memoji types at the 3D desk, with code on both monitors" },
   { slug: "real-desk-3d-portfolio", title: "How I turned my real desk into a 3D portfolio", date: "2026-12-27", description: "What the 3D desk on my home page is made of, and what you can do with it.", cover: "My memoji at my 3D desk at night, with two monitors, the PC and my name on the wall" },
   { slug: "faster-3d-website-on-phones", title: "Making a heavy 3D website load faster on phones", date: "2026-12-27", description: "What I changed to load the 3D desk faster on phones, with before and after numbers.", cover: "A phone on the 3D desk, showing a page that is still loading" },
@@ -37,14 +39,14 @@ export const minutes = (text: string) => Math.max(1, Math.round(text.split(/\s+/
 export type Block = { heading?: boolean; image?: string; note?: boolean; small?: boolean; stats?: { value: string; label: string }[]; text: string };
 
 /**
- * Splits out "# Heading" and "![what it shows](/picture.svg)" lines, notes ("> text"), big numbers ("= 60 fps | On a phone") and the line under the work projects ("{work-note}").
+ * Splits out "# Heading" and "![what it shows](/picture.svg)" lines (personal photos: a picture on my Cloudinary, never in public/), notes ("> text"), big numbers ("= 60 fps | On a phone") and the line under the work projects ("{work-note}").
  * The rest are blocks of text.
  */
 export function splitBlocks(text: string): Block[] {
   return text
-    .split(/^(#{1,6}[ \t]+.*|!\[[^\]]*\]\(\/[^)\s]*\)|>.*(?:\n>.*)*|=[ \t].*(?:\n=[ \t].*)*|\{work-note\})$/m)
+    .split(/^(#{1,6}[ \t]+.*|!\[[^\]]*\]\((?:\/|https:\/\/res\.cloudinary\.com\/topzdev\/)[^)\s]*\)|>.*(?:\n>.*)*|=[ \t].*(?:\n=[ \t].*)*|\{work-note\})$/m)
     .map((part): Block => {
-      const picture = /^!\[([^\]]*)\]\((\/[^)\s]*)\)$/.exec(part);
+      const picture = /^!\[([^\]]*)\]\(((?:\/|https:\/\/res\.cloudinary\.com\/topzdev\/)[^)\s]*)\)$/.exec(part);
       if (picture) return { image: picture[2], text: picture[1] };
       if (part === "{work-note}") return { small: true, text: WORK_NOTE };
       if (/^>/.test(part)) return { note: true, text: part.replace(/^>[ \t]?/gm, "").trim() };

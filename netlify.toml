@@ -4,7 +4,19 @@
 [[plugins]]
   package = "@netlify/plugin-nextjs"
 
-# Pictures keep their names when they change, so no "immutable": a day fresh, then checked again in the background.
+# Copies in a folder named after what is in them (next.config.ts): a changed picture has a new address.
+[[headers]]
+  for = "/v/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# A page still open from before an update asks for the old folder: it gets the picture of now. Only where there is no such file.
+[[redirects]]
+  from = "/v/:hash/*"
+  to = "/:splat"
+  status = 302
+
+# These keep their names when they change, so no "immutable": a day fresh, then checked again in the background.
 [[headers]]
   for = "/desk/*"
   [headers.values]

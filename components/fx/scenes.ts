@@ -69,7 +69,6 @@ export const REACTIONS = {
   chest: { scene: "antics", play: [...run(9, 17), ...hold(17, 14), ...run(16, 9)], line: "Gym day!" },
   yawn: { scene: "antics", play: [...run(18, 27), ...hold(27, 11), ...run(26, 18)], line: "So sleepy" },
   /** Comes up again on the other side, after he was in the way. */
-  aside: { scene: "corner", play: [...COME, ...hold(6, 10)], line: "Oops!" },
   /** Comes up again after his flight. */
   landing: { scene: "corner", play: [...COME, ...hold(6, 14)], line: "Ta-da!" },
   fly: { scene: "fly", play: SCENES.fly.play, line: "Up we go!" },

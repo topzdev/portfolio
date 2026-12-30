@@ -42,6 +42,28 @@
   rotate: 4deg;
 }
 
+/* While a song plays it flies, as on the cover of Graduation. `transform`: dragging uses `translate`. */
+@media (prefers-reduced-motion: no-preference) {
+  .graduation-bear {
+    transition: transform 900ms ease-in-out;
+  }
+
+  .stage:has([data-playing]) .graduation-bear {
+    transform: translateY(-1.5rem);
+    animation: fly 1.8s ease-in-out 900ms infinite alternate;
+  }
+}
+
+@keyframes fly {
+  from {
+    transform: translateY(-1.5rem);
+  }
+
+  to {
+    transform: translateY(-2.75rem) rotate(-4deg);
+  }
+}
+
 .eminem {
   rotate: -6deg;
 }
@@ -232,7 +254,7 @@
 @media (width >= 64rem) {
   .stage {
     display: block;
-    margin-top: 4.5rem; /* for the bear */
+    margin-top: 3rem; /* for the bear */
   }
 
   .walkman {
@@ -284,7 +306,7 @@
   }
 
   .jesus-is-king {
-    top: -3.5rem;
+    top: -0.5rem;
     left: 66.4%;
     width: 17%;
   }

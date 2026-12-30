@@ -6,7 +6,7 @@ import { lightRoomSoon } from "./light";
 import { setLight } from "./rgb";
 import { paintAhead } from "./room";
 import { drawLaptop, drawLock, drawWide } from "./screens";
-import { warmUp } from "./warm";
+import { caughtUp, warmUp } from "./warm";
 
 type Spot = [x: number, y: number, z: number];
 export type View = "all" | "desk" | "pc" | "chair" | "shelf";
@@ -80,6 +80,7 @@ export async function createSetup(canvas: HTMLCanvasElement) {
     renderer.render(scene, camera);
   };
 
+  await caughtUp(renderer); // or giving the canvas its size would wait for it
   return {
     look,
     resize,

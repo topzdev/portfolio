@@ -74,29 +74,6 @@
   text-underline-offset: 0.3em;
 }
 
-/* May wrap onto two lines on the narrowest phones. */
-.hire {
-  display: flex;
-  align-items: center;
-  min-height: 2.75rem;
-  padding: 0 0.8rem;
-  border-radius: 999px;
-  background: var(--color-action);
-  color: var(--color-on-action);
-  font-size: 0.875rem;
-  font-weight: 700;
-  line-height: 1.15;
-  text-align: center;
-}
-
-.page > header a.hire:hover {
-  color: var(--color-on-action);
-}
-
-.page > header a.hire:focus-visible {
-  outline-color: var(--color-ink);
-}
-
 .title {
   font-size: clamp(2.25rem, 1.5rem + 3vw, 4rem);
   font-weight: 800;
@@ -3076,7 +3053,7 @@ button.invite {
   width: 9rem;
   aspect-ratio: 1.16 / 0.98;
   margin: 0.6rem auto 0;
-  background: url("/desk/peek-corner.webp") 0 0 / 3000% auto no-repeat; /* as many as `corner` has: components/fx/scenes.ts */
+  background: 0 0 / 3000% auto no-repeat; /* as many as `corner` has: components/fx/scenes.ts. The picture is in DeskCamera.tsx */
 }
 
 .self {

@@ -5,10 +5,10 @@ import { FollowPointer } from "@/components/fx/FollowPointer";
 import styles from "./BlogSection.module.css";
 
 /** Each post is a row with its cover: always in the row on phones, and sliding in next to the pointer (or for the keyboard) on a computer. */
-export function PostList({ as: Title = "h3" }: { as?: "h2" | "h3" }) {
+export function PostList({ as: Title = "h3", limit }: { as?: "h2" | "h3"; limit?: number }) {
   return (
     <FollowPointer className="mt-10 border-t border-border">
-      {posts.map((post, i) => {
+      {posts.slice(0, limit).map((post, i) => {
         const text = readPost(post.slug);
         return (
           <li key={post.slug} className={styles.row}>
@@ -41,12 +41,10 @@ export function Arrow({ className }: { className?: string }) {
 export function BlogSection() {
   return (
     <section id="blog" className="section">
-      <div className="reveal wrap">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-6">
-          <h2 className="section-title">Blog</h2>
-          <Link href="/blog" className="link inline-flex min-h-11 items-center">All posts</Link>
-        </div>
-        <PostList />
+      <div className="wrap">
+        <h2 className="reveal section-title">Blog</h2>
+        <PostList limit={5} />
+        <Link href="/blog" className="reveal btn btn-quiet mt-8">View all blogs</Link>
       </div>
     </section>
   );

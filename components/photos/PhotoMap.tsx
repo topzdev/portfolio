@@ -32,24 +32,15 @@ const NAMES = [
   { name: "Palawan", lat: 9.1, lng: 118.1, near: true },
   { name: "Mindanao", lat: 7.6, lng: 124.9, near: true },
 ].map((one) => ({ ...one, ...projectPH(one.lat, one.lng) }));
-/** Drawn on the map like on an old sea chart. The plane is on its way from Manila to Hong Kong. */
-const DRAWINGS = [
-  { name: "ship", x: -165, y: 20, width: 92 },
-  { name: "bangka", x: -120, y: 318, width: 84 },
-  { name: "whaleshark", x: 222, y: 12, width: 92 },
-  { name: "turtle", x: 118, y: 372, width: 42 },
-  { name: "plane", x: 14, y: 22, width: 62, turn: -28 },
-];
 /** What I left on the map: the middle, the width and the turn, in map points. In the empty seas and lands: never on a pin. */
 const THINGS = [
-  { name: "wps", x: -42, y: 245, width: 150, turn: -5 },
+  { name: "wps", x: -42, y: 245, width: 100, turn: -5 },
   { name: "obj-compass", x: -270, y: 130, width: 200, turn: -10 },
   { name: "obj-magnifier", x: -405, y: 335, width: 170, turn: -12 },
   { name: "obj-pencil", x: -150, y: 175, width: 80, turn: 6 },
   { name: "obj-luggage-tag", x: 405, y: 105, width: 170, turn: -7 },
   { name: "obj-shells", x: -65, y: 440, width: 105, turn: 0 },
 ];
-const FLIGHT = "M130 205Q110 60-70-33";
 /** A line every five degrees. */
 const GRID = [90, 95, 100, 105, 110, 115, 120, 125, 130, 135].map((lng) => `M${projectPH(0, lng).x} ${MAP.top}v${MAP.height}`).join("") + [25, 20, 15, 10, 5, 0].map((lat) => `M${MAP.left} ${projectPH(lat, 0).y}h${MAP.width}`).join("");
 const count = (photos: number) => `${photos} ${photos === 1 ? "photo" : "photos"}`;
@@ -260,10 +251,6 @@ export function PhotoMap({ soon, place, onPlace, children }: Props) {
           <path d={GRID} className={styles.grid} vectorEffect="non-scaling-stroke" />
           <use href="/south-east-asia.svg#map" className={styles.borders} />
           <use href="/philippines.svg#map" className={styles.coast} />
-          <path d={FLIGHT} className={styles.flight} vectorEffect="non-scaling-stroke" />
-          {late && DRAWINGS.map(({ name, x, y, width, turn }) => (
-            <image key={name} href={`/scrapbook/map-${name}.webp`} width={width} height={width} transform={turn ? `translate(${x + width} ${y}) scale(-1 1) rotate(${turn} ${width / 2} ${width / 2})` : `translate(${x} ${y})`} />
-          ))}
           {NAMES.map(({ name, x, y, sea, near, mine }) => (!!near === close || (sea && !near)) && (
             <text key={name} x={x} y={y} data-sea={sea} data-mine={mine} className={styles.name} style={{ fontSize: `${(mine ? Math.max(13, size.width / 50) : sea ? Math.max(13, size.width / 85) : Math.max(12, size.width / 75)) / scale}px` }}>
               {(sea ? name.split(" ") : [name]).map((line, i) => <tspan key={line} x={x} dy={i && "1.15em"}>{line}</tspan>)}

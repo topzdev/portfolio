@@ -7,6 +7,7 @@ import { toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
 import { DRINKS, type Drink } from "../deskApps";
 import { createBook, type Book } from "./books";
 import { at, block, join, paint, picture, type Item } from "./kit";
+import { pictureUrl } from "../../../lib/pictureUrl";
 
 const WIDTH = 0.45, DEPTH = 0.42, HEIGHT = 0.7;
 
@@ -212,7 +213,7 @@ function engraving(outline: Vector2[], bevel: number, shift: number, logo: { wid
       pen.drawImage(image, (wide - logo.wide) / 2 + shift, logo.fromTop, logo.wide, (logo.wide * image.height) / image.width);
       map.needsUpdate = true;
     };
-    image.src = "/desk/webdev200.png";
+    image.src = pictureUrl("/desk/webdev200.png");
   });
   return new MeshStandardMaterial({ map, roughness: 0.42, metalness: 0.15, transparent: true, depthWrite: false, side: DoubleSide, forceSinglePass: true });
 }

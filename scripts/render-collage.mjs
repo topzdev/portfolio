@@ -23,8 +23,11 @@ for (const [id, shots] of Object.entries(cards)) {
     .png()
     .toBuffer();
   // a card is 304px wide; resized on its own, because sharp would do it before the composite
-  await sharp(full)
-    .resize(800)
-    .webp({ quality: 82 })
-    .toFile(`public/projects/${id}.webp`);
+  await sharp(full).resize(800).webp({ quality: 82 }).toFile(`public/projects/${id}.webp`);
+  // a card shows the middle 4:5 of it: SideProjectsSection.tsx
+  for (const width of [304, 532, 608])
+    await sharp(full)
+      .resize(width, width * 1.25)
+      .webp({ quality: 82 })
+      .toFile(`public/projects/${id}-${width}.webp`);
 }

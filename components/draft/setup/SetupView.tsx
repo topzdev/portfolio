@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { breathe } from "@/components/draft/breathe";
 import desk from "@/components/draft/draft.module.css";
 import { Invite } from "@/components/draft/Invite";
-import { SETUP_STILLS, stillFile, stillSet } from "@/components/draft/stills";
+import { SETUP_STILLS, stillSet, stillUrl } from "@/components/draft/stills";
 import { whenAsked, type Waiting } from "@/components/draft/whenAsked";
 import { watchStutter } from "@/lib/slow";
 import type { createSetup, View } from "./scene";
@@ -85,7 +85,7 @@ export function SetupView() {
     <div className={styles.view}>
       <picture onClick={() => waiting?.quiet && waiting.press?.()}>
         {SETUP_STILLS.flatMap((still) => (["avif", "webp"] as const).map((type) => (still.media || type === "avif") && <source key={still.name + type} type={`image/${type}`} media={still.media} srcSet={stillSet("setup", still, type)} sizes={still.sizes} />))}
-        <img fetchPriority="high" alt="My desk at night, with my PC, screens, chair and awards" sizes={TALL.sizes} srcSet={stillSet("setup", TALL, "webp")} src={stillFile("setup", TALL.name, 816)} className={styles.still} />
+        <img fetchPriority="high" alt="My desk at night, with my PC, screens, chair and awards" sizes={TALL.sizes} srcSet={stillSet("setup", TALL, "webp")} src={stillUrl("setup", TALL.name, 816)} className={styles.still} />
       </picture>
       <canvas ref={canvas} className={styles.canvas} data-ready={state === "ready" || undefined} aria-label="3D model of my desk. Drag to look around, scroll or pinch to zoom." />
       <div className={styles.bar}>

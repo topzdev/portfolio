@@ -111,14 +111,14 @@
   padding-bottom: 10rem;
 }
 
-/* On a phone the player is the whole width, and on a sideways one "Ask me" stands on it. */
+/* On a narrow screen the player is the whole width. */
 @media (width < 40rem) {
   :global(body:has([data-dock])) .text {
     padding-bottom: calc(2rem + var(--dock-height, 5.5rem));
   }
 }
 
-@media (width < 80rem) and (height < 32rem) {
+@media (width < 40rem) and (height < 32rem) {
   :global(body:has([data-dock])) .text {
     padding-bottom: calc(10.75rem + var(--dock-height, 5.5rem));
   }

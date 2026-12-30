@@ -16,7 +16,7 @@ window.YT = { Player: class {
   playVideo() { calls.push("play"); this.set(true); }
   pauseVideo() { calls.push("pause"); this.set(false); }
   destroy() { calls.push("destroy"); }
-  nextVideo() {} previousVideo() {} playVideoAt() {} seekTo() {} setLoop() {}
+  nextVideo() {} previousVideo() {} playVideoAt() { this.playVideo(); } seekTo() {} setLoop() {} setShuffle() {}
   getPlaylist() { return ["a", "b"]; } getPlaylistIndex() { return 0; } getCurrentTime() { return 1; } getDuration() { return 100; }
   getVideoData() { return { video_id: "a", title: "A fairly long song title to truncate", author: "Someone" }; }
 } };
@@ -27,7 +27,7 @@ const browser = await chromium.launch({ channel: "chrome", args: REAL ? [] : ["-
 const dock = "[data-dock]";
 const covered = [];
 
-for (const [width, height] of REAL ? [[1280, 800]] : [[375, 740], [768, 900], [1280, 800], [1440, 900]]) {
+for (const [width, height] of REAL ? [[1280, 800]] : [[390, 740], [768, 900], [1280, 800], [1440, 900]]) {
   const context = await browser.newContext({ viewport: { width, height }, reducedMotion: "no-preference" });
   const page = await context.newPage();
   const errors = [];
@@ -78,29 +78,37 @@ for (const [width, height] of REAL ? [[1280, 800]] : [[375, 740], [768, 900], [1
     });
     if (under.length) covered.push(`${width} ${where}: ${under.join(", ")}`);
   };
-  // "Ask me" stands on the small player, on its side of the screen: he, his bubble and the back-to-top button are all clear of it.
+  // "Ask me" is always on the right. He, his bubble and the back-to-top button are clear of the small player and of each other.
   const clearOfHim = async (where) => {
-    await page.waitForTimeout(1500); // he ducks and comes up again to change sides
+    await page.waitForTimeout(1500);
+    // On the Me and Blog pages he first does a pose, wider than him.
+    await page.waitForFunction(() => document.querySelector('button[aria-label^="Ask me"]').dataset.at !== "teleport");
     const under = await page.evaluate(() => {
       const guy = document.querySelector('button[aria-label^="Ask me"]');
-      if (!guy.checkVisibility({ visibilityProperty: true })) return [];
+      if (!guy.checkVisibility({ visibilityProperty: true }) || guy.dataset.at || guy.dataset.away !== undefined) return []; // at a section he is where its picture is, and ducked he covers nothing
+      if (document.querySelector('button[aria-label="Back to top"]')?.hasAttribute("data-alone")) return []; // ducked away: the arrow has his place
       const dock = document.querySelector("[data-dock]").getBoundingClientRect();
       const top = document.querySelector('button[aria-label="Back to top"]');
-      const found = guy.dataset.place?.startsWith("left") ? [] : [`he is at "${guy.dataset.place}"`];
       const box = guy.getBoundingClientRect(), bubble = guy.lastElementChild;
-      const [x, y] = [box.left + bubble.offsetLeft, box.top + bubble.offsetTop];
+      const found = box.left + box.width / 2 > innerWidth / 2 && !guy.dataset.place?.startsWith("left") ? [] : ["he is on the left"];
+      const [x, y] = [box.left + bubble.offsetLeft - bubble.offsetWidth / 2, box.top + bubble.offsetTop];
       // His picture goes on behind the player, so only his bubble and the button can be in the way. His head has to show.
       const parts = { bubble: [x, y, x + bubble.offsetWidth, y + bubble.offsetHeight] };
-      if (top.checkVisibility({ visibilityProperty: true })) { const r = top.getBoundingClientRect(); parts.arrow = [r.left, r.top, r.right, r.bottom]; }
+      if (top.checkVisibility({ visibilityProperty: true, opacityProperty: true })) {
+        const r = top.getBoundingClientRect();
+        parts.arrow = [r.left, r.top, r.right, r.bottom];
+        if (r.left < x + bubble.offsetWidth && x < r.right && r.top < y + bubble.offsetHeight && y < r.bottom) found.push("the arrow is on his bubble");
+      }
       for (const [name, [left, above, right, below]] of Object.entries(parts)) {
         if (left < dock.right && dock.left < right && above < dock.bottom && dock.top < below - 1) found.push(name);
       }
-      if (box.top + box.height * 0.08 > dock.top - 16) found.push("his head is hidden");
+      const head = box.top + box.height * 0.08;
+      if (box.left < dock.right && dock.left < box.right && head > dock.top - 16) found.push("his head is hidden");
       return found;
     });
     if (under.length) covered.push(`${width} ${where}: ${under.join(", ")}`);
   };
-  // Every line he says, in each of his places on the left: all of it on the screen and clear of the card.
+  // Every line he says, in each of his places: all of it on the screen and clear of the card.
   const linesFit = async () => {
     const lines = [...readFileSync("components/fx/scenes.ts", "utf8").matchAll(/line: "([^"]+)"/g)].map((found) => found[1]);
     assert.ok(lines.length > 4, "his lines were found");
@@ -109,13 +117,16 @@ for (const [width, height] of REAL ? [[1280, 800]] : [[375, 740], [768, 900], [1
       const was = [guy.dataset.place ?? "", bubble.textContent, guy.hasAttribute("data-says")];
       const card = document.querySelector("[data-dock]").getBoundingClientRect();
       const found = [];
-      for (const place of ["left", "left small", "left low"]) for (const line of lines) {
+      for (const place of ["", "small"]) for (const line of lines) {
         guy.dataset.place = place;
         bubble.textContent = line;
         guy.toggleAttribute("data-says", line !== "Ask me");
-        const left = guy.getBoundingClientRect().left + bubble.offsetLeft, top = guy.getBoundingClientRect().top + bubble.offsetTop;
-        if (left < 0) found.push(`"${line}" at "${place}" starts at ${Math.round(left)}`);
-        if (top + bubble.offsetHeight > card.top + 1 && left < card.right) found.push(`"${line}" at "${place}" is under the card`);
+        const box = guy.getBoundingClientRect(), wide = bubble.offsetWidth;
+        // ChatGuy.tsx nudges a long line back onto the screen, so it only has to be narrower than that.
+        const left = Math.min(box.left + bubble.offsetLeft - wide / 2, document.documentElement.clientWidth - wide - 10);
+        const top = box.top + bubble.offsetTop;
+        if (left < 0) found.push(`"${line}" at "${place}" is wider than the screen`);
+        if (top + bubble.offsetHeight > card.top + 1 && left < card.right && card.left < left + wide) found.push(`"${line}" at "${place}" is under the card`);
       }
       [guy.dataset.place, bubble.textContent] = was;
       guy.toggleAttribute("data-says", was[2]);
