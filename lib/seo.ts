@@ -17,7 +17,7 @@ export function pageMeta({ title, description, path, image = profile.seo.ogImage
     description,
     alternates: { canonical: path },
     openGraph: { title: plain, description, url: path, siteName: "topz.dev", locale: "en_US", type: "website", images },
-    twitter: { card: "summary_large_image", title: plain, description, creator: `@${profile.seo.twitterHandle}`, images },
+    twitter: { card: "summary_large_image", title: plain, description, images },
   };
 }
 
