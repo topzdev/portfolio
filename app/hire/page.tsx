@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { CountUp } from "@/components/fx/CountUp";
 import { SplitName } from "@/components/fx/SplitName";
 import { TechStrip } from "@/components/fx/TechStrip";
@@ -49,6 +50,7 @@ export default function HirePage() {
             <p className="mt-4 text-xl font-bold print:mt-2 print:text-base">Open to full-time remote or hybrid roles</p>
             <div className="mt-5 flex flex-wrap gap-2 print:hidden">
               <a href={profile.resumeUrl} target="_blank" rel="noopener" className="btn btn-primary">Résumé</a>
+              <Link href="/blog/one-minute-portfolio-video" className="btn btn-quiet">Watch the 1-minute tour</Link>
               <a href={`mailto:${profile.email}`} className="btn btn-quiet">Email</a>
               <a href={github} target="_blank" rel="noopener noreferrer" className="btn btn-quiet">GitHub</a>
             </div>

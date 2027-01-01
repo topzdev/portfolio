@@ -27,6 +27,7 @@ assert.ok(readFileSync("docs/resume.html", "utf8").includes(WORK_NOTE), "the lin
 for (const post of posts) {
   assert.ok(post.cover, `${post.slug}: the cover needs words that say what it shows`);
   assert.ok(existsSync(`public${coverOf(post.slug)}`), `${post.slug}: public${coverOf(post.slug)} is missing`);
+  for (const id of Object.values(post.video ?? {})) assert.match(id, /^([\w-]{11})?$/, `${post.slug}: "${id}" is not a YouTube ID (the 11 characters, not the whole link)`);
   const blocks = splitBlocks(readPost(post.slug));
   const headings = blocks.filter((block) => block.heading).map((block) => block.text);
   assert.equal(new Set(headings).size, headings.length, `${post.slug}: two headings are the same, so the contents list cannot link to both`);
