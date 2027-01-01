@@ -12,7 +12,7 @@ export const profile = {
     "I studied Information Technology at the Technological University of the Philippines. These days I work with AI, both inside the products I build and as a tool while I write code.",
   ],
   location: "Mandaluyong, Metro Manila, Philippines",
-  email: "christianlugod05@gmail.com",
+  email: "hello@topz.dev",
   phone: "09286665903",
   resumeUrl: "/christian-lugod-resume-2026.pdf",
   portraitPath: "/me_prsc2l",
@@ -22,7 +22,6 @@ export const profile = {
       "Full-stack web developer in Metro Manila using React, Next.js, Vue, Nuxt and Laravel. See my projects, skills and experience, or ask my AI assistant.",
     ogImage: "/seo-cover.jpg",
     url: "https://topz.dev",
-    twitterHandle: "_christop_",
   },
 };
 

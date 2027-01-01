@@ -17,7 +17,7 @@ Tasks tracked after Next.js rebuild on branch `2026`.
 - [ ] Education — add graduation years (TUP, Information Technology)
 - [ ] Add more testimonials or keep single-card layout
 - [ ] Update phone number format (+63…) and confirm still active
-- [ ] Confirm email christianlugod05@gmail.com is preferred contact
+- [ ] Confirm email hello@topz.dev is preferred contact
 - [ ] Confirm social links: current footer set vs legacy Upwork/Dribbble/Twitter icons
 - [x] Resume copied to `public/christian-lugod-resume-2026.pdf`
 - [ ] Update SEO description for Fullstack Developer focus in `lib/data/profile.ts`

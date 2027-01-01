@@ -150,7 +150,7 @@ Profile image: Cloudinary `/profiles/client_sir_miko_wrknfx`
 
 | Type | Value |
 |------|-------|
-| Email | christianlugod05@gmail.com |
+| Email | hello@topz.dev |
 | Phone | 09286665903 |
 
 ## Social Links (current footer)
@@ -178,7 +178,6 @@ The only résumé is `public/christian-lugod-resume-2026.pdf`, built from `docs/
 | Description | UI/UX Designer,SEO Specialist,Backend,Frontend,Fullstack Web Developer from Manila,Philippines |
 | URL | https://topz.dev |
 | Theme color | #0993e5 |
-| Twitter handle | @_christop_ |
 | OG image | /seo-cover.jpg |
 | Logo | /topzdev-logo.svg |
 

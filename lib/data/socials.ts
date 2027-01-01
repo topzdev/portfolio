@@ -3,7 +3,7 @@ import type { FooterIconName } from "@/components/icons/FooterIcons";
 export type SocialLink = { label: string; url: string; icon: FooterIconName };
 
 export const contactLinks: SocialLink[] = [
-  { label: "christianlugod05@gmail.com", url: "mailto:christianlugod05@gmail.com", icon: "EmailIcon" },
+  { label: "hello@topz.dev", url: "mailto:hello@topz.dev", icon: "EmailIcon" },
   { label: "0928 666 5903", url: "tel:+639286665903", icon: "PhoneIcon" },
 ];
 
