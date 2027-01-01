@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FormattedMessage } from "@/components/chat/FormattedMessage";
+import { TourVideo } from "@/components/blog/TourVideo";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { Hold } from "@/components/layout/Hold";
@@ -82,7 +83,11 @@ export default async function PostPage({ params }: Props) {
               {post.date && <><time dateTime={post.date}>{longDate(post.date)}</time> · </>}{minutes(text)} min read
             </p>
           )}
-          <Image src={coverOf(slug)} alt={post.cover} width={1200} height={630} priority fetchPriority="high" sizes="(width >= 64rem) 60rem, 100vw" className="mt-8 h-auto w-full rounded-3xl" />
+          {post.video ? (
+            <TourVideo {...post.video} poster={coverOf(slug)} alt={post.cover} title={post.title} />
+          ) : (
+            <Image src={coverOf(slug)} alt={post.cover} width={1200} height={630} priority fetchPriority="high" sizes="(width >= 64rem) 60rem, 100vw" className="mt-8 h-auto w-full rounded-3xl" />
+          )}
           {text ? (
             <div className="mt-10 grid gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1fr)_13rem]">
               {headings.length > 2 && (
